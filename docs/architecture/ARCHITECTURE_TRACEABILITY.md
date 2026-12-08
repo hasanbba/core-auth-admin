@@ -1,0 +1,156 @@
+# PSD Architecture Traceability
+
+Each entry preserves the [baseline matrix](../REQUIREMENTS_TRACEABILITY_MATRIX.md) identifier and release allocation. All requirements remain NOT IMPLEMENTED. See the [quality attribute checks](SYSTEM_ARCHITECTURE.md#quality-attributes-and-validation) for NFR evidence.
+
+| Requirement | Responsibility | Architectural owner | Extension or service boundary | Security consideration | Source release | Deferred design |
+|---|---|---|---|---|---|---|
+| FR-AUTH-001 | Authenticate by email or username | Authentication and Account Management | Login and account-state services | Rate limit and regenerate sessions | Foundation | PSD-005/008/009 as applicable |
+| FR-AUTH-002 | Enforce account status | Authentication and Account Management | Login and account-state services | Rate limit and regenerate sessions | Foundation | PSD-005/008/009 as applicable |
+| FR-AUTH-003 | Secure session lifecycle | Authentication and Account Management | Login and account-state services | Rate limit and regenerate sessions | Foundation | PSD-005/008/009 as applicable |
+| FR-AUTH-004 | Recover and change credentials | Authentication and Account Management | Login and account-state services | Rate limit and regenerate sessions | Foundation | PSD-005/008/009 as applicable |
+| FR-AUTH-005 | Rate-limit authentication attempts | Authentication and Account Management | Login and account-state services | Rate limit and regenerate sessions | Foundation | PSD-005/008/009 as applicable |
+| FR-AUTH-006 | Store passwords using approved secure hashing | Authentication and Account Management | Login and account-state services | Rate limit and regenerate sessions | Foundation | PSD-005/008/009 as applicable |
+| FR-USER-001 | Manage users | User Management | Account lookup and administration | Protect disable and deletion | Foundation | PSD-005/008/009 as applicable |
+| FR-USER-002 | Find users | User Management | Account lookup and administration | Protect disable and deletion | Foundation | PSD-005/008/009 as applicable |
+| FR-USER-003 | Protect account administration | User Management | Account lookup and administration | Protect disable and deletion | Foundation | PSD-005/008/009 as applicable |
+| FR-USER-004 | Protect user data | User Management | Account lookup and administration | Protect disable and deletion | Foundation | PSD-005/008/009 as applicable |
+| FR-ROLE-001 | Manage and protect roles | Role Management | Role and assignment administration | Revoke disabled grants immediately | Core and Plugin MVP | PSD-005/008/009 as applicable |
+| FR-ROLE-002 | Revoke disabled role grants safely | Role Management | Role and assignment administration | Revoke disabled grants immediately | Core and Plugin MVP | PSD-005/008/009 as applicable |
+| FR-PERM-001 | Authorize server requests | Permission Management | Policy, scope and contribution contracts | Bind permission and scope in one assignment | Foundation | PSD-005/008/009 as applicable |
+| FR-PERM-002 | Apply permission changes | Permission Management | Policy, scope and contribution contracts | Bind permission and scope in one assignment | Core and Plugin MVP | PSD-005/008/009 as applicable |
+| FR-PERM-003 | Register plugin permissions | Permission Management | Policy, scope and contribution contracts | Bind permission and scope in one assignment | Core and Plugin MVP | PSD-005/008/009 as applicable |
+| FR-PERM-004 | Deny by default | Permission Management | Policy, scope and contribution contracts | Bind permission and scope in one assignment | Foundation | PSD-005/008/009 as applicable |
+| FR-PERM-005 | Compose multiple scoped role grants safely | Permission Management | Policy, scope and contribution contracts | Bind permission and scope in one assignment | Foundation | PSD-005/008/009 as applicable |
+| FR-PERM-006 | Keep direct user grants disabled by default | Permission Management | Policy, scope and contribution contracts | Bind permission and scope in one assignment | Future Releases | PSD-005/008/009 as applicable |
+| FR-CSA-001 | Separate and protect privilege levels | Core Super Admin | Protected capability checks | Preserve last effective administrator | Core and Plugin MVP | PSD-005/008/009 as applicable |
+| FR-CSA-002 | Audit privileged operations | Core Super Admin | Protected capability checks | Preserve last effective administrator | Core and Plugin MVP | PSD-005/008/009 as applicable |
+| FR-CSA-003 | Protect administrative access continuity | Core Super Admin | Protected capability checks | Preserve last effective administrator | Core and Plugin MVP | PSD-005/008/009 as applicable |
+| FR-CLIENT-001 | Manage client profile | Client Administration | Installation context and client management | Bound delegation to current installation | Core and Plugin MVP | PSD-005/008/009 as applicable |
+| FR-CLIENT-002 | Apply client configuration | Client Administration | Installation context and client management | Bound delegation to current installation | Core and Plugin MVP | PSD-005/008/009 as applicable |
+| FR-CLIENT-003 | Delegate configurable client capabilities | Client Administration | Installation context and client management | Bound delegation to current installation | Core and Plugin MVP | PSD-005/008/009 as applicable |
+| FR-DASH-001 | Render authorized dashboard | Administration Dashboard | Registered widget definitions | Scope widget queries and cached data | Foundation | PSD-005/008/009 as applicable |
+| FR-DASH-002 | Manage dashboard widgets | Administration Dashboard | Registered widget definitions | Scope widget queries and cached data | Core and Plugin MVP | PSD-005/008/009 as applicable |
+| FR-AUDIT-001 | Record security-relevant events | Audit Logs | Audit writer and restricted query | Redact secrets and protect integrity | Core and Plugin MVP | PSD-005/008/009 as applicable |
+| FR-AUDIT-002 | Audit system changes | Audit Logs | Audit writer and restricted query | Redact secrets and protect integrity | Core and Plugin MVP | PSD-005/008/009 as applicable |
+| FR-AUDIT-003 | Protect audit disclosure | Audit Logs | Audit writer and restricted query | Redact secrets and protect integrity | Core and Plugin MVP | PSD-005/008/009 as applicable |
+| FR-SEC-001 | Validate untrusted input | System Security | Guard, validation and protection primitives | Protect defaults and sanitize errors | Foundation | PSD-005/008/009 as applicable |
+| FR-SEC-002 | Protect browser requests | System Security | Guard, validation and protection primitives | Protect defaults and sanitize errors | Foundation | PSD-005/008/009 as applicable |
+| FR-SEC-003 | Protect files and archives | System Security | Guard, validation and protection primitives | Protect defaults and sanitize errors | Core and Plugin MVP | PSD-005/008/009 as applicable |
+| FR-SEC-004 | Protect secrets and failures | System Security | Guard, validation and protection primitives | Protect defaults and sanitize errors | Foundation | PSD-005/008/009 as applicable |
+| FR-SET-001 | Manage scoped settings | System Settings | Typed setting definitions and access | Separate protected and user preferences | Core and Plugin MVP | PSD-005/008/009 as applicable |
+| FR-SET-002 | Validate and audit settings | System Settings | Typed setting definitions and access | Separate protected and user preferences | Core and Plugin MVP | PSD-005/008/009 as applicable |
+| FR-PLUGIN-001 | Discover and inspect packages | Plugin Management and Registry | Registry and lifecycle/query contracts | Publisher trust and dependency integrity | Core and Plugin MVP | PSD-006/007 |
+| FR-PLUGIN-002 | Validate package trust and compatibility | Plugin Management and Registry | Registry and lifecycle/query contracts | Publisher trust and dependency integrity | Core and Plugin MVP | PSD-006/007 |
+| FR-PLUGIN-003 | Install safely | Plugin Management and Registry | Registry and lifecycle/query contracts | Publisher trust and dependency integrity | Core and Plugin MVP | PSD-006/007 |
+| FR-PLUGIN-004 | Activate and deactivate | Plugin Management and Registry | Registry and lifecycle/query contracts | Publisher trust and dependency integrity | Core and Plugin MVP | PSD-006/007 |
+| FR-PLUGIN-005 | Resolve dependencies | Plugin Management and Registry | Registry and lifecycle/query contracts | Publisher trust and dependency integrity | Core and Plugin MVP | PSD-006/007 |
+| FR-PLUGIN-006 | Execute controlled migrations | Plugin Management and Registry | Registry and lifecycle/query contracts | Publisher trust and dependency integrity | Core and Plugin MVP | PSD-006/007 |
+| FR-PLUGIN-007 | Update with verified recovery mechanism | Plugin Management and Registry | Registry and lifecycle/query contracts | Publisher trust and dependency integrity | Core and Plugin MVP | PSD-006/007 |
+| FR-PLUGIN-008 | Uninstall and retain data | Plugin Management and Registry | Registry and lifecycle/query contracts | Publisher trust and dependency integrity | Core and Plugin MVP | PSD-006/007 |
+| FR-PLUGIN-009 | Audit lifecycle | Plugin Management and Registry | Registry and lifecycle/query contracts | Publisher trust and dependency integrity | Core and Plugin MVP | PSD-006/007 |
+| FR-PLUGIN-010 | Contain optional failures | Plugin Management and Registry | Registry and lifecycle/query contracts | Publisher trust and dependency integrity | Core and Plugin MVP | PSD-006/007 |
+| FR-CRUD-001 | Enforce CRUD authorization | CRUD Engine | Resource definition and action contracts | Allowlist fields and scope each action | Core and Plugin MVP | PSD-005/008/009 as applicable |
+| FR-CRUD-002 | Render validated schemas | CRUD Engine | Resource definition and action contracts | Allowlist fields and scope each action | Core and Plugin MVP | PSD-005/008/009 as applicable |
+| FR-CRUD-003 | Search and paginate records | CRUD Engine | Resource definition and action contracts | Allowlist fields and scope each action | Core and Plugin MVP | PSD-005/008/009 as applicable |
+| FR-CRUD-004 | Integrate relationships and files | CRUD Engine | Resource definition and action contracts | Allowlist fields and scope each action | Core and Plugin MVP | PSD-005/008/009 as applicable |
+| FR-CRUD-005 | Control generation and execution | CRUD Engine | Resource definition and action contracts | Allowlist fields and scope each action | Core and Plugin MVP | PSD-005/008/009 as applicable |
+| FR-CRUD-006 | Integrate audit and data exchange | CRUD Engine | Resource definition and action contracts | Allowlist fields and scope each action | Core and Plugin MVP | PSD-005/008/009 as applicable |
+| FR-THEME-001 | Manage administration themes | Theme Management | Theme metadata and presentation hooks | Constrain templates and public exposure | Core and Plugin MVP | PSD-006/007 |
+| FR-THEME-002 | Separate public theme scope | Theme Management | Theme metadata and presentation hooks | Constrain templates and public exposure | Future Releases | PSD-006/007 |
+| FR-MENU-001 | Register core and plugin menus | Menu Management | Menu contribution and resolution | Hide unavailable entries and protect routes separately | Foundation | PSD-006/007 |
+| FR-MENU-002 | Protect routes independently of menus | Menu Management | Menu contribution and resolution | Hide unavailable entries and protect routes separately | Foundation | PSD-006/007 |
+| FR-MEDIA-001 | Validate and store media | Media Management | Authorized upload and file access | Validate and privately store uploads | Core and Plugin MVP | PSD-005/008/009 as applicable |
+| FR-MEDIA-002 | Manage media access | Media Management | Authorized upload and file access | Validate and privately store uploads | Core and Plugin MVP | PSD-005/008/009 as applicable |
+| FR-NOTIFY-001 | Deliver in-app notifications | Notification Management | Notification types and channels | Limit payload and audience | Core and Plugin MVP | PSD-005/008/009 as applicable |
+| FR-NOTIFY-002 | Register plugin notifications | Notification Management | Notification types and channels | Limit payload and audience | Core and Plugin MVP | PSD-005/008/009 as applicable |
+| FR-I18N-001 | Localize interface content | Language and Localization | Translation namespaces and locale resolution | Validate locale and encode translated content | Commercial Core | PSD-005/008/009 as applicable |
+| FR-I18N-002 | Format locale-sensitive values | Language and Localization | Translation namespaces and locale resolution | Validate locale and encode translated content | Commercial Core | PSD-005/008/009 as applicable |
+| FR-IO-001 | Authorize imports and exports | Import and Export | Import profiles and export queries | Validate fields and recheck scope per record | Commercial Core | PSD-005/008/009 as applicable |
+| FR-IO-002 | Validate import data | Import and Export | Import profiles and export queries | Validate fields and recheck scope per record | Commercial Core | PSD-005/008/009 as applicable |
+| FR-IO-003 | Prevent unsafe exports/imports | Import and Export | Import profiles and export queries | Validate fields and recheck scope per record | Commercial Core | PSD-005/008/009 as applicable |
+| FR-BACKUP-001 | Create protected backups | Backup and Restore | Recovery operation boundary | Restrict restore and verify recovery | Commercial Core | PSD-005/008/009 as applicable |
+| FR-BACKUP-002 | Restore with preflight and audit | Backup and Restore | Recovery operation boundary | Restrict restore and verify recovery | Commercial Core | PSD-005/008/009 as applicable |
+| FR-HEALTH-001 | Report operational health safely | System Health Monitoring | Restricted health indicators | Redact sensitive detail | Core and Plugin MVP | PSD-005/008/009 as applicable |
+| FR-HEALTH-002 | Redact diagnostics | System Health Monitoring | Restricted health indicators | Redact sensitive detail | Foundation | PSD-005/008/009 as applicable |
+| FR-UPDATE-001 | Validate updates | Update Management | Update orchestration and recovery | Preflight and tested recovery before enablement | Commercial Core | PSD-005/008/009 as applicable |
+| FR-UPDATE-002 | Preflight and recover updates | Update Management | Update orchestration and recovery | Preflight and tested recovery before enablement | Commercial Core | PSD-005/008/009 as applicable |
+| FR-LICENSE-001 | Report commercial license status and applicability | Core License Management and authorized issuer as applicable | Client License Management and registry | Protect issuer authority and enforce applicability separately from user permission | Commercial Core | PSD-005 logical ownership and PSD-006/dedicated licensing design |
+| FR-LICENSE-002 | Enforce trusted commercial licensing applicability | Core License Management and authorized issuer as applicable | Client License Management and registry | Protect issuer authority and enforce applicability separately from user permission | Commercial Core | PSD-005 logical ownership and PSD-006/dedicated licensing design |
+| FR-LICENSE-003 | Issue commercial licenses in the authorized developer environment | Core License Management and authorized issuer as applicable | Authorized issuer and trusted registry | Protect issuer authority and enforce applicability separately from user permission | Commercial Core | PSD-005 logical ownership and PSD-006/dedicated licensing design |
+| FR-LICENSE-004 | Verify and apply authentic applicable licenses | Core License Management and authorized issuer as applicable | Client verifier and activation | Protect issuer authority and enforce applicability separately from user permission | Commercial Core | PSD-005 logical ownership and PSD-006/dedicated licensing design |
+| FR-LICENSE-005 | Support configurable validity and effective starts | Core License Management and authorized issuer as applicable | Client License Management and registry | Protect issuer authority and enforce applicability separately from user permission | Commercial Core | PSD-005 logical ownership and PSD-006/dedicated licensing design |
+| FR-LICENSE-006 | Enforce expiry while preserving recovery and data | Core License Management and authorized issuer as applicable | Expiry and authorized recovery | Protect issuer authority and enforce applicability separately from user permission | Commercial Core | PSD-005 logical ownership and PSD-006/dedicated licensing design |
+| FR-LICENSE-007 | Apply authorized renewals and replacements | Core License Management and authorized issuer as applicable | Client License Management and registry | Enforce one effective license per plugin and installation; preserve history; DEC-027 | Commercial Core | PSD-005 logical ownership and PSD-006/dedicated licensing design |
+| FR-LICENSE-008 | Apply optional registered commercial entitlements | Core License Management and authorized issuer as applicable | Client License Management and registry | Protect issuer authority and enforce applicability separately from user permission | Commercial Core | PSD-005 logical ownership and PSD-006/dedicated licensing design |
+| FR-LICENSE-009 | Protect license issuance and application | Core License Management and authorized issuer as applicable | Issuer/verifier trust and protected audit | Protect issuer authority and enforce applicability separately from user permission | Commercial Core | PSD-005 logical ownership and PSD-006/dedicated licensing design |
+| FR-LICENSE-010 | Preserve license history and fail safely | Core License Management and authorized issuer as applicable | Historical reference and availability | Protect issuer authority and enforce applicability separately from user permission | Commercial Core | PSD-005 logical ownership and PSD-006/dedicated licensing design |
+| FR-API-001 | Protect versioned API operations | API Foundation | Versioned HTTP adapters | Validate and authorize every operation | Commercial Core | PSD-005/008/009 as applicable |
+| FR-API-002 | Register plugin API routes safely | API Foundation | Versioned HTTP adapters | Validate and authorize every operation | Core and Plugin MVP | PSD-005/008/009 as applicable |
+| FR-SEO-001 | Provide public SEO metadata | SEO Foundation | Public metadata boundary | Foundation access controls for private resources | Future Releases | PSD-005/008/009 as applicable |
+| FR-SEO-002 | Protect private resources independently of indexing | SEO Foundation | Public metadata boundary | Foundation access controls for private resources | Foundation | PSD-005/008/009 as applicable |
+| FR-SPA-001 | Navigate without normal full reloads | Administration SPA | Inertia routes and page resolution | Authorize direct routes and plugin pages | Foundation | PSD-007 and DEC-014 |
+| FR-SPA-002 | Maintain route and session behavior | Administration SPA | Inertia routes and page resolution | Authorize direct routes and plugin pages | Foundation | PSD-007 and DEC-014 |
+| FR-SPA-003 | Provide persistent admin shell | Administration SPA | Inertia routes and page resolution | Authorize direct routes and plugin pages | Foundation | PSD-007 and DEC-014 |
+| FR-SPA-004 | Handle interaction states | Administration SPA | Inertia routes and page resolution | Authorize direct routes and plugin pages | Foundation | PSD-007 and DEC-014 |
+| FR-SPA-005 | Respect plugin state and permissions | Administration SPA | Inertia routes and page resolution | Authorize direct routes and plugin pages | Core and Plugin MVP | PSD-007 and DEC-014 |
+| FR-SPA-006 | Validate dynamic plugin assets | Administration SPA | Inertia routes and page resolution | Authorize direct routes and plugin pages | Core and Plugin MVP | PSD-007 and DEC-014 |
+| FR-PLUGIN-011 | Discover registered plugins and extensions dynamically | Plugin Management and Registry | Registry and lifecycle/query contracts | Publisher trust and dependency integrity | Core and Plugin MVP | PSD-006/007 |
+| FR-PLUGIN-012 | Use stable plugin identifiers | Plugin Management and Registry | Registry and lifecycle/query contracts | Publisher trust and dependency integrity | Core and Plugin MVP | PSD-006/007 |
+| FR-PLUGIN-013 | Apply lifecycle-aware plugin eligibility | Plugin Management and Registry | Registry and lifecycle/query contracts | Publisher trust and dependency integrity | Core and Plugin MVP | PSD-006/007 |
+| FR-ENT-001 | Discover extensible entitlement definitions | Entitlement boundary | Registry definitions and separate evaluation | Preserve history and deny missing required gates | Core and Plugin MVP | PSD-005/006 |
+| FR-ENT-002 | Enforce entitlements separately from authorization | Entitlement boundary | Registry definitions and separate evaluation | Preserve history and deny missing required gates | Reference Plugin | PSD-005/006 |
+| FR-ENT-003 | Preserve entitlement history | Entitlement boundary | Registry definitions and separate evaluation | Preserve history and deny missing required gates | Core and Plugin MVP | PSD-005/006 |
+| NFR-PERF-001 | Measure performance | Core and module owners | System quality checks | Collect evidence for the named quality attribute | Foundation | PSD-005–009 |
+| NFR-REL-001 | Preserve core operation | Core and module owners | System quality checks | Collect evidence for the named quality attribute | Core and Plugin MVP | PSD-005–009 |
+| NFR-AVAIL-001 | Define availability policy | Core and module owners | System quality checks | Collect evidence for the named quality attribute | Commercial Core | PSD-005–009 |
+| NFR-SEC-001 | Verify security controls | Core and module owners | System quality checks | Collect evidence for the named quality attribute | Foundation | PSD-005–009 |
+| NFR-MAINT-001 | Maintain readable changes | Core and module owners | System quality checks | Collect evidence for the named quality attribute | Foundation | PSD-005–009 |
+| NFR-EXT-001 | Preserve extension compatibility | Core and module owners | System quality checks | Collect evidence for the named quality attribute | Core and Plugin MVP | PSD-005–009 |
+| NFR-TEST-001 | Verify release requirements | Core and module owners | System quality checks | Collect evidence for the named quality attribute | Foundation | PSD-005–009 |
+| NFR-ACCESS-001 | Target accessible admin UI | Core and module owners | System quality checks | Collect evidence for the named quality attribute | Foundation | PSD-005–009 |
+| NFR-USAB-001 | Provide actionable feedback | Core and module owners | System quality checks | Collect evidence for the named quality attribute | Foundation | PSD-005–009 |
+| NFR-COMPAT-001 | Publish compatibility matrix | Core and module owners | System quality checks | Collect evidence for the named quality attribute | Foundation | PSD-005–009 |
+| NFR-PORT-001 | Avoid unapproved platform dependencies | Core and module owners | System quality checks | Collect evidence for the named quality attribute | Foundation | PSD-005–009 |
+| NFR-DEPLOY-001 | Protect production document root | Core and module owners | System quality checks | Collect evidence for the named quality attribute | Foundation | PSD-005–009 |
+| NFR-RECOV-001 | Test recovery claims | Core and module owners | System quality checks | Collect evidence for the named quality attribute | Commercial Core | PSD-005–009 |
+| NFR-OBS-001 | Make health output safe and useful | Core and module owners | System quality checks | Collect evidence for the named quality attribute | Core and Plugin MVP | PSD-005–009 |
+| NFR-DATA-001 | Preserve integrity and isolation | Core and module owners | System quality checks | Collect evidence for the named quality attribute | Foundation | PSD-005–009 |
+| NFR-SCALE-001 | Establish capacity through evidence | Core and module owners | System quality checks | Collect evidence for the named quality attribute | Commercial Core | PSD-005–009 |
+| NFR-I18N-001 | Preserve localization readiness | Core and module owners | System quality checks | Collect evidence for the named quality attribute | Commercial Core | PSD-005–009 |
+| BR-001 | Isolate client installations | Core and resource owner | Module and installation boundaries | Enforce the applicable trust or ownership rule | Foundation | PSD-005/006/008 |
+| BR-002 | Separate test data | Core and resource owner | Module and installation boundaries | Enforce the applicable trust or ownership rule | Foundation | PSD-005/006/008 |
+| BR-003 | Keep core independent | Core and resource owner | Module and installation boundaries | Enforce the applicable trust or ownership rule | Core and Plugin MVP | PSD-005/006/008 |
+| BR-004 | No plugin core patches | Core and resource owner | Module and installation boundaries | Enforce the applicable trust or ownership rule | Core and Plugin MVP | PSD-005/006/008 |
+| BR-005 | Disable means inactive | Core and resource owner | Module and installation boundaries | Enforce the applicable trust or ownership rule | Core and Plugin MVP | PSD-005/006/008 |
+| BR-006 | Retain data on ordinary uninstall | Core and resource owner | Module and installation boundaries | Enforce the applicable trust or ownership rule | Core and Plugin MVP | PSD-005/006/008 |
+| BR-007 | Enforce server-side access | Core and resource owner | Module and installation boundaries | Enforce the applicable trust or ownership rule | Foundation | PSD-005/006/008 |
+| BR-008 | Trust executable PHP plugins | Core and resource owner | Module and installation boundaries | Enforce the applicable trust or ownership rule | Core and Plugin MVP | PSD-005/006/008 |
+| BR-009 | Audit privileged operations | Core and resource owner | Module and installation boundaries | Enforce the applicable trust or ownership rule | Core and Plugin MVP | PSD-005/006/008 |
+| BR-010 | Apply branch scope everywhere | Core and resource owner | Module and installation boundaries | Enforce the applicable trust or ownership rule | Reference Plugin | PSD-005/006/008 |
+| BR-011 | Prevent hierarchy cycles | Core and resource owner | Module and installation boundaries | Enforce the applicable trust or ownership rule | Reference Plugin | PSD-005/006/008 |
+| BR-012 | Protect commercial license artifacts and secrets | Core License Management and authorized issuer as applicable | Client License Management and registry | Protect issuer authority and enforce applicability separately from user permission | Commercial Core | PSD-005 logical ownership and PSD-006/dedicated licensing design |
+| BR-013 | No unapproved external service | Core and resource owner | Module and installation boundaries | Enforce the applicable trust or ownership rule | All releases | PSD-005/006/008 |
+| BR-014 | Protect application files | Core and resource owner | Module and installation boundaries | Enforce the applicable trust or ownership rule | Foundation | PSD-005/006/008 |
+| BR-015 | Keep Branch Management optional | Core and resource owner | Module and installation boundaries | Enforce the applicable trust or ownership rule | Core and Plugin MVP | PSD-005/006/008 |
+| BR-016 | Discover plugin catalogs dynamically | Core and resource owner | Module and installation boundaries | Enforce the applicable trust or ownership rule | Core and Plugin MVP | PSD-005/006/008 |
+| BR-017 | Preserve effective access restrictions | Core and resource owner | Module and installation boundaries | Enforce the applicable trust or ownership rule | Core and Plugin MVP | PSD-005/006/008 |
+| BR-018 | Keep business feature entitlements extensible | Core and resource owner | Module and installation boundaries | Enforce the applicable trust or ownership rule | Core and Plugin MVP | PSD-005/006/008 |
+| FR-BRANCH-001 | Create and inspect branches | Branch Management | Generic scopes and activation services | Explicit scope and atomic policy checks | Reference Plugin | PSD-005/006 |
+| FR-BRANCH-002 | Maintain configurable hierarchy integrity | Branch Management | Generic scopes and activation services | Explicit scope and atomic policy checks | Reference Plugin | PSD-005/006 |
+| FR-BRANCH-003 | Identify a branch | Branch Management | Generic scopes and activation services | Explicit scope and atomic policy checks | Reference Plugin | PSD-005/006 |
+| FR-BRANCH-004 | Activate and deactivate branches | Branch Management | Generic scopes and activation services | Explicit scope and atomic policy checks | Reference Plugin | PSD-005/006 |
+| FR-BRANCH-005 | Search and list within scope | Branch Management | Generic scopes and activation services | Explicit scope and atomic policy checks | Reference Plugin | PSD-005/006 |
+| FR-BRANCH-006 | Manage multiple scoped memberships | Branch Management | Generic scopes and activation services | Explicit scope and atomic policy checks | Reference Plugin | PSD-005/006 |
+| FR-BRANCH-007 | Resolve explicitly granted descendant scope | Branch Management | Generic scopes and activation services | Explicit scope and atomic policy checks | Reference Plugin | PSD-005/006 |
+| FR-BRANCH-008 | Enforce active direct membership capacity | Branch Management | Generic scopes and activation services | Explicit scope and atomic policy checks | Reference Plugin | PSD-005/006 |
+| FR-BRANCH-012 | Provide branch reports | Branch Management | Generic scopes and activation services | Explicit scope and atomic policy checks | Reference Plugin | PSD-005/006 |
+| FR-BRANCH-013 | Audit branch operations | Branch Management | Generic scopes and activation services | Explicit scope and atomic policy checks | Reference Plugin | PSD-005/006 |
+| FR-BRANCH-014 | Control branch lifecycle and archival | Branch Management | Generic scopes and activation services | Explicit scope and atomic policy checks | Reference Plugin | PSD-005/006 |
+| FR-BRANCH-016 | Separate branch administrative status from commercial validity | Branch Management | Generic scopes and activation services | Explicit scope and atomic policy checks | Reference Plugin | PSD-005/006 |
+| FR-BRANCH-018 | Make plugin restrictions optional and disabled by default | Branch Management | Generic scopes and activation services | Explicit scope and atomic policy checks | Reference Plugin | PSD-005/006 |
+| FR-BRANCH-019 | Select eligible plugins dynamically | Branch Management | Generic scopes and activation services | Explicit scope and atomic policy checks | Reference Plugin | PSD-005/006 |
+| FR-BRANCH-020 | Enforce enabled plugin restrictions | Branch Management | Generic scopes and activation services | Explicit scope and atomic policy checks | Reference Plugin | PSD-005/006 |
+| FR-BRANCH-021 | Discover extensible feature entitlements | Branch Management | Generic scopes and activation services | Explicit scope and atomic policy checks | Reference Plugin | PSD-005/006 |
+| FR-BRANCH-022 | Enforce applicable entitlements as separate gates | Branch Management | Generic scopes and activation services | Explicit scope and atomic policy checks | Reference Plugin | PSD-005/006 |
+| FR-BRANCH-023 | Preserve historical entitlement references | Branch Management | Generic scopes and activation services | Explicit scope and atomic policy checks | Reference Plugin | PSD-005/006 |
+| FR-BRANCH-024 | Respect optional Branch Management dependency | Branch Management | Generic scopes and activation services | Explicit scope and atomic policy checks | Reference Plugin | PSD-005/006 |

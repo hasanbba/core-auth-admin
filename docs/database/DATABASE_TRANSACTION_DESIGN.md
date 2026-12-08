@@ -1,0 +1,21 @@
+# Database Transaction Design
+
+Scope transactions to the owning installation and service invariant. Acquire locks deterministically, favor short critical sections, recheck conditions after lock acquisition, and use bounded retry only for safe, idempotent paths. Never hold DB locks across remote calls. Verify any external evidence before acquiring locks, then validate relevant version or freshness inside. Use after-commit delivery for asynchronous effects and reconcile failures using protected operation evidence.
+
+| ID | Operation | Proposed boundary and failure behavior |
+|---|---|---|
+| TX-01 | Identifier reserve, change or release | Lock account and competing canonical claim via unique reservation. Release only with authorized history and retention checks. Roll back on collision. |
+| TX-02 | Protected administrator and role changes | Acquire installation guard before identity, role, capability, delegation or assignment changes. Assess effective admin after proposed change and fail if none. Commit revision and audit with the change. |
+| TX-03 | Authorization read after revocation | Read authoritative eligibility from the primary, using a fresh decision snapshot. Do not reuse an older transaction snapshot or rely on asynchronous cache invalidation. Check provider and scope freshness. Work already underway follows separate policy. |
+| TX-04 | Registry lifecycle or dependency mutation | Serialize on plugin identity, lock related plugin IDs in order, validate dependencies and cycles, and publish invalidation only after commit. Required unavailable definitions deny dependent operations. |
+| TX-05 | License apply, replace or renew | Lock plugin row even before selection exists. Recheck authority and verification evidence, enforce same-plugin association, write history and one pointer together. Reject stale writes and audit outcomes. |
+| TX-06 | Scheduled selection and expiry evaluation | Lock plugin for due state transitions and revalidate candidate and policy. Do not select prematurely. Independently evaluate current time and verification on every applicable decision. |
+| TX-07 | Usage charge and reversal | Lock current plugin/policy selection and usage aggregate in consistent order. Recheck validity, limits and resource authority. Use unique operation key, atomic aggregate/event and business write, and rollback on overrun. |
+| TX-08 | Branch topology change | Lock the authorization guard first where continuity is affected, then the topology guard and ordered branch IDs. Recheck cycle, depth and grant impact before committing branch parent and revision. |
+| TX-09 | Membership, primary and capacity changes | Lock affected branch rows in order then user/membership state. Check active direct count for assignment, reactivation and reduction. Clear ineligible primary with the membership change. |
+| TX-10 | Branch code edit or release | Lock owner branch and code claim. Preserve historical alias and move current claim atomically. Duplicate reservation fails safely. |
+| TX-11 | Controlled purge | Lock owning target, verify dependents, retention holds, authorization and recovery evidence. Commit audit and bounded owner deletion steps; external artifacts use recoverable post-commit processing. |
+| TX-12 | Plugin migration progression | Serialize per installation and plugin, record attempted version and checksum, run a separately approved deployment protocol and validate outcomes before eligibility. Treat DDL and filesystem effects as potentially nontransactional across the release. |
+| TX-13 | Published setting or CRUD metadata changes | Lock owner/version and validate declared type, rights and scope, publish only validated revision, and invalidate derived projections after commit. |
+
+Global order for operations that touch multiple guards: authorization guard, plugin IDs, hierarchy guard, branch IDs, account or subject IDs, then owner detail or usage rows. Cross-domain writes that cannot share the database transaction need idempotent coordination and a safe unavailable state until reconciled. An in-progress action is separate from a new authorization decision and needs an explicit policy where additional rechecks or cancellation are required.

@@ -1,0 +1,17 @@
+{
+  "php.validate.executablePath": "C:\\newserver\\xampp2\\php\\php.exe",
+  "terminal.integrated.profiles.windows": {
+    "PowerShell (PSD PHP 8.4)": {
+      "source": "PowerShell",
+      "env": {
+        "PSD_TERMINAL_WORKSPACE": "${workspaceFolder}"
+      },
+      "args": [
+        "-NoExit",
+        "-Command",
+        "if ([string]::IsNullOrWhiteSpace($env:PSD_TERMINAL_WORKSPACE) -or -not [IO.Path]::IsPathRooted($env:PSD_TERMINAL_WORKSPACE)) { throw 'PSD terminal activation requires an open workspace folder.' }; $psdActivation = Join-Path $env:PSD_TERMINAL_WORKSPACE 'scripts/psd-env.ps1'; if (-not (Test-Path -LiteralPath $psdActivation -PathType Leaf)) { throw \"PSD activation script not found: $psdActivation\" }; . $psdActivation"
+      ]
+    }
+  },
+  "terminal.integrated.defaultProfile.windows": "PowerShell (PSD PHP 8.4)"
+}

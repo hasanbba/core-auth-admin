@@ -1,0 +1,396 @@
+# PSD Decision Register
+
+Statuses distinguish approved architectural direction from provisional versions and implementation details that still require validation.
+
+## DEC-001 — Laravel backend
+
+- **Status:** Approved framework direction; version provisional.
+- **Context:** PSD needs a reusable PHP administration core.
+- **Selected approach:** Laravel on PHP 8.4.27.
+- **Rationale:** Matches the approved PHP/XAMPP environment and target cPanel deployment model.
+- **Alternatives:** Other PHP frameworks; none selected.
+- **Consequences:** Framework version and package constraints must be resolved before installation; Laravel is not installed yet.
+- **Validation:** Resolve dependencies with the PSD PHP/Composer wrappers and check the target cPanel account.
+
+## DEC-002 — Vue and Inertia administration SPA
+
+- **Status:** Approved architecture; exact package versions provisional.
+- **Context:** The administration panel requires SPA navigation and Laravel-backed routing.
+- **Selected approach:** Vue 3 with Inertia; current target is Inertia 3.x.
+- **Rationale:** Provides a Vue-driven SPA experience while retaining Laravel server routing and controllers.
+- **Alternatives:** Separate frontend/API or another SPA adapter; not selected.
+- **Consequences:** Direct URL access, browser history, refresh recovery, and asset delivery need explicit validation.
+- **Validation:** Custom Vue/Inertia foundation and production asset behavior proof of concept.
+
+## DEC-003 — Bootstrap 5.3 administration UI
+
+- **Status:** Approved.
+- **Context:** A consistent administration interface is required.
+- **Selected approach:** Bootstrap 5.3, with responsive, accessible components and light/dark theme support.
+- **Rationale:** Explicit project-owner selection.
+- **Alternatives:** Tailwind is not selected.
+- **Consequences:** Laravel's current Vue starter kit favors Tailwind; do not adopt it automatically. PSD must evaluate a custom Bootstrap/Vite integration.
+- **Validation:** Resolve package versions and verify layouts, forms, navigation, and theme behavior.
+
+## DEC-004 — Modular Monolith
+
+- **Status:** Approved direction.
+- **Context:** PSD must support a shared core and independently managed feature extensions.
+- **Selected approach:** Modular Monolith with a core-first boundary.
+- **Rationale:** Supports clear module ownership without requiring unapproved infrastructure.
+- **Alternatives:** Microservices or distributed services; not selected.
+- **Consequences:** Module boundaries, contracts, and dependency rules must be documented before implementation.
+- **Validation:** System architecture design and module-boundary review.
+
+## DEC-005 — Core and plugin separation
+
+- **Status:** Approved governance principle.
+- **Context:** Plugins must extend PSD without fragile core edits.
+- **Selected approach:** Plugins use documented core extension mechanisms and declared dependencies; they do not modify core source directly.
+- **Rationale:** Limits upgrade coupling and supports independent plugin management.
+- **Alternatives:** Core patches per plugin; rejected.
+- **Consequences:** Lifecycle, permissions, routes, menus, assets, migrations, and failure handling need later formal contracts.
+- **Validation:** Plugin architecture design and lifecycle tests.
+
+## DEC-006 — Separate client installations
+
+- **Status:** Approved product direction; operations model pending.
+- **Context:** PSD is intended to serve multiple future client applications.
+- **Selected approach:** Separate application installations for clients.
+- **Rationale:** Provides client-level operational separation.
+- **Alternatives:** Shared multi-tenant installation; not selected as the default.
+- **Consequences:** Upgrade, licensing, and support procedures must account for independent installations.
+- **Validation:** SRS and deployment architecture.
+
+## DEC-007 — Separate client databases
+
+- **Status:** Approved product direction; provisioning details pending.
+- **Context:** Client data must be separated between installations.
+- **Selected approach:** A separate database per client installation.
+- **Rationale:** Aligns database ownership and recovery boundaries with client installations.
+- **Alternatives:** Shared client tables; not selected as the default.
+- **Consequences:** Backups, migrations, and automated tests must target the correct database and never cross client boundaries.
+- **Validation:** Database architecture and deployment plan.
+
+## DEC-008 — Public frontend sequence
+
+- **Status:** Approved sequence; rendering approach pending.
+- **Context:** Public websites are a future PSD capability.
+- **Selected approach:** Build administration core, plugin architecture, CRUD engine, and reference plugin before public frontend/theme integration.
+- **Rationale:** Establishes reusable management capabilities first.
+- **Alternatives:** Build public pages concurrently; not selected.
+- **Consequences:** Preserve extension points, but do not implement public pages during foundation tasks.
+- **Validation:** Review architecture for SEO and server-rendered HTML needs.
+
+## DEC-009 — Branch Management reference plugin
+
+- **Status:** Approved as the planned reference plugin; detailed requirements pending.
+- **Context:** PSD needs a concrete module to validate plugin architecture.
+- **Selected approach:** Branch Management will be the reference plugin.
+- **Rationale:** Exercises hierarchical data, access control, limits, activation, reporting, and audit integration.
+- **Alternatives:** Other business module; none selected as reference.
+- **Consequences:** Branch Management is an optional reference plugin; Core remains independent. Detailed plugin contracts and owner acceptance of the requirements baseline remain pending.
+- **Validation:** Owner acceptance of the SRS, then plugin architecture and lifecycle tests.
+
+## DEC-010 — Schema-driven CRUD
+
+- **Status:** Approved approach; design details pending.
+- **Context:** Common admin data workflows should be reusable.
+- **Selected approach:** Support runtime schema-driven CRUD and controlled source generation where justified.
+- **Rationale:** Balances reuse with maintainable feature-specific logic.
+- **Alternatives:** Force all business behavior into generic schemas; rejected.
+- **Consequences:** Complex business rules remain in explicit code; generated code must stay readable and testable.
+- **Validation:** CRUD architecture and representative module proof of concept.
+
+## DEC-011 — Project-specific PHP wrappers
+
+- **Status:** Approved and implemented.
+- **Context:** Unqualified machine PHP intentionally resolves to XAMPP1, while PSD requires XAMPP2.
+- **Selected approach:** Use PSD-local PHP, Composer, activation, and verification scripts targeting XAMPP2 PHP 8.4.27.
+- **Rationale:** Avoids global PATH changes and protects other projects.
+- **Alternatives:** Permanent PATH modification; rejected.
+- **Consequences:** Each process/session must activate locally or use wrappers.
+- **Validation:** Wrapper version, argument, exit-code, and environment checks.
+
+## DEC-012 — cPanel shared hosting target
+
+- **Status:** Approved target; provider compatibility pending.
+- **Context:** Production deployment is planned for cPanel shared hosting.
+- **Selected approach:** Build for standard PHP hosting, MariaDB/MySQL, Apache-compatible routing, compiled assets, and a `public` document root.
+- **Rationale:** Matches the stated production target without assuming persistent infrastructure.
+- **Alternatives:** Container orchestration or a persistent Node service; not approved.
+- **Consequences:** The actual host's PHP version, extensions, Composer workflow, and domain root must be confirmed.
+- **Validation:** Deployment smoke test on the selected account.
+
+## DEC-013 — Staging-based Laravel installation
+
+- **Status:** Approved strategy; execution pending a separate task.
+- **Context:** PSD already contains governance/environment files and sits below XAMPP `htdocs`.
+- **Selected approach:** Scaffold to a unique directory outside the Apache document root, use the PSD Composer wrapper and `--no-scripts`, inspect hidden/ordinary file conflicts, preserve existing files, and merge only reviewed non-conflicting files after backup.
+- **Rationale:** Reduces overwrite risk and prevents scaffold hooks from creating environment files or running migrations as side effects.
+- **Alternatives:** Create Laravel directly over the PSD workspace; rejected.
+- **Consequences:** Public root protection must be addressed before sensitive files are served; no staging tree currently exists.
+- **Validation:** Path checks, inventory/conflict report, verified backup, post-merge file review.
+
+## DEC-014 — Dynamic plugin frontend asset proof of concept
+
+- **Status:** Pending validation; not an approved implementation claim.
+- **Context:** Plugins should eventually add frontend assets without rebuilding the whole core application on cPanel.
+- **Selected approach:** Evaluate runtime component registration, dependency sharing, Inertia page resolution, asset loading, compatibility, activation/deactivation, and production delivery in a dedicated proof of concept.
+- **Rationale:** The capability is technically consequential and currently unproven.
+- **Alternatives:** Require a full core asset rebuild for every plugin; not selected as the intended experience.
+- **Consequences:** Do not promise dynamic loading until acceptance evidence exists.
+- **Validation:** Dedicated proof of concept before architecture approval.
+
+## DEC-015 — Requirements baseline and release proposals
+
+- **Status:** Working baseline accepted for PSD-004. Detailed requirements, release proposals and unresolved policies retain their recorded status.
+- **Context:** PSD-003 created the system and Branch Management SRS, traceability matrix, use cases, and open-decision register.
+- **Selected approach:** Use these documents as a traceable draft baseline; keep each detailed requirement, priority, and release allocation proposed until the owner approves them.
+- **Rationale:** The SRS task requires requirements to be testable and traceable while prohibiting invented owner approval.
+- **Alternatives:** Treat draft requirements as approved; rejected because no such approval was supplied.
+- **Consequences:** Architecture and implementation tasks must not silently promote proposed requirements to approved scope.
+- **Validation:** Owner reviews and records acceptance or requested changes before the requirements baseline is treated as approved.
+
+## DEC-016 — Protected authorization and multiple scoped roles
+
+- **Status:** Owner-approved product direction; architecture contract pending.
+- **Context:** The framework needs protected administrative capabilities, explicit delegation, and a flat role model without implicit inheritance.
+- **Selected approach:** Protect framework roles and permissions; use flat roles with explicit grants; keep future direct user grants architecture-ready but disabled by default. Multiple scoped role composition is recorded separately in DEC-020.
+- **Rationale:** Explicit grants support least privilege and avoid scope leakage while retaining future extension capability.
+- **Alternatives:** Implicit role inheritance and unconditional direct grants are not approved.
+- **Consequences:** Effective permission, scope intersection, role lifecycle, delegation, and protected administrative access contracts must be defined in PSD-004. No deny-rule precedence is implied.
+- **Affected requirements:** FR-ROLE-001–002, FR-PERM-001–004, FR-PERM-006, FR-CSA-001–003, FR-CLIENT-003, BR-007, BR-017.
+- **Dependencies:** Approved session authentication and account-status enforcement; branch scope remains an optional extension.
+- **Remaining uncertainties:** Protected capability catalog, role assignment composition details, direct-grant enablement/revocation, and cache consistency.
+- **Required resolution stage:** PSD-004; direct-grant enablement remains a future owner decision.
+- **Source of approval:** Explicit owner instructions in PSD-003-R2 §5.1–5.7.
+
+## DEC-017 — Optional Branch Management
+
+- **Status:** Owner-approved architectural requirement.
+- **Context:** Branch Management is the reference plugin, but the reusable Core must serve applications without branches.
+- **Selected approach:** Keep Branch Management independently installable and optional; branch data and business logic belong to the plugin; Core exposes only generic scope/resource extension boundaries.
+- **Rationale:** Preserves reusable Core independence and avoids imposing branch columns, login selection, or membership on unrelated applications.
+- **Alternatives:** Mandatory Branch Management dependency or pervasive Core branch coupling are not approved.
+- **Consequences:** Required dependents fail closed when Branch Management is unavailable; branch-scoped data is not silently made global. Plugin dependency contracts remain for PSD-006.
+- **Affected requirements:** BR-015, FR-BRANCH-024, FR-ENT-002, NFR-DATA-001.
+- **Dependencies:** Generic authorization, resource-context, registry, and entitlement extension boundaries.
+- **Remaining uncertainties:** Exact generic contracts and dependent-plugin lifecycle handling.
+- **Required resolution stage:** PSD-004/PSD-006.
+- **Source of approval:** Explicit owner instructions in PSD-003-R2 §6.
+
+## DEC-018 — Dynamic plugin discovery and stable identifiers
+
+- **Status:** Owner-approved product direction; registry contract pending.
+- **Context:** New compatible plugins must be selectable without a hard-coded business catalog or Core/Branch source change.
+- **Selected approach:** Dynamically discover validated registered plugins and their declared capabilities using stable identifiers; apply lifecycle, compatibility, dependency, and administrative eligibility.
+- **Rationale:** Enables independent plugin extension without fixed module lists.
+- **Alternatives:** Hard-coded business plugin catalogs are prohibited; fixed system-service identifiers remain permissible.
+- **Consequences:** Registration, eligibility, cache invalidation, compatibility, and historical reference handling need PSD-006 contracts.
+- **Affected requirements:** FR-PLUGIN-011–013, FR-BRANCH-019–020, BR-016.
+- **Dependencies:** Plugin lifecycle and trust contracts.
+- **Remaining uncertainties:** Manifest/identifier format, eligibility reconciliation, and unavailable dependency behavior.
+- **Required resolution stage:** PSD-006.
+- **Source of approval:** Explicit owner instructions in PSD-003-R2 §§3, 7, 11.
+
+## DEC-019 — Configurable branch activation and extensible entitlements (historical scope clarified)
+
+- **Status:** Owner-approved capability direction; detailed lifecycle and entitlement policies pending.
+- **PSD-004-R2 clarification:** DEC-024 governs generic commercial licensing. The historical interpretation below does not establish a mandatory branch activation feature.
+- **Context:** Branch activation may control activation duration, optional user capacity, optional plugin restrictions, and extensible feature entitlements.
+- **Selected approach:** Keep activation and entitlements distinct from authentication, authorization, plugin installation/activation, and commercial licensing. Use dynamic registered definitions and optional restrictions; do not hard-code business features.
+- **Rationale:** Supports configurable client needs while preserving security gates and plugin optionality.
+- **Alternatives:** Fixed plugin/feature catalogs, mandatory remote licensing, or treating activation as user invitation are not approved.
+- **Consequences:** Activation lifecycle, code purpose/redemption, defaults, quotas, eligibility, and reconciliation must be explicitly resolved; no remote service or commercial enforcement is implied.
+- **Affected requirements:** FR-BRANCH-009–023, FR-ENT-001–003, BR-016–018, BR-012–013.
+- **Dependencies:** Branch plugin optionality; Plugin Registry; server-side authorization; applicable retention.
+- **Remaining uncertainties:** Start/expiry/renewal semantics, applicability, policy replacement/merging, empty allowlists, entitlement defaults/revocation, historical reconciliation, and quota behavior.
+- **Required resolution stage:** PSD-005 for data relationships; PSD-006 for registry/contracts; later implementation and commercial tasks for detailed policy.
+- **Source of approval:** Explicit owner instructions in PSD-003-R2 §§8–17.
+
+## DEC-020 — Multiple scoped roles per user
+
+- **Status:** Owner-approved product direction; effective-permission contract pending.
+- **Context:** Users may need multiple roles that apply to distinct resource scopes.
+- **Selected approach:** Permit multiple active scoped role assignments; compose only valid grants within the same applicable assignment/scope; do not allow unrelated-scope combination or implicit inheritance.
+- **Rationale:** Supports scoped responsibilities while preventing permission-scope leakage.
+- **Alternatives:** Single role per user is not selected; deny-rule precedence is not approved.
+- **Consequences:** PSD-004 must define scope representation and effective permission evaluation; plugin-specific scopes use generic extension contracts.
+- **Affected requirements:** FR-PERM-005, FR-ROLE-002, FR-BRANCH-006–007.
+- **Dependencies:** DEC-016; account status and plugin/entitlement checks remain independent gates.
+- **Remaining uncertainties:** Exact scope intersection and aggregation contract; no unapproved deny semantics.
+- **Required resolution stage:** PSD-004.
+- **Source of approval:** Explicit owner instructions in PSD-003-R2 §5.7.
+
+## DEC-021 — Branch hierarchy, membership, scope, and capacity directions
+
+- **Status:** Owner-approved product directions; detailed policy pending.
+- **Context:** Branch Management must support useful hierarchical organization while remaining an optional plugin with explicit authorization boundaries.
+- **Selected approach:** Support multiple roots and configurable hierarchy depth; multiple user memberships with an optional primary branch; explicit scope to one or selected branches and optionally selected descendants; and optional active direct-membership capacity that does not inherit or automatically aggregate children.
+- **Rationale:** These directions support multi-level branch use without automatic access inheritance or mandatory capacity limits.
+- **Alternatives:** Single-root/fixed-depth, one membership only, implicit descendant access, inherited limits, and required finite limits are not selected as approved defaults.
+- **Consequences:** Exact depth/code/primary-selection rules, capacity defaults and reductions, and hierarchy lifecycle transitions remain open. Hierarchy changes must not create privilege escalation; exact data constraints belong to PSD-005.
+- **Affected requirements:** FR-BRANCH-002–008, FR-BRANCH-014–016, FR-BRANCH-024, BR-010–011, BR-015.
+- **Dependencies:** DEC-017 optional plugin boundary; DEC-020 scope-safe role composition.
+- **Remaining uncertainties:** OD-012–016 details remain as recorded; parent deactivation/reactivation remains pending.
+- **Required resolution stage:** PSD-004 authorization scope; PSD-005 hierarchy/membership/capacity data; later branch lifecycle implementation.
+- **Source of approval:** Explicit owner instructions in PSD-003-R2 §§5.8–5.12.
+
+## DEC-022 — Assignment-bound authorization
+
+- **Status:** Owner-approved architecture direction in PSD-004-R2. Detailed implementation and validation remain pending.
+- **Context and problem:** Multiple active grants and plugin scopes must not combine unrelated permission and resource coverage.
+- **Alternatives:** Global flattened grants, branch-specific Core roles, or assignment-bound evaluation.
+- **Recommendation and rationale:** Evaluate permission and resource scope on the same active assignment through a Core-owned scope contract. This records the proposed mechanism for approved product constraints.
+- **Benefits and trade-offs:** Keeps Core independent and reduces scope leakage. Resolver validation and revocation consistency require explicit coordination.
+- **Risks:** Stale authorization or incomplete resource context can cause incorrect decisions.
+- **Affected requirements:** FR-PERM-005, FR-PERM-006, FR-BRANCH-007, BR-015.
+- **Dependencies:** DEC-016, DEC-020, OD-001, OD-002, OD-014.
+- **Required validation:** Check unrelated grants, disabled roles, unavailable providers, job reauthorization and last-admin continuity.
+
+## DEC-023 — Registry as a discovery boundary
+
+- **Status:** Owner-approved architecture direction in PSD-004-R2. Detailed implementation and validation remain pending.
+- **Context and problem:** Dynamic contributions must be discoverable without turning metadata into runtime authority.
+- **Alternatives:** Fixed catalogs, direct module discovery by callers, or centralized contract-based discovery.
+- **Recommendation and rationale:** Use a logical registry of validated contributions and separate eligibility, authorization and entitlement checks.
+- **Benefits and trade-offs:** Consistent extensions and failure semantics. Registry lifecycle and cache consistency add design work.
+- **Risks:** Stale entries, unavailable dependencies and orphaned references.
+- **Affected requirements:** FR-PLUGIN-011, FR-PLUGIN-012, FR-PLUGIN-013, FR-ENT-001, FR-ENT-002, FR-ENT-003.
+- **Dependencies:** DEC-014, DEC-018, DEC-019, OD-019, OD-030, OD-031.
+- **Required validation:** Discover new compatible contributions and safely handle invalid, disabled or missing dependencies while preserving history.
+
+
+## DEC-024 — Commercial plugin licensing and issuer trust separation
+
+- **Status:** Owner-approved product direction. Asymmetric signatures are a proposed mechanism.
+- **Context and rationale:** The prior branch activation interpretation represented commercial sale of a plugin to a client installation. A Core License Management boundary supports multiple compatible products without coupling to Branch Management.
+- **Direction:** Authorized developer-side issuance and client-side verification are distinct. Applicable validity, expiry, renewal, optional dynamic entitlements, protected recovery and retention follow the Core SRS. Ordinary client settings cannot bypass trusted applicability.
+- **Alternatives and trade-offs:** Self-contained offline artifacts reduce infrastructure dependency but complicate time and revocation. Opaque codes need trusted lookup. Hybrid provisioning adds operational complexity. Exact mechanism remains open.
+- **Affected requirements:** FR-LICENSE-001–010, FR-ENT-001–003, BR-012, BR-013.
+- **Remaining decisions and stage:** Logical boundaries in PSD-005. Registry, entitlement, binding and delivery contracts in PSD-006 or dedicated licensing design before distribution. Commercial/legal decisions before sales.
+
+## DEC-025 — Database design directions
+
+- **Status:** Owner-approved design directions in PSD-004-R2. Schema and implementation remain pending.
+- **Direction and rationale:** Use the system architecture database boundaries for client isolation, portable integrity, compact ordinary identifiers, stable extension references, transactional invariants and independent migration ownership.
+- **Alternatives and trade-offs:** UUID/ULID remain justified exceptions. Portable verified persistence takes precedence over unverified engine-specific assumptions. Adjacency is the initial branch direction, with alternate structures considered only if evidence justifies them.
+- **Affected requirements:** NFR-DATA-001, NFR-COMPAT-001, FR-PERM-005, FR-BRANCH-002, FR-BRANCH-006, FR-BRANCH-008, FR-PLUGIN-008, FR-AUDIT-003.
+- **Required stage:** PSD-005 after separate authorization. Exact schema, identifier representations, constraints and indexes remain open.
+
+## DEC-026 — PSD-004 architecture acceptance and approved integrity policies
+
+- **Status:** Owner accepted PSD-004 subject to PSD-004-R2 corrections. DEC-022 and DEC-023 are explicitly approved. The three correction conditions passed documentation validation, as recorded in project status.
+- **Direction:** Preserve next-decision revocation and protected administrator continuity. Use disjoint case-insensitive login identities, controlled identity release, stable branch identity, eligible optional primary membership, dynamic explicit descendant scope, controlled lifecycle, atomic capacity and retained history.
+- **Rationale and trade-offs:** Consistent identity and lifecycle rules limit ambiguity and privilege leakage. Controlled changes require authorization impact checks and audit. Alternatives such as implicit cascading, fixed descendants and automatic identifier reuse are excluded by the owner decisions.
+- **Affected requirements:** FR-AUTH-001, FR-USER-001, FR-ROLE-002, FR-PERM-005, FR-CSA-003, FR-BRANCH-003, FR-BRANCH-006–008, FR-BRANCH-014.
+- **Remaining uncertainty and stage:** Exact protected catalog and recovery authority, canonicalization, detailed transitions, and in-flight work policy remain for PSD-005/006/008 or later authorized policy work.
+
+## DEC-027 — Commercial license cardinality and database design authorization
+
+- **Approval:** The owner accepted the PSD-004-R2 implementation report and authorized PSD-005 documentation. One effective commercial license per plugin per client installation and multiple historical license records are approved. Asymmetric signatures remain proposed. PSD-006 requires separate authorization.
+- **Context and alternatives:** Prior conditional cardinality is settled. Simultaneous stacking and per-branch commercial licenses are excluded from the approved design. Future stacking would need a separate product decision.
+- **Rationale and trade-offs:** A single effective commercially applicable entitlement avoids ambiguous terms while retaining historical, renewed, expired, replaced and scheduled evidence.
+- **Affected requirements and objects:** FR-LICENSE-004–007, FR-LICENSE-010; license history, effective selection, verification and audit.
+- **Compatibility:** Use portable logical cardinality. Physical design is proposed and requires engine evidence.
+- **Pending stage:** Exact delivery, clock, precedence, recovery and cryptography before licensing implementation.
+
+## DEC-028 — Dedicated effective license selection relationship
+
+- **Approval:** Owner-approved database design direction in PSD-006. Physical schema and implementation choices remain proposed.
+- **Context and alternatives:** Compare plugin-row pointer, dedicated relationship, and temporal controlled selection. Recommend a dedicated relationship keyed by plugin with an ownership-constrained activation reference.
+- **Rationale and trade-offs:** One row permits deterministic concurrent replacement without erasing history. Validity still requires time, verification and applicability evaluation. Scheduling and restore need explicit protocols.
+- **Affected requirements and objects:** FR-LICENSE-004–007, FR-LICENSE-010; license_records, license_activations, license_selections.
+- **Compatibility:** Conventional keys and composite FKs, no dependence on partial unique or time-dependent constraints. Verify actual MariaDB and claimed MySQL targets.
+- **Pending stage:** Review in PSD-005 acceptance and verify policy and integrity before implementation.
+
+## DEC-029 — Serialized critical database invariants
+
+- **Approval:** Owner-approved database design direction in PSD-006. Physical schema and implementation choices remain proposed.
+- **Context and alternatives:** Use stable lock owners and ordered locks rather than relying on stale counts or DB-wide table locks.
+- **Rationale and trade-offs:** Guards and owner locks coordinate protected admin continuity, hierarchy edits, commercial selection and quota or branch capacity. Contention and retries require measurement.
+- **Affected requirements and objects:** FR-CSA-003, FR-ROLE-002, FR-PERM-005, FR-BRANCH-002, FR-BRANCH-008, FR-LICENSE-007, FR-LICENSE-008; authorization and hierarchy guards, branches, plugins and entitlement usage.
+- **Compatibility:** Requires verified InnoDB locking, isolation and compatible reads. No claim of production capacity.
+- **Pending stage:** Review order and independent-connection evidence before implementation acceptance.
+
+## DEC-030 — Registry-driven verified plugin distribution and bootstrap
+
+- **Status:** Owner-approved design direction in PSD-007. DEC-023 remains approved. Technical mechanisms and verification remain pending.
+- **Context and alternatives:** Independent distribution requires a safe package boundary. Compare uncontrolled scan, Core build registration and verified registry-driven discovery with prebuilt ZIP artifacts.
+- **Recommendation and rationale:** Use private validated staging and digest-bound approval followed by registry registration and controlled provider resolution. This preserves independence and provenance.
+- **Trade-offs and implications:** Adds staging, registry and process refresh requirements. Shared PHP remains trusted code. Database operation and snapshot evidence may need refinement. Frontend assets are approved compiled contributions subject to DEC-014. Hosting needs private staging and verified runtime controls.
+- **Affected requirements:** FR-PLUGIN-002, FR-PLUGIN-003, FR-PLUGIN-011–013, FR-SPA-006.
+- **Pending and validation:** OD-018 publisher trust and exact autoload and packaging rules remain open. Verify malformed archive refusal, stale process safety, namespace conflicts and independent distribution.
+
+## DEC-031 — Checkpointed lifecycle and separate runtime eligibility
+
+- **Status:** Owner-approved design direction in PSD-007. DEC-028 and DEC-029 remain approved directions. Physical choices and detailed mechanisms remain proposed.
+- **Context and alternatives:** A combined status or universal rollback assumption obscures operational and commercial availability. Compare checkpointed owner operations with monolithic file and database workflows.
+- **Recommendation and rationale:** Separate technical, compatibility, dependency, commercial and authorization decisions; publish coherent generations with durable failure and recovery evidence. Retain optional plugin data by default.
+- **Trade-offs and implications:** Requires coordination across DB, files, caches and workers. DB-A01–03 are separate proposed review inputs. Frontend withdraws ineligible contributions and uses safe errors. Provider recovery must be proven.
+- **Affected requirements:** FR-PLUGIN-004–008, FR-PLUGIN-013, FR-LICENSE-002, FR-LICENSE-006, FR-PERM-005.
+- **Pending and validation:** Resolve exact operation state, caching, migration and recovery design. Verify abort, reactivation, expiry, conditional retention and restoration with approved evidence.
+
+## DEC-032 — Server-authorized plugin pages and versioned frontend contribution boundary
+
+- **Status:** Owner-approved design direction in PSD-008; DEC-014 mandatory and pending.
+- **Context and direction:** Keep the approved persistent Core shell and server policies. Resolve validated PC-17 descriptors using stable owner-qualified IDs and a versioned shared component/runtime contract.
+- **Alternatives:** Independent precompiled entries, controlled runtime registration, governed import mapping, or Core-build-time registration. The last conflicts with the independent distribution target when required for every plugin.
+- **Rationale and consequences:** Preserve centralized route authority and give compatible contributions a portable seam without a separate app per plugin.
+- **Dependencies and risks:** DEC-014, DEC-030, PC-17 and resolved versions. Risks include duplicate Vue, incompatible imports, CSP and shared-context exposure.
+- **Verification and resolution:** DEC-014 production fixtures, immutable Core hashes, runtime identity and navigation evidence before selecting a mechanism. Later owner approval required.
+
+## DEC-033 — Coherent frontend asset generations and Core-owned fallback
+
+- **Status:** Owner-approved design direction in PSD-008; DEC-014 mandatory whenever dynamic loading is used.
+- **Context and direction:** Bind eligible page descriptors to complete verified asset revisions. Withdraw eligibility before removing assets. Use safe bounded Core fallback and no blind mutation replay.
+- **Alternatives:** Mutable in-place files, or separate immutable revisions with explicit generation coordination. Recommend evaluating the latter.
+- **Rationale and consequences:** Avoid mixing registry, artifact and stale browser revisions without treating browser cache as authority.
+- **Dependencies and risks:** DEC-014, DEC-031, public/private HTTP protection, verified update recovery and actual provider evidence. Risks include old tabs, missing chunks, partial publication and cache drift.
+- **Verification and resolution:** Verify stale, unavailable, interrupted publication, expiry and recovery cases under operation authority before adopting implementation contract.
+
+## PSD-008 owner acceptance note
+
+The owner accepted PSD-007 with documented downstream conditions and approved DEC-032/033 as design directions. Concrete loader, shared runtime, SDK, publication and validation mechanisms remain proposed. DEC-014 remains mandatory and pending, DB-A01–03 remain proposed and physical schema remains proposed. No new architecture decision is adopted in PSD-008.
+
+## DEC-034 — Accepted review inputs and scoped roadmap governance
+
+- **Status:** PSD-009 accepted by the Project Owner with downstream conditions. The owner separately authorized ENV-01's three project-local technical changes and bounded documentation work. See the [ENV-01 report](roadmap/ENV_01_VALIDATION_AND_IMPLEMENTATION_REPORT.md).
+- **Subsequent owner acceptance:** ENV-01 accepted with documented downstream conditions, including ENV-T41–43 and the independent review. The owner assigned ENV-RF01–03 to PRE-01 and authorized limited ROAD-F01 and ROAD-F04 wording corrections through ENV-RF04–05. Technical files were read-only during ENV-01-R1. PRE-01 requires separate explicit authorization. See the [ENV-01-R1 report](roadmap/ENV_01_R1_VALIDATION_AND_SYNCHRONIZATION_REPORT.md).
+- **Context and scope:** The owner accepts PSD-008 with documented downstream conditions and the Full Workspace Review, authorizes limited AGENTS.md synchronization, requires separate ENV-F01–04 hardening before installation, and authorizes a complete WBS with traceability and gates.
+- **Optional workflow:** Private GitHub integration may be planned. Each external action requires separate owner approval. Local Git and sanitized local review remain viable.
+- **Preserved directions:** DEC-014 mandatory/pending; DEC-028–033 approved design directions; DB-A01–03 proposed. F-04 and SPA-F03 remain documentation-only resolutions. Historical ZIP discrepancy remains non-blocking, AC-175/176 stay PARTIAL. No technical verification, risk acceptance, schema or mechanism approval follows.
+- **PRE-01 owner authorization:** The owner accepted and closed ENV-01-R1, authorized PRE-01 runtime verification and bounded verifier corrections, read-only authenticated database metadata, and a diagnostic subject to loopback safeguards. Later owner evidence was reconciled without expanding the original scope. The owner subsequently accepted the SQL evidence and authorized the Composer-only PRE01-F01 correction and tests. The correction was implemented within the verifier. Subsequent owner Desktop 5.1 evidence verified the corrected Composer path. PRE01-F01 is accepted and closed; safe verification of the remaining web PHP metadata remains pending. PRE-01 acceptance remains pending. See the [PRE-01 report](roadmap/PRE_01_VALIDATION_AND_IMPLEMENTATION_REPORT.md).
+- **Required evidence:** Verified ENV-01, PRE-01, PRE-02 and PRE-03 precede separately authorized PSD-010. STD-F01–04 retain future correction/verification owners.
+
+
+### PRE-01-WEB-01 authorization record
+
+The owner authorized a temporary, effectively isolated, metadata-only route and permitted essential temporary Apache access-control changes subject to preflight. Activation and restoration reload/restart require separate owner confirmation. Preflight stopped before creating any route or changing configuration. See the [operation record](roadmap/PRE_01_VALIDATION_AND_IMPLEMENTATION_REPORT.md#pre-01-web-01).
+
+
+The independent architect verified the reviewed PRE-01 export and completed the Composer source review. The owner supplied live Apache process and listener evidence. Neither source review nor the isolation design authorizes deployment or service interruption, and PRE-01 remains unaccepted.
+
+### PRE-01-WEB-01 owner evidence reconciliation — 2026-12-07
+
+The owner-confirmed XAMPP2 Apache process tree, wildcard listeners, loopback root responses and same-LAN smartphone IPv4 dashboard reachability are point-in-time evidence only. The running configuration is supported by the installed parse and launch context but not proven byte-for-byte; local proxy/relay status and smartphone non-loopback IPv6 capability remain UNKNOWN. Gate A remains blocked and no Alternative A artifacts were deployed. PRE01-F01 is accepted and closed; PRE01-IR-F01/02 are accepted non-blocking observations. PRE-01 is not accepted. DEC-014 remains mandatory/pending; DB-A01–03 remain proposed. See the current PRE-01 report.
+
+
+### PRE-01-WEB-01 final feasibility record — 2026-12-07
+
+Status/evidence record only, not a new architecture decision. TEST H–J did not change any official WEB criterion status. Outcome D is recommended. Limited PRE-02 sequencing is proposed for owner review only; no dependency or approved decision changed. DEC-014 remains mandatory/pending and DB-A01–03 remain proposed.
+
+
+### DEV-LOCAL-03 acceptance reconciliation
+
+The owner-accepted DEV-LOCAL-02 private staging baseline records Laravel skeleton v13.11.0 and Laravel Framework v13.45.0 with 77 runtime and 33 development packages. This is evidence for the isolated bootstrap only. Exact future dependency versions and implementation choices retain their existing provisional status. DEV-SEC-01 was approved only for its specific local operation; original policy text was not recovered and no broader policy acceptance is inferred. PRE-01 remains pending, WEB-01 deferred, PRE-02/PRE-03/PSD-010 retain their gates, DB-A01–03 remain proposed, and DEC-014 remains mandatory and pending. See the [R1 evidence report](roadmap/dev-local-03/DEV_LOCAL_03_REPORT.md) and [inventory](roadmap/dev-local-03/EVIDENCE_INVENTORY.md).
+
+[Evidence, limits and integration gates](roadmap/dev-local-03/DEV_LOCAL_03_REPORT.md).
+
+
+## DEC-035 — Scoped locked dependency installation
+
+DEC-035 / EX-DEV-INT-04B. Owner-approved exception for the locked Composer install in the permanent private workspace only, with separate bounded execution authorization and the referenced DEV-SEC-01 controls. Expires at completion, failure or deadline. INT-P01 remains historical offline consolidation authority. The normative graph is unchanged.
+
+PRE-01 PARTIAL. PRE-02 and PRE-03 BLOCKED. PSD-010 BLOCKED and unauthorized. DEC-014 mandatory and pending. DB-A01–03 proposed.
