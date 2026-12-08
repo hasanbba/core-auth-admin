@@ -4,6 +4,8 @@ All notable PSD project work is recorded here. Entries describe completed govern
 
 ## [Unreleased]
 
+- Reconciled private operational Stage 2 through DEV-HTTP-01. DEV-DB-02-R1 and DEV-DB-02-FW-R2 were accepted for the isolated MariaDB accounts, schemas and exact firewall rule pair. On 2026-12-08 at 09:22:00 +06:00, DEV-HTTP-01 passed 14 scoped criteria, including 11 endpoint checks and listener cleanup. See [project status](docs/PROJECT_STATUS.md) for formal gates.
+
 - DEV-INT-04B-R4 is technically accepted: 110 locked distribution packages (77 runtime, 33 development), Laravel skeleton v13.11.0, framework v13.45.0, PHP 8.4.27 and Composer 2.10.3. DEV-INIT-01 stopped at exit 11; DEV-INIT-01-RECOVERY-01 is accepted at 2026-12-08T07:05:25.4750835+06:00 (SHA-256 b5f991c93e5101b1e77aaec155ab13330e3b4df1cf91ea7293868266ee3ef96a). The recovery moved from 8/9 assertions to 9/9 after the targeted logging correction, preserved the existing key, passed Laravel CLI and encryption checks and left the database deliberately disabled.
 - Prepared the DEV-GIT-01 local Git baseline. PRE-01 remains PARTIAL. PRE-02 and PRE-03 remain BLOCKED. PSD-010 remains BLOCKED and unauthorized. DEC-014 remains mandatory and pending. DB-A01–03 remain proposed.
 

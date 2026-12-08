@@ -7,7 +7,7 @@ The authoritative private development workspace is C:\newserver\projects\psd. Ru
 
 ## Project identity
 
-Plugin System Development (PSD) is a reusable, commercial-grade application framework. Its purpose is to build an administration core that can be extended through independently managed plugins. The Laravel application, plugin engine, and administration SPA are not yet implemented.
+Plugin System Development (PSD) is a reusable, commercial-grade application framework. Its purpose is to build an administration core that can be extended through independently managed plugins. The private Laravel foundation has been installed, initialized and verified on temporary loopback. The plugin engine and administration SPA remain pending. Follow the formal installation and exposure gates in the authoritative task register.
 
 ## Approved direction
 

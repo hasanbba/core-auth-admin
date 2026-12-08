@@ -2,6 +2,10 @@
 
 These records distinguish environment limitations from planned work. Pending architecture is not automatically a defect.
 
+## Private runtime boundaries
+
+HTTP-IR-F01–F05 closed within the DEV-HTTP-01 scope. HTTP-IR-F06 remains an accepted limitation of the finite endpoint sample. Complete network isolation and Apache exposure protection remain unverified. Wildcard MariaDB listeners, possible generic firewall applicability and passwordless root remain private-development residual risks. DML-only application accounts require a separately approved privilege model for migrations and plugin schema operations.
+
 ## KI-001 — Default PHP resolves to XAMPP1
 
 - **Severity:** Low

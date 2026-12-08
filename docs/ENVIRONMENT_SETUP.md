@@ -5,6 +5,10 @@
 
 The authoritative private development workspace is C:\newserver\projects\psd. Run workspace-relative commands from this root. Both original trees remain preserved. Keep the approved XAMPP2 PHP and Composer paths.
 
+## Current private runtime
+
+The accepted private workspace uses Laravel skeleton v13.11.0, Laravel Framework v13.45.0, XAMPP2 PHP 8.4.27, Composer 2.10.3, Git 2.52.0.windows.1 and MariaDB 10.11.16. The two application identities have schema-specific DML access and verified cross-schema denial. Laravel uses strict UTC sessions. DEV-HTTP-01 verified a temporary IPv4 loopback runtime and confirmed cleanup. Apache exposure protection and production readiness remain pending.
+
 ## Overview
 
 PSD uses the PHP CLI shipped with XAMPP2. XAMPP1 remains available for existing projects. The project wrappers invoke XAMPP2 explicitly so their behavior does not depend on whichever PHP installation is first on the machine PATH.

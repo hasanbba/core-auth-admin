@@ -5,7 +5,8 @@
 - **Project:** Plugin System Development (PSD)
 - **Target version:** 0.1.0-dev (not released)
 - **Current phase:** Phase 02 — Project Governance and Architecture
-- **Current task:** DEV-GIT-01 is the proposed local Git baseline for the authoritative private workspace C:\newserver\projects\psd. MariaDB readiness follows owner acceptance and separate authorization. Active HTTP isolation remains unverified.
+- **Current task:** DEV-STAGE2-CLOSE-01 is prepared for independent review and final owner authorization.
+- **Operational Stage 2:** 15/16 (93.75%) accepted, including DEV-DB-02-R1, DEV-DB-02-FW-R2 and all 14 scoped DEV-HTTP-01 criteria. The final checkpoint and owner closure acceptance are required for 16/16 (100%).
 - **Implementation status:** DEV-INT-04B-R4 is technically accepted: 110 locked distribution packages (77 runtime, 33 development), Laravel skeleton v13.11.0, framework v13.45.0, PHP 8.4.27 and Composer 2.10.3. DEV-INIT-01 stopped at exit 11; DEV-INIT-01-RECOVERY-01 is accepted at 2026-12-08T07:05:25.4750835+06:00 (SHA-256 b5f991c93e5101b1e77aaec155ab13330e3b4df1cf91ea7293868266ee3ef96a). The recovery moved from 8/9 assertions to 9/9 after the targeted logging correction, preserved the existing key, passed Laravel CLI and encryption checks and left the database deliberately disabled.
 
 ## Completed tasks

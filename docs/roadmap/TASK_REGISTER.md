@@ -2,6 +2,12 @@
 
 Each section is one independently authorized leaf task. Exact executable file scope is set in its future prompt. Decisions, design, validation and acceptance are distinct from implementation. See [dependency edges](TASK_DEPENDENCY_MATRIX.md), [quality gates](QUALITY_GATES_AND_DEFINITION_OF_DONE.md) and [verification cases](TESTING_AND_VALIDATION_ROADMAP.md).
 
+## Private development operational milestones
+
+- DEV-DB-02-R1 and DEV-DB-02-FW-R2 are accepted. DEV-HTTP-01-PREP prepared the scoped verification and DEV-HTTP-01 is accepted on all 14 criteria. Stage 2 is 15/16 (93.75%).
+- DEV-STAGE2-CLOSE-01 remains subject to final owner authorization, checkpoint verification and closure acceptance before 16/16 (100%) is recorded.
+- PRE-01 remains PARTIAL. PRE-02 and PRE-03 remain BLOCKED. PSD-010 remains BLOCKED and unauthorized. DEC-014 remains mandatory and pending. DB-A01–03 remain proposed.
+
 | ID | Title | Phase | Package | Task release | Classification | Status |
 |---|---|---|---|---|---|---|
 | ENV-01 | Harden PSD environment selection and VS Code activation | B | Environment | Foundation | Correction | ACCEPTED WITH DOCUMENTED DOWNSTREAM CONDITIONS |

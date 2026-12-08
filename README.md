@@ -27,7 +27,7 @@ Branch Management is the planned optional reference plugin. Core capabilities mu
 
 ## Current status
 
-This repository currently contains project governance and environment documentation plus local PHP/Composer helper scripts. **The Laravel application is not yet installed. The plugin engine is not yet implemented. The SPA administration panel is not yet implemented.** No application databases have been created by the PSD tasks.
+The authoritative private workspace contains Laravel 13.45.0, dedicated private development and integration-test databases, and an accepted temporary loopback HTTP verification. The plugin engine and SPA administration panel remain pending. See [project status](docs/PROJECT_STATUS.md) for the operational milestone and formal gates.
 
 The environment handover records PHP 8.4.27, Composer 2.10.3, Apache 2.4.65, and an active MariaDB 10.11.16 server based on owner-provided phpMyAdmin evidence. The authenticated phpMyAdmin account returned zero rows for both `psd_db` and `psd_test_db`. Some MariaDB settings and process executable paths remain unverified. See [Environment Setup](docs/ENVIRONMENT_SETUP.md) and [Known Issues](docs/KNOWN_ISSUES.md).
 
