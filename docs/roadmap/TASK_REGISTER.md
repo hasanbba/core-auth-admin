@@ -6,7 +6,7 @@ Each section is one independently authorized leaf task. Exact executable file sc
 
 - DEV-DB-02-R1, DEV-DB-02-FW-R2 and DEV-HTTP-01 are accepted. Operational Stage 2 formally closed at 16/16 (100%) on 2026-12-08T03:43:07Z, including documented qualifications.
 - PSD-013 is formally accepted within private development scope on 2026-12-08T05:01:05Z with a 17-path source scope. PSD-013-CLOSE-01 is the authorized governance reconciliation and local checkpoint task. Stage 3 remains open.
-- UI-01, UI-02 and UI-03 remain pending, subject to their existing prerequisites and authorization. The plugin frontend loading proof of concept is not completed, and production deployment is not authorized.
+- UI-01 is formally accepted by the owner on 2026-12-08T19:30:54Z. UI-02 and UI-03 remain pending, subject to their existing prerequisites and authorization. The plugin frontend loading proof of concept is not completed, and production deployment is not authorized.
 - PRE-01 remains PARTIAL. PRE-02 and PRE-03 remain BLOCKED. PSD-010 remains BLOCKED and unauthorized. DEC-014 remains mandatory and pending. DB-A01–03 remain proposed.
 
 | ID | Title | Phase | Package | Task release | Classification | Status |
@@ -36,7 +36,7 @@ Each section is one independently authorized leaf task. Exact executable file sc
 | CORE-04 | Implement Core Super Admin and client administration | D | Administration authority | Foundation | Implementation | BLOCKED |
 | CORE-05 | Implement redacted audit and Core security boundaries | D | Audit and security | Foundation | Implementation | BLOCKED |
 | V-CORE | Verify Core security and concurrency | D | Core acceptance | Foundation | Validation | BLOCKED |
-| UI-01 | Specify shared administration component catalogue | E | UI contracts | Foundation | Design | BLOCKED |
+| UI-01 | Specify shared administration component catalogue | E | UI contracts | Foundation | Design | ACCEPTED |
 | UI-02 | Implement persistent administration shell and navigation | E | Admin shell | Foundation | Implementation | BLOCKED |
 | UI-03 | Implement dashboard, settings and audit views | E | Admin services | Core and Plugin MVP | Implementation | BLOCKED |
 | PL-D01 | Specify manifest and plugin extension contracts | F | Extension contracts | Core and Plugin MVP | Design | BLOCKED |
@@ -830,7 +830,7 @@ Each section is one independently authorized leaf task. Exact executable file sc
 - **Failure and rollback:** Stop, preserve evidence and hold affected use. Restore only under approved procedure with actual state verified.
 - **Documentation obligations:** Update authorized task/gate references and evidence, keep unresolved policy and skipped checks explicit.
 - **Authorization:** Separate explicit future owner authorization, including exact effect and target. No roadmap approval authorizes execution.
-- **Current status and blockers:** BLOCKED; unaccepted predecessors and applicable gates
+- **Current status and blockers:** ACCEPTED by the Project Owner on 2026-12-08T19:30:54Z after the scoped 25-component implementation, 24/24 implementation acceptance, 16/16 correction acceptance and accepted R3 review. Local closure evidence is tracked under EX-UI-01-CLOSE-01. UI-02/UI-03 dependencies, DEC-014 and production readiness retain their existing gates.
 - **Completion:** Authorized scope fulfilled; evidence and diff reviewable; owner accepts separately.
 
 ## UI-02 — Implement persistent administration shell and navigation

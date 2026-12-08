@@ -197,3 +197,14 @@ Effective live Apache configuration and authorization merging remain partial; re
 Historical evidence recovered for DEV-LOCAL-03-R1 leaves these records unresolved: original DEV-SEC-01 approval and controls evidence; complete DEV-LOCAL-01 report; S02/S03/S08 transcripts and original step definitions; authoritative LOCAL-F01–F11 title/disposition mapping; and original 14-file digest manifest. Keep S04 initial failure separate from S04-R1 recovery and S11 at qualified PASS. Recursive filesystem, effective ACL, and reparse-point verification remains a mandatory integration prerequisite. The owner accepts DEV-LOCAL-02 with its recorded residual risks. See the [R1 report](roadmap/dev-local-03/DEV_LOCAL_03_REPORT.md) and [source inventory](roadmap/dev-local-03/EVIDENCE_INVENTORY.md).
 
 [Evidence, limits and integration gates](roadmap/dev-local-03/DEV_LOCAL_03_REPORT.md).
+
+## KI-019 — Busy-confirmation focus continuity during dynamic control disabling
+
+- **Severity:** Medium
+- **Status:** Open accessibility follow-up; owner accepted as a residual UI-01 limitation.
+- **Source:** UI-01-FIX-01-R3 independent review, R3-IR-F06.
+- **Observed evidence:** During a busy-confirmation browser scenario, the recorded active element was outside the dialog (`inDialog: false`).
+- **Established behavior:** User dismissal and duplicate confirmation intent were blocked. Consumer-controlled completion and retry behavior passed.
+- **Unresolved concern:** Continuous focus containment when the currently focused control becomes dynamically disabled was not exhaustively established. This observation does not establish a general focus-trap failure.
+- **Future verification:** Reproduce with trusted keyboard and pointer interactions, inspect focus transitions as controls become disabled, verify logical focus fallback, and test keyboard continuity.
+- **Scope:** No functional correction was authorized during UI-01-CLOSE-01. UI-01 remains accepted with this follow-up open.

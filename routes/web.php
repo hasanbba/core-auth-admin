@@ -19,4 +19,8 @@ Route::prefix('foundation')->name('foundation.')
         Route::get('/details', fn () => Inertia::render('Foundation/Details', [
             'title' => 'Details',
         ]))->name('details');
+
+        Route::get('/design-system', fn () => Inertia::render('Foundation/DesignSystem', [
+            'title' => 'Design system',
+        ]))->name('design-system');
     });

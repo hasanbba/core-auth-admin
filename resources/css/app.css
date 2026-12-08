@@ -1,4 +1,7 @@
 @import 'bootstrap/dist/css/bootstrap.min.css';
+@import './design-system/tokens.css';
+@import './design-system/foundations.css';
+@import './design-system/components.css';
 
 .foundation-shell {
     --foundation-accent: #075d53;

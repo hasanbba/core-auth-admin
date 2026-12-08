@@ -1,0 +1,272 @@
+/*
+ * PSD reusable component presentation.
+ *
+ * Components build on Bootstrap 5.3 classes and only add the thin shared
+ * layer expressed through --psd-* tokens. Class names are namespaced to avoid
+ * leaking styles into the welcome page, the health endpoint or plugin views.
+ */
+
+/* Actions */
+.psd-btn {
+    align-items: center;
+    display: inline-flex;
+    gap: var(--psd-space-2);
+    justify-content: center;
+    transition: background-color var(--psd-motion-fast) var(--psd-motion-easing),
+        border-color var(--psd-motion-fast) var(--psd-motion-easing),
+        box-shadow var(--psd-motion-fast) var(--psd-motion-easing);
+}
+
+.psd-btn--icon {
+    aspect-ratio: 1;
+    min-inline-size: 2.25rem;
+    padding-inline: 0;
+}
+
+.psd-btn--block {
+    display: flex;
+    inline-size: 100%;
+}
+
+.psd-btn[aria-busy='true'] {
+    cursor: progress;
+}
+
+/* Primary accent retained from the accepted shell */
+.psd-btn.btn-primary {
+    --bs-btn-bg: var(--psd-accent);
+    --bs-btn-border-color: var(--psd-accent);
+    --bs-btn-hover-bg: var(--psd-accent-hover);
+    --bs-btn-hover-border-color: var(--psd-accent-hover);
+    --bs-btn-active-bg: var(--psd-accent-hover);
+    --bs-btn-active-border-color: var(--psd-accent-hover);
+    --bs-btn-color: var(--psd-accent-contrast);
+    --bs-btn-hover-color: var(--psd-accent-contrast);
+    --bs-btn-active-color: var(--psd-accent-contrast);
+}
+
+/* Containers */
+.psd-card {
+    background: var(--psd-surface-raised);
+    border: var(--psd-border-width) solid var(--psd-border);
+    border-radius: var(--psd-radius-md);
+    box-shadow: var(--psd-elevation-1);
+    color: var(--psd-text);
+}
+
+.psd-card > .card-header,
+.psd-card > .card-footer {
+    background: transparent;
+    border-color: var(--psd-border);
+}
+
+.psd-section-header__title {
+    letter-spacing: -0.01em;
+    margin-block-end: var(--psd-space-1);
+}
+
+/* Fields */
+.psd-field .form-label {
+    font-weight: var(--psd-font-weight-medium);
+}
+
+.psd-field__error {
+    color: var(--psd-danger);
+}
+
+/* Data presentation */
+.psd-table > caption {
+    color: var(--psd-text-muted);
+    font-size: var(--psd-font-size-sm);
+    padding-block: var(--psd-space-2);
+}
+
+.psd-table__sort {
+    align-items: center;
+    background: none;
+    border: 0;
+    color: inherit;
+    display: inline-flex;
+    font: inherit;
+    font-weight: var(--psd-font-weight-semibold);
+    gap: var(--psd-space-1);
+    padding: 0;
+}
+
+.psd-table__sort:hover {
+    color: var(--psd-accent);
+}
+
+.psd-table__sort-indicator {
+    font-size: var(--psd-font-size-xs);
+}
+
+.psd-pagination .page-link {
+    min-inline-size: 2.5rem;
+    text-align: center;
+}
+
+/* Feedback */
+.psd-alert__label {
+    font-size: var(--psd-font-size-xs);
+    font-weight: var(--psd-font-weight-bold);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.psd-status {
+    align-items: center;
+    display: inline-flex;
+    font-size: var(--psd-font-size-sm);
+    gap: var(--psd-space-2);
+}
+
+.psd-status__dot {
+    block-size: 0.625rem;
+    border-radius: var(--psd-radius-pill);
+    flex: 0 0 auto;
+    inline-size: 0.625rem;
+}
+
+.psd-status--success .psd-status__dot { background: var(--psd-success); }
+.psd-status--warning .psd-status__dot { background: var(--psd-warning); }
+.psd-status--danger .psd-status__dot { background: var(--psd-danger); }
+.psd-status--info .psd-status__dot { background: var(--psd-info); }
+.psd-status--neutral .psd-status__dot { background: var(--psd-neutral); }
+
+.psd-skeleton {
+    animation: psd-skeleton-pulse 1.4s ease-in-out infinite;
+    background: linear-gradient(90deg, var(--psd-neutral-subtle), var(--psd-surface-hover), var(--psd-neutral-subtle));
+    background-size: 200% 100%;
+    border-radius: var(--psd-radius-sm);
+    display: block;
+    min-block-size: 1rem;
+}
+
+@keyframes psd-skeleton-pulse {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+.psd-empty-state {
+    align-items: center;
+    border: var(--psd-border-width) dashed var(--psd-border-strong);
+    border-radius: var(--psd-radius-md);
+    color: var(--psd-text-muted);
+    display: flex;
+    flex-direction: column;
+    gap: var(--psd-space-3);
+    padding: var(--psd-space-6) var(--psd-space-4);
+    text-align: center;
+}
+
+/* Overlays */
+body.psd-modal-open {
+    overflow: hidden;
+}
+
+.psd-modal {
+    background: rgb(0 0 0 / 55%);
+    inset: 0;
+    overflow-y: auto;
+    position: fixed;
+    z-index: 1055;
+}
+
+.psd-modal__dialog {
+    margin: var(--psd-space-6) auto;
+    max-inline-size: 32rem;
+    inline-size: calc(100% - 2 * var(--psd-space-4));
+}
+
+.psd-modal--sm .psd-modal__dialog { max-inline-size: 24rem; }
+.psd-modal--lg .psd-modal__dialog { max-inline-size: 48rem; }
+.psd-modal--xl .psd-modal__dialog { max-inline-size: 64rem; }
+
+.psd-modal__content {
+    background: var(--psd-surface-raised);
+    border: var(--psd-border-width) solid var(--psd-border);
+    border-radius: var(--psd-radius-md);
+    box-shadow: var(--psd-elevation-3);
+    color: var(--psd-text);
+}
+
+.psd-dropdown {
+    display: inline-block;
+    position: relative;
+}
+
+.psd-dropdown__menu {
+    background: var(--psd-surface-raised);
+    border: var(--psd-border-width) solid var(--psd-border);
+    border-radius: var(--psd-radius-sm);
+    box-shadow: var(--psd-elevation-2);
+    inset-block-start: calc(100% + var(--psd-space-1));
+    min-inline-size: 12rem;
+    padding: var(--psd-space-1);
+    position: absolute;
+    z-index: 1040;
+}
+
+.psd-dropdown__menu--end { inset-inline-end: 0; }
+.psd-dropdown__menu--start { inset-inline-start: 0; }
+
+.psd-dropdown__item {
+    background: none;
+    border: 0;
+    border-radius: var(--psd-radius-sm);
+    color: var(--psd-text);
+    display: block;
+    inline-size: 100%;
+    padding: var(--psd-space-2) var(--psd-space-3);
+    text-align: start;
+}
+
+.psd-dropdown__item:hover,
+.psd-dropdown__item:focus-visible {
+    background: var(--psd-surface-hover);
+}
+
+.psd-dropdown__item:disabled {
+    color: var(--psd-text-muted);
+    cursor: not-allowed;
+}
+
+.psd-tooltip-anchor {
+    display: inline-block;
+    position: relative;
+}
+
+.psd-tooltip {
+    background: var(--psd-text);
+    border-radius: var(--psd-radius-sm);
+    box-shadow: var(--psd-elevation-2);
+    color: var(--psd-surface);
+    font-size: var(--psd-font-size-sm);
+    inset-block-end: calc(100% + var(--psd-space-1));
+    inset-inline-start: 50%;
+    max-inline-size: 16rem;
+    padding: var(--psd-space-1) var(--psd-space-2);
+    position: absolute;
+    transform: translateX(-50%);
+    z-index: 1040;
+}
+
+.psd-tooltip--bottom {
+    inset-block-end: auto;
+    inset-block-start: calc(100% + var(--psd-space-1));
+}
+
+/* Keep the gap traversable when the pointer moves into the tooltip. */
+.psd-tooltip::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 100%;
+    block-size: var(--psd-space-1);
+}
+
+.psd-tooltip--bottom::after {
+    inset-block-start: auto;
+    inset-block-end: 100%;
+}

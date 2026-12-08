@@ -4,6 +4,8 @@ All notable PSD project work is recorded here. Entries describe completed govern
 
 ## [Unreleased]
 
+- Owner accepted UI-01 on 2026-12-08T19:30:54Z: the 25-component reusable administration design system, three CSS layers and private showcase. Modal lifecycle, background inert isolation, busy confirmation dismissal protection, teleported theme inheritance, nested light-theme accents, modal sizing and tooltip description lifecycle were corrected. The recovered production build, scoped PHPUnit and browser verification passed. R3 limitations remain documented, including the open busy-confirmation focus continuity follow-up KI-019. Historical blocked and failed correction runs remain unchanged. Local Git closure is separately authorized.
+
 - The owner accepted and closed operational Stage 2 at 16/16 (100%) on 2026-12-08T03:43:07Z, including documented qualifications and the accepted Stage 2 checkpoint `3e4ac8622699442086b5f5ae8439307337534bc5`.
 - Formally accepted PSD-013 within private development scope on 2026-12-08T05:01:05Z: 30/30 original technical criteria, 8/8 browser criteria after the successful BR-08 retest, welcome correction 13 PASS and 1 PASS WITH QUALIFICATION, and final independent correction review 10 PASS and 3 qualified PASS. Accepted source scope is 17 paths. PSD-013-FIX-01 corrected the welcome-page styling regression. The plugin frontend loading proof of concept remains uncompleted, and DEC-014 remains mandatory and pending.
 - PSD-013-CLOSE-01 is the authorized governance reconciliation and local checkpoint task. Stage 3 remains open.

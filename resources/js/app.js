@@ -3,11 +3,13 @@ import { createApp, h } from 'vue';
 
 import AdminLayout from './Layouts/AdminLayout.vue';
 import Details from './Pages/Foundation/Details.vue';
+import DesignSystem from './Pages/Foundation/DesignSystem.vue';
 import Overview from './Pages/Foundation/Overview.vue';
 
 const pages = new Map([
     ['Foundation/Overview', Overview],
     ['Foundation/Details', Details],
+    ['Foundation/DesignSystem', DesignSystem],
 ]);
 
 if (document.querySelector('script[data-page="app"]')) {

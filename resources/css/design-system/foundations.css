@@ -1,0 +1,65 @@
+/*
+ * PSD shared styling foundations.
+ *
+ * These rules are scoped to the design-system surface (.psd-ds or an explicit
+ * .psd-* class) so they cannot unexpectedly restyle the welcome page, the
+ * health endpoint or unrelated application views.
+ */
+
+.psd-ds {
+    color: var(--psd-text);
+    font-family: var(--psd-font-family-sans);
+    line-height: var(--psd-line-height-base);
+}
+
+/* One visible focus treatment for every interactive design-system element. */
+.psd-ds :focus-visible,
+.psd-focusable:focus-visible {
+    outline: var(--psd-focus-width) solid var(--psd-focus-ring);
+    outline-offset: var(--psd-focus-offset);
+}
+
+/* Respect the owner's reduced-motion preference. */
+@media (prefers-reduced-motion: reduce) {
+    .psd-ds *,
+    .psd-ds *::before,
+    .psd-ds *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* Text helpers */
+.psd-text-muted {
+    color: var(--psd-text-muted);
+}
+
+.psd-text-xs {
+    font-size: var(--psd-font-size-xs);
+}
+
+.psd-text-sm {
+    font-size: var(--psd-font-size-sm);
+}
+
+/* Vertical rhythm helper for stacked content groups */
+.psd-stack > * + * {
+    margin-block-start: var(--psd-stack-gap, var(--psd-space-4));
+}
+
+/* Decorative dividers use the semantic border token */
+.psd-divider {
+    border: 0;
+    border-block-start: var(--psd-border-width) solid var(--psd-border);
+    margin-block: var(--psd-space-4);
+    opacity: 1;
+}
+
+/* Non-color status cue used beside semantic colors */
+.psd-required-marker {
+    color: var(--psd-danger);
+    font-weight: var(--psd-font-weight-semibold);
+    margin-inline-start: 0.15em;
+}
