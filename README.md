@@ -27,7 +27,7 @@ Branch Management is the planned optional reference plugin. Core capabilities mu
 
 ## Current status
 
-The authoritative private workspace contains Laravel 13.45.0, dedicated private development and integration-test databases, and an accepted temporary loopback HTTP verification. The plugin engine and SPA administration panel remain pending. See [project status](docs/PROJECT_STATUS.md) for the operational milestone and formal gates.
+The authoritative private workspace contains Laravel 13.45.0, dedicated private development and integration-test databases, an accepted temporary loopback HTTP verification, and the accepted Core Vue/Inertia/Bootstrap SPA foundation (PSD-013). Operational Stage 2 is formally closed at 16/16, and Stage 3 is open. The plugin engine and the remaining administration SPA capabilities remain pending. See [project status](docs/PROJECT_STATUS.md) for the operational milestone and formal gates.
 
 The environment handover records PHP 8.4.27, Composer 2.10.3, Apache 2.4.65, and an active MariaDB 10.11.16 server based on owner-provided phpMyAdmin evidence. The authenticated phpMyAdmin account returned zero rows for both `psd_db` and `psd_test_db`. Some MariaDB settings and process executable paths remain unverified. See [Environment Setup](docs/ENVIRONMENT_SETUP.md) and [Known Issues](docs/KNOWN_ISSUES.md).
 
@@ -35,9 +35,9 @@ The environment handover records PHP 8.4.27, Composer 2.10.3, Apache 2.4.65, and
 
 | Area | Direction | Status |
 |---|---|---|
-| Backend | Laravel, PHP 8.4.27, Composer | Laravel 13.x provisional; application not installed |
-| Data | MariaDB / MySQL | Server evidence supplied by owner; application/test databases not visible in phpMyAdmin |
-| Admin UI | Vue 3, Inertia 3, Bootstrap 5.3, Vite 8 | Versions provisional pending dependency resolution |
+| Backend | Laravel, PHP 8.4.27, Composer | Laravel 13.45.0 installed and accepted in the private workspace |
+| Data | MariaDB / MySQL | MariaDB 10.11.16; private development and integration-test schemas accepted with isolated DML-only accounts |
+| Admin UI | Vue 3, Inertia 3, Bootstrap 5.3, Vite 8 | Accepted Core foundation (PSD-013); plugin frontend loading unproven |
 | Architecture | Modular monolith, core-first, plugin-driven | Approved direction; implementation pending |
 | Deployment | cPanel shared hosting | Target approved; specific host compatibility unverified |
 

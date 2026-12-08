@@ -5,9 +5,11 @@
 
 The authoritative private development workspace is C:\newserver\projects\psd. Run workspace-relative commands from this root. Both original trees remain preserved. The htdocs location is the historical governance source. Active Apache isolation of the permanent root remains unverified.
 
+Operational Stage 2 is formally closed at 16/16. Stage 3 is open. PSD-013 is formally accepted within private development scope, and PSD-013-CLOSE-01 is the authorized governance reconciliation and local checkpoint task. Production deployment is not authorized.
+
 ## Project identity
 
-Plugin System Development (PSD) is a reusable, commercial-grade application framework. Its purpose is to build an administration core that can be extended through independently managed plugins. The private Laravel foundation has been installed, initialized and verified on temporary loopback. The plugin engine and administration SPA remain pending. Follow the formal installation and exposure gates in the authoritative task register.
+Plugin System Development (PSD) is a reusable, commercial-grade application framework. Its purpose is to build an administration core that can be extended through independently managed plugins. The private Laravel foundation has been installed, initialized and verified on temporary loopback. The Core Vue/Inertia/Bootstrap SPA foundation is accepted within private development scope (PSD-013). The plugin engine and remaining administration SPA capabilities remain pending. Follow the formal installation and exposure gates in the authoritative task register.
 
 ## Approved direction
 
@@ -15,7 +17,7 @@ Plugin System Development (PSD) is a reusable, commercial-grade application fram
 - Administration UI: Vue 3, Inertia, Bootstrap 5.3, Vite, JavaScript.
 - Architecture: modular monolith, core-first, plugin-driven, API-ready.
 - Production target: cPanel shared hosting; the specific host is unverified.
-- Exact Laravel, Inertia, and Vite dependency versions remain provisional until dependency resolution.
+- Accepted private frontend baseline: Inertia Laravel 3.8.0, Inertia Vue 3.11.0, Vue 3.5.47, Bootstrap 5.3.9, Vite 8.4.1, Vue Vite plugin 6.1.1 and Laravel Vite plugin 3.2.1 on Laravel 13.45.0 (PSD-013). Dynamic plugin frontend loading remains unproven.
 - Do not add Tailwind, TypeScript, Docker, Redis, Kubernetes, a persistent production Node process, or other infrastructure without an approved task.
 
 ## Environment commands

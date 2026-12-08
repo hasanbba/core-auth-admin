@@ -6,6 +6,19 @@ These records distinguish environment limitations from planned work. Pending arc
 
 HTTP-IR-F01–F05 closed within the DEV-HTTP-01 scope. HTTP-IR-F06 remains an accepted limitation of the finite endpoint sample. Complete network isolation and Apache exposure protection remain unverified. Wildcard MariaDB listeners, possible generic firewall applicability and passwordless root remain private-development residual risks. DML-only application accounts require a separately approved privilege model for migrations and plugin schema operations.
 
+## PSD-013 accepted findings and coverage limitations
+
+PSD-013 is formally accepted within private development scope. The private preview guard is not production authentication, complete network isolation or a replacement for deployment security controls. The accepted findings remain recorded without reopening resolved items:
+
+- **FIX-IR-F01:** Authentication navigation was verified in source; authenticated and registration-available branches were not dynamically tested. Dynamic coverage is deferred to Stage 4.
+- **FIX-IR-F02:** The existing Laravel health page attempted Bunny Fonts and Tailwind CDN requests. Open and non-blocking for the private SPA; address before relevant production security acceptance.
+- **FIX-IR-F03:** The ordinary compiled welcome Blade view was refreshed. Accepted runtime behavior.
+- **FIX-IR-F04:** The initial fallback harness limitation was resolved by the corrected retest.
+- **FIX-IR-F05:** Protected-path preservation is supported by summary evidence; the complete individual comparison ledger was not independently replayable.
+- **FIX-IR-F06:** Dark-mode CSS exists, but dynamic dark-mode browser coverage remains unestablished.
+
+Retained coverage limitations: no complete independent replay of historical runtime execution; no claim of full production network isolation; no claim of production authentication or authorization implementation; no claim of dynamic plugin frontend loading feasibility; no certification of all accessibility or cross-browser requirements.
+
 ## KI-001 — Default PHP resolves to XAMPP1
 
 - **Severity:** Low
@@ -72,11 +85,11 @@ HTTP-IR-F01–F05 closed within the DEV-HTTP-01 scope. HTTP-IR-F06 remains an ac
 ## KI-008 — Exact Laravel and frontend dependency versions unresolved
 
 - **Severity:** Low
-- **Status:** Provisional
-- **Description:** Laravel 13.x, Inertia 3.x, and Vite 8.x are provisional; Vue 3 and Bootstrap 5.3 are the approved UI direction. No dependency resolution has occurred.
-- **Impact:** Exact transitive constraints and integration details are not confirmed.
-- **Mitigation:** Resolve versions with the PSD wrappers in an approved installation/foundation task and review lockfile results.
-- **Planned resolution stage:** Dependency selection.
+- **Status:** Resolved in private development scope by PSD-013
+- **Description:** Laravel 13.45.0, Inertia Laravel 3.8.0, Inertia Vue 3.11.0, Vue 3.5.47, Bootstrap 5.3.9, Vite 8.4.1, Vue Vite plugin 6.1.1 and Laravel Vite plugin 3.2.1 are accepted with reviewed lockfiles. Earlier provisional wording is superseded.
+- **Impact:** Exact transitive constraints are confirmed for the accepted private baseline; deployment compatibility remains unverified.
+- **Mitigation:** Keep the reviewed lockfiles and reconcile any dependency change through a separately approved task.
+- **Planned resolution stage:** Resolved for the private foundation; revisit for deployment.
 
 ## KI-009 — Dynamic plugin frontend loading unproven
 

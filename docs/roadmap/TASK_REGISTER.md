@@ -4,8 +4,9 @@ Each section is one independently authorized leaf task. Exact executable file sc
 
 ## Private development operational milestones
 
-- DEV-DB-02-R1 and DEV-DB-02-FW-R2 are accepted. DEV-HTTP-01-PREP prepared the scoped verification and DEV-HTTP-01 is accepted on all 14 criteria. Stage 2 is 15/16 (93.75%).
-- DEV-STAGE2-CLOSE-01 remains subject to final owner authorization, checkpoint verification and closure acceptance before 16/16 (100%) is recorded.
+- DEV-DB-02-R1, DEV-DB-02-FW-R2 and DEV-HTTP-01 are accepted. Operational Stage 2 formally closed at 16/16 (100%) on 2026-12-08T03:43:07Z, including documented qualifications.
+- PSD-013 is formally accepted within private development scope on 2026-12-08T05:01:05Z with a 17-path source scope. PSD-013-CLOSE-01 is the authorized governance reconciliation and local checkpoint task. Stage 3 remains open.
+- UI-01, UI-02 and UI-03 remain pending, subject to their existing prerequisites and authorization. The plugin frontend loading proof of concept is not completed, and production deployment is not authorized.
 - PRE-01 remains PARTIAL. PRE-02 and PRE-03 remain BLOCKED. PSD-010 remains BLOCKED and unauthorized. DEC-014 remains mandatory and pending. DB-A01–03 remain proposed.
 
 | ID | Title | Phase | Package | Task release | Classification | Status |
@@ -23,7 +24,7 @@ Each section is one independently authorized leaf task. Exact executable file sc
 | GH-05 | Assess external review integration | C | Optional remote | Foundation | Optional | DEFERRED |
 | GH-06 | Review and revoke remote access | C | Optional remote | Foundation | Optional | DEFERRED |
 | PSD-012 | Virtual Host and Database Configuration | C | Runtime boundary | Foundation | Implementation | BLOCKED |
-| PSD-013 | Vue, Inertia and Bootstrap Foundation | C | Frontend foundation | Foundation | Implementation | BLOCKED |
+| PSD-013 | Vue, Inertia and Bootstrap Foundation | C | Frontend foundation | Foundation | Implementation | ACCEPTED WITHIN PRIVATE DEVELOPMENT SCOPE |
 | DES-01 | Approve Core physical database design | D | Physical schema | Foundation | Decision | BLOCKED |
 | DES-02 | Resolve identity and authentication policies | D | Identity policy | Foundation | Decision | BLOCKED |
 | DES-03 | Approve protected capability and delegation catalogue | D | Protected authority | Foundation | Decision | BLOCKED |
@@ -481,7 +482,7 @@ Each section is one independently authorized leaf task. Exact executable file sc
 - **Failure and rollback:** Stop, preserve evidence and hold affected use. Restore only under approved procedure with actual state verified.
 - **Documentation obligations:** Update authorized task/gate references and evidence, keep unresolved policy and skipped checks explicit.
 - **Authorization:** Separate explicit future owner authorization, including exact effect and target. No roadmap approval authorizes execution.
-- **Current status and blockers:** BLOCKED; unaccepted predecessors and applicable gates
+- **Current status and blockers:** ACCEPTED within private development scope on 2026-12-08T05:01:05Z. The formal PSD-012 dependency and readiness gates remain unchanged; the historical execution exception is complete and grants no continuing authority.
 - **Completion:** Authorized scope fulfilled; evidence and diff reviewable; owner accepts separately.
 
 ## DES-01 — Approve Core physical database design

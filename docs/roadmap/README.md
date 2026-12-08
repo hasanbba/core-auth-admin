@@ -83,7 +83,11 @@ The read-only assessment recorded 8 PASS and 5 PARTIAL criteria. It identified t
 
 The authoritative private development workspace is C:\newserver\projects\psd. Run workspace-relative commands from this root. Both original trees remain preserved.
 
-DEV-INT-03 and DEV-INT-04A are closed. DEV-INT-04B-R4 and DEV-INIT-01-RECOVERY-01 are technically accepted. DEV-GIT-01 prepares the local baseline; MariaDB readiness is the next separately approved task.
+DEV-INT-03 and DEV-INT-04A are closed. DEV-INT-04B-R4 and DEV-INIT-01-RECOVERY-01 are technically accepted. Operational Stage 2 formally closed at 16/16 on 2026-12-08T03:43:07Z. PSD-013 is formally accepted within private development scope on 2026-12-08T05:01:05Z, and PSD-013-CLOSE-01 is the authorized governance reconciliation and local checkpoint task. Stage 3 remains open. UI-01–03 remain pending under their existing prerequisites and authorization, the plugin frontend loading proof of concept is not completed, and DEC-014 remains mandatory and pending.
+
+### PSD-013 private Core SPA foundation
+
+PSD-013 delivered the Core Vue 3, Inertia and Bootstrap 5.3 SPA foundation on Laravel 13.45.0: a persistent responsive administration layout, server-generated navigation, bounded page resolution, Overview and Details pages, same-document navigation, history and direct-refresh support, keyboard and focus handling, a private preview guard and a completed production asset build. Original technical criteria passed 30/30 and browser criteria passed 8/8 after the BR-08 retest. PSD-013-FIX-01 corrected the historical welcome-page styling regression; its register is 13 PASS and 1 PASS WITH QUALIFICATION, and the final independent correction review recorded 10 PASS and 3 qualified PASS. The accepted findings and coverage limitations are recorded in [Known Issues](../KNOWN_ISSUES.md). This does not satisfy DEC-014, and it grants no production deployment authority.
 
 ### Historical DEV-INT-02-PREP — focused verification and integration preparation
 

@@ -7,7 +7,7 @@ The authoritative private development workspace is C:\newserver\projects\psd. Ru
 
 ## Current private runtime
 
-The accepted private workspace uses Laravel skeleton v13.11.0, Laravel Framework v13.45.0, XAMPP2 PHP 8.4.27, Composer 2.10.3, Git 2.52.0.windows.1 and MariaDB 10.11.16. The two application identities have schema-specific DML access and verified cross-schema denial. Laravel uses strict UTC sessions. DEV-HTTP-01 verified a temporary IPv4 loopback runtime and confirmed cleanup. Apache exposure protection and production readiness remain pending.
+The accepted private workspace uses Laravel skeleton v13.11.0, Laravel Framework v13.45.0, XAMPP2 PHP 8.4.27, Composer 2.10.3, Git 2.52.0.windows.1 and MariaDB 10.11.16. The two application identities have schema-specific DML access and verified cross-schema denial. Laravel uses strict UTC sessions. DEV-HTTP-01 verified a temporary IPv4 loopback runtime and confirmed cleanup. The accepted Core frontend foundation adds Inertia Laravel 3.8.0, Inertia Vue 3.11.0, Vue 3.5.47, Bootstrap 5.3.9, Vite 8.4.1, Vue Vite plugin 6.1.1 and Laravel Vite plugin 3.2.1 with a JavaScript frontend (PSD-013). Apache exposure protection and production readiness remain pending.
 
 ## Overview
 
@@ -139,13 +139,13 @@ This plan has not been executed; no staging directory exists. Exact package reso
 - This setup does not configure Apache, `psd.test`, MariaDB, or databases.
 - Apache and MariaDB process executable identities remain UNVERIFIED because Windows did not return paths, even though process IDs were observed.
 - Loopback TCP reachability to ports 80, 443, and 3306 succeeded. Live PHP was confirmed separately by the approved temporary endpoint. Owner evidence identifies MariaDB 10.11.16 and its XAMPP2 directories; process executable attribution and several SQL settings remain unverified, and the target databases returned zero rows for that phpMyAdmin account.
-- Laravel and dependencies have not been installed.
+- Historical environment verification preceded installation. The private Laravel dependency and runtime baseline is now accepted, and PSD-013 resolved the frontend stack. Apache exposure protection and deployment readiness remain unverified.
 
 ## Provisional framework compatibility
 
 Laravel 13's current release policy supports PHP 8.3 through 8.5; the Laravel Framework package constraint is `^8.3` and the current stable package metadata lists Composer runtime API `^2.2`. Laravel's deployment documentation lists the required PHP extensions. MariaDB 10.3+ is supported. The current local PHP version and required extension set meet those documented framework requirements.
 
-Laravel's Vue starter kit uses Vue 3 and Inertia 3, and the official starter kit currently favors Tailwind. PSD's approved admin UI uses Bootstrap 5.3; do not introduce Tailwind automatically. Bootstrap documents its own Vite integration, but PSD's custom Vue/Inertia/Bootstrap integration and exact package versions remain provisional until dependency resolution in a future approved task. Current Vite 8 documentation requires Node.js 20.19+ or 22.12+; installed Node.js 24.15.0 meets that engine floor. cPanel PHP versions and extensions vary by host and domain, so verify the actual account's MultiPHP availability, extensions, document root, and Composer workflow before deployment.
+Laravel's Vue starter kit uses Vue 3 and Inertia 3, and the official starter kit currently favors Tailwind. PSD's approved admin UI uses Bootstrap 5.3; do not introduce Tailwind automatically. Bootstrap documents its own Vite integration. PSD's custom Vue/Inertia/Bootstrap integration was resolved and accepted in PSD-013 with the versions recorded under Current private runtime. Current Vite 8 documentation requires Node.js 20.19+ or 22.12+; installed Node.js 24.15.0 meets that engine floor. cPanel PHP versions and extensions vary by host and domain, so verify the actual account's MultiPHP availability, extensions, document root, and Composer workflow before deployment.
 
 ## Troubleshooting
 

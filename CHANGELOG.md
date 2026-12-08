@@ -4,6 +4,9 @@ All notable PSD project work is recorded here. Entries describe completed govern
 
 ## [Unreleased]
 
+- The owner accepted and closed operational Stage 2 at 16/16 (100%) on 2026-12-08T03:43:07Z, including documented qualifications and the accepted Stage 2 checkpoint `3e4ac8622699442086b5f5ae8439307337534bc5`.
+- Formally accepted PSD-013 within private development scope on 2026-12-08T05:01:05Z: 30/30 original technical criteria, 8/8 browser criteria after the successful BR-08 retest, welcome correction 13 PASS and 1 PASS WITH QUALIFICATION, and final independent correction review 10 PASS and 3 qualified PASS. Accepted source scope is 17 paths. PSD-013-FIX-01 corrected the welcome-page styling regression. The plugin frontend loading proof of concept remains uncompleted, and DEC-014 remains mandatory and pending.
+- PSD-013-CLOSE-01 is the authorized governance reconciliation and local checkpoint task. Stage 3 remains open.
 - Reconciled private operational Stage 2 through DEV-HTTP-01. DEV-DB-02-R1 and DEV-DB-02-FW-R2 were accepted for the isolated MariaDB accounts, schemas and exact firewall rule pair. On 2026-12-08 at 09:22:00 +06:00, DEV-HTTP-01 passed 14 scoped criteria, including 11 endpoint checks and listener cleanup. See [project status](docs/PROJECT_STATUS.md) for formal gates.
 
 - DEV-INT-04B-R4 is technically accepted: 110 locked distribution packages (77 runtime, 33 development), Laravel skeleton v13.11.0, framework v13.45.0, PHP 8.4.27 and Composer 2.10.3. DEV-INIT-01 stopped at exit 11; DEV-INIT-01-RECOVERY-01 is accepted at 2026-12-08T07:05:25.4750835+06:00 (SHA-256 b5f991c93e5101b1e77aaec155ab13330e3b4df1cf91ea7293868266ee3ef96a). The recovery moved from 8/9 assertions to 9/9 after the targeted logging correction, preserved the existing key, passed Laravel CLI and encryption checks and left the database deliberately disabled.

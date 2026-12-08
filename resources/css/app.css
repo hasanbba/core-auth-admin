@@ -1,9 +1,56 @@
-@import 'tailwindcss';
+@import 'bootstrap/dist/css/bootstrap.min.css';
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
+.foundation-shell {
+    --foundation-accent: #075d53;
+    --foundation-selection: #e0f0eb;
+    --foundation-line: var(--bs-border-color);
+    min-height: 100vh;
+    background: var(--bs-tertiary-bg);
+}
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+[data-bs-theme='dark'] .foundation-shell {
+    --foundation-accent: #82dace;
+    --foundation-selection: #203f3d;
+}
+
+.foundation-header {
+    border-top: .25rem solid var(--foundation-accent);
+    background: var(--bs-body-bg);
+}
+
+.foundation-nav {
+    background: var(--bs-body-bg);
+    border-bottom: 1px solid var(--foundation-line);
+}
+
+.foundation-nav .nav-link {
+    color: var(--bs-body-color);
+}
+
+.foundation-nav .nav-link[aria-current='page'] {
+    background: var(--foundation-selection);
+    color: var(--foundation-accent);
+    font-weight: 600;
+}
+
+.foundation-shell :focus-visible {
+    outline: .15rem solid var(--foundation-accent);
+    outline-offset: .2rem;
+}
+
+.foundation-content {
+    max-width: 56rem;
+}
+
+.foundation-summary {
+    max-width: 55ch;
+}
+
+@media (min-width: 992px) {
+    .foundation-nav {
+        inline-size: 15rem;
+        flex: 0 0 auto;
+        border-bottom: 0;
+        border-inline-end: 1px solid var(--foundation-line);
+    }
 }
