@@ -1,48 +1,89 @@
 <script setup>
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
+import PsdButton from '../Components/Actions/PsdButton.vue';
+import PsdBadge from '../Components/Feedback/PsdBadge.vue';
+import ShellIcon from '../Components/AdminShell/ShellIcon.vue';
+import ShellNavigation from '../Components/AdminShell/ShellNavigation.vue';
+import { useShellPreferences } from '../Composables/AdminShell/useShellPreferences';
+import { privatePreviewNavigation } from '../Navigation/privatePreview';
 
 const page = usePage();
 const desktop = window.matchMedia('(min-width: 992px)');
 const colorScheme = window.matchMedia('(prefers-color-scheme: dark)');
+const preferences = useShellPreferences();
 const isDesktop = ref(desktop.matches);
-const dark = ref(colorScheme.matches);
-const desktopOpen = ref(true);
+const systemDark = ref(colorScheme.matches);
 const mobileOpen = ref(false);
+const shell = ref(null);
 const main = ref(null);
+const drawer = ref(null);
 const menu = ref(null);
-const open = computed(() => isDesktop.value ? desktopOpen.value : mobileOpen.value);
+const theme = computed(() => preferences.appearance === 'system'
+    ? (systemDark.value ? 'dark' : 'light')
+    : preferences.appearance);
+const navigation = computed(() => privatePreviewNavigation(page.props.navigation));
+const current = computed(() => page.url.split(/[?#]/, 1)[0].replace(/\/$/, '') || '/');
+const title = computed(() => page.props.title || 'Core');
+const overview = computed(() => navigation.value.home);
+
+function closeDrawer() {
+    drawer.value?.close();
+    mobileOpen.value = false;
+}
 
 function toggleMenu() {
     if (isDesktop.value) {
-        desktopOpen.value = !desktopOpen.value;
+        preferences.compact = !preferences.compact;
+    } else if (mobileOpen.value) {
+        closeDrawer();
     } else {
-        mobileOpen.value = !mobileOpen.value;
+        drawer.value.showModal();
+        mobileOpen.value = true;
     }
 }
 
-function closeMobileMenu() {
-    if (!isDesktop.value && mobileOpen.value) {
+function restoreMenuFocus() {
+    // A successful visit moves focus to the new page instead.
+    if (mobileOpen.value) {
         mobileOpen.value = false;
-        menu.value?.focus();
+        menu.value?.$el.focus();
     }
 }
 
-function updateViewport(event) {
+function dismissDrawer() {
+    closeDrawer();
+    menu.value?.$el.focus();
+}
+
+async function updateViewport(event) {
+    const focusInSidebar = shell.value?.querySelector('.shell-sidebar')?.contains(document.activeElement);
     isDesktop.value = event.matches;
+    if (mobileOpen.value) {
+        closeDrawer();
+    }
+    if (event.matches || focusInSidebar) {
+        await nextTick();
+        if (focusInSidebar || document.activeElement === document.body) {
+            menu.value?.$el.focus();
+        }
+    }
 }
 
 function updateTheme(event) {
-    dark.value = event.matches;
+    systemDark.value = event.matches;
 }
 
 let stopVisitListener;
-
 onMounted(() => {
     desktop.addEventListener('change', updateViewport);
     colorScheme.addEventListener('change', updateTheme);
-    stopVisitListener = router.on('success', async () => {
-        mobileOpen.value = false;
+    stopVisitListener = router.on('navigate', async (event) => {
+        if (event.detail.type === 'initial') {
+            return;
+        }
+
+        closeDrawer();
         await nextTick();
         main.value?.focus({ preventScroll: true });
     });
@@ -56,58 +97,71 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <div :data-bs-theme="dark ? 'dark' : 'light'">
-        <div class="foundation-shell d-flex flex-column text-body">
-            <a class="visually-hidden-focusable position-absolute z-3 bg-body p-2" href="#foundation-main">
-                Skip to content
-            </a>
-            <header class="foundation-header d-flex align-items-center gap-3 px-3 px-lg-4 py-3 border-bottom">
-                <button
-                    ref="menu"
-                    class="btn btn-outline-secondary btn-sm"
-                    type="button"
-                    :aria-expanded="open"
-                    aria-controls="foundation-navigation"
-                    @click="toggleMenu"
-                >
-                    Menu
-                </button>
-                <span class="fw-semibold">Core administration</span>
-            </header>
+    <div ref="shell" class="foundation-shell" :data-bs-theme="theme">
+        <a class="visually-hidden-focusable shell-skip" href="#foundation-main">Skip to content</a>
 
-            <div class="d-lg-flex flex-grow-1">
-                <nav
-                    v-show="open"
-                    id="foundation-navigation"
-                    class="foundation-nav p-3"
-                    aria-label="Foundation"
-                    @keydown.esc="closeMobileMenu"
-                >
-                    <ul class="nav nav-pills flex-column gap-1">
-                        <li v-for="item in page.props.navigation" :key="item.href" class="nav-item">
-                            <Link
-                                class="nav-link"
-                                :href="item.href"
-                                :aria-current="page.url.split('?')[0] === item.href ? 'page' : undefined"
-                            >
-                                {{ item.label }}
-                            </Link>
-                        </li>
-                    </ul>
-                </nav>
-
-                <main id="foundation-main" ref="main" class="flex-grow-1 p-3 p-lg-5" tabindex="-1">
-                    <div class="foundation-content">
-                        <nav aria-label="Breadcrumb">
-                            <ol class="breadcrumb small mb-4">
-                                <li class="breadcrumb-item">Foundation</li>
-                                <li class="breadcrumb-item active" aria-current="page">{{ page.props.title }}</li>
-                            </ol>
-                        </nav>
-                        <slot />
-                    </div>
-                </main>
+        <header class="shell-header">
+            <div class="shell-identity">
+                <PsdButton ref="menu" variant="outline-secondary" icon-only
+                    :label="isDesktop ? (preferences.compact ? 'Expand sidebar' : 'Collapse sidebar') : 'Open navigation'"
+                    :aria-controls="isDesktop ? 'foundation-sidebar' : 'foundation-drawer'"
+                    :aria-expanded="isDesktop ? !preferences.compact : mobileOpen"
+                    @click="toggleMenu">
+                    <ShellIcon name="menu" />
+                </PsdButton>
+                <div class="shell-context">
+                    <span class="shell-brand">Core administration</span>
+                    <nav aria-label="Breadcrumb">
+                        <ol class="breadcrumb shell-breadcrumb">
+                            <li v-if="current !== overview.href" class="breadcrumb-item">
+                                <Link :href="overview.href">{{ overview.label }}</Link>
+                            </li>
+                            <li class="breadcrumb-item active" aria-current="page">{{ title }}</li>
+                        </ol>
+                    </nav>
+                </div>
             </div>
+            <div class="shell-header-actions">
+                <PsdBadge variant="light" class="shell-preview">Private preview</PsdBadge>
+                <label class="shell-appearance">
+                    <span>Appearance</span>
+                    <select v-model="preferences.appearance" class="form-select form-select-sm">
+                        <option value="system">System</option>
+                        <option value="light">Light</option>
+                        <option value="dark">Dark</option>
+                    </select>
+                </label>
+            </div>
+        </header>
+
+        <div class="shell-body" :class="{ 'shell-compact': preferences.compact }">
+            <aside v-if="isDesktop" id="foundation-sidebar" class="shell-sidebar">
+                <ShellNavigation :model="navigation" :current="current" :compact="preferences.compact"
+                    id-prefix="desktop-nav" :expanded="preferences.foundationOpen"
+                    @toggle-group="preferences.foundationOpen = !preferences.foundationOpen" />
+            </aside>
+
+            <main id="foundation-main" ref="main" class="shell-main" tabindex="-1">
+                <div class="foundation-content">
+                    <slot />
+                </div>
+            </main>
         </div>
+
+        <dialog id="foundation-drawer" ref="drawer" class="shell-drawer" aria-labelledby="drawer-heading"
+            @close="restoreMenuFocus" @cancel.prevent="dismissDrawer" @click.self="dismissDrawer">
+            <div class="shell-drawer-content">
+                <div class="shell-drawer-header">
+                    <h2 id="drawer-heading">Navigation</h2>
+                    <PsdButton variant="outline-secondary" icon-only label="Close navigation" autofocus
+                        @click="dismissDrawer">
+                        <ShellIcon name="close" />
+                    </PsdButton>
+                </div>
+                <ShellNavigation :model="navigation" :current="current" id-prefix="mobile-nav"
+                    :expanded="preferences.foundationOpen"
+                    @toggle-group="preferences.foundationOpen = !preferences.foundationOpen" />
+            </div>
+        </dialog>
     </div>
 </template>

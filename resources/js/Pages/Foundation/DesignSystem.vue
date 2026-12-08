@@ -398,6 +398,11 @@ function switchExampleTheme() {
 </template>
 
 <style scoped>
+.psd-ds :deep(.psd-pagination) {
+    flex-wrap: wrap;
+    row-gap: var(--psd-space-2);
+}
+
 .token-swatch {
     block-size: 1.25rem;
     border: 1px solid var(--psd-border);

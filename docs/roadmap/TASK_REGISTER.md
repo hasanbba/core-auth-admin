@@ -830,7 +830,7 @@ Each section is one independently authorized leaf task. Exact executable file sc
 - **Failure and rollback:** Stop, preserve evidence and hold affected use. Restore only under approved procedure with actual state verified.
 - **Documentation obligations:** Update authorized task/gate references and evidence, keep unresolved policy and skipped checks explicit.
 - **Authorization:** Separate explicit future owner authorization, including exact effect and target. No roadmap approval authorizes execution.
-- **Current status and blockers:** ACCEPTED by the Project Owner on 2026-12-08T19:30:54Z after the scoped 25-component implementation, 24/24 implementation acceptance, 16/16 correction acceptance and accepted R3 review. Local closure evidence is tracked under EX-UI-01-CLOSE-01. UI-02/UI-03 dependencies, DEC-014 and production readiness retain their existing gates.
+- **Current status and blockers:** ACCEPTED by the Project Owner on 2026-12-08T19:30:54Z after the scoped 25-component implementation, 24/24 implementation acceptance, 16/16 correction acceptance and accepted R3 review. The owner accepted UI-01 closure on 2026-12-08T20:23:01Z at commit `de51b1ff19c05e7a2fae292094d9053bffc465d9`. The independent closure review recorded 6 PASS, 6 PASS WITH QUALIFICATION and 3 PARTIAL. The owner accepted residual findings CLOSE-R2-IR-F01 through F07. Contradictory retained evidence leaves historical staged-blob equality and manifest reference resolution inconclusive. KI-019 remains open. UI-02/UI-03 dependencies, DEC-014 and production readiness retain their existing gates.
 - **Completion:** Authorized scope fulfilled; evidence and diff reviewable; owner accepts separately.
 
 ## UI-02 — Implement persistent administration shell and navigation
@@ -859,7 +859,7 @@ Each section is one independently authorized leaf task. Exact executable file sc
 - **Failure and rollback:** Stop, preserve evidence and hold affected use. Restore only under approved procedure with actual state verified.
 - **Documentation obligations:** Update authorized task/gate references and evidence, keep unresolved policy and skipped checks explicit.
 - **Authorization:** Separate explicit future owner authorization, including exact effect and target. No roadmap approval authorizes execution.
-- **Current status and blockers:** BLOCKED; unaccepted predecessors and applicable gates
+- **Current status and blockers:** BLOCKED; unaccepted predecessors and applicable gates. The owner accepted the bounded private administration shell UI-02-P01 on 2026-12-08T20:46:56Z under implementation authorization EX-UI-02-P01-01. Technical acceptance recorded 22 PASS and 6 PASS WITH QUALIFICATION. Independent implementation review recorded 11 PASS and 11 PASS WITH QUALIFICATION. The owner accepted P01-IR-F01 through F10, all five implementation artifact identities, all three ZIP integrity checks and all 15 archived source identity comparisons. EX-UI-02-P01-CLOSE-01 authorizes the local closure checkpoint and independent closure review. V-CORE remains mandatory and unsatisfied for authorization-aware navigation and full UI-02 acceptance. UI-02 remains blocked and UI-03 has not started.
 - **Completion:** Authorized scope fulfilled; evidence and diff reviewable; owner accepts separately.
 
 ## UI-03 — Implement dashboard, settings and audit views

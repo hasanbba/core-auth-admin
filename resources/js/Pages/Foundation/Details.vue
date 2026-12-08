@@ -3,7 +3,6 @@ import { Head, Link } from '@inertiajs/vue3';
 
 defineProps({
     title: { type: String, required: true },
-    navigation: { type: Array, required: true },
 });
 </script>
 
@@ -14,5 +13,5 @@ defineProps({
         This second fixture can be opened directly or through the Foundation menu.
         The administration layout stays in place during an internal visit.
     </p>
-    <Link class="btn btn-outline-secondary mt-2" :href="navigation[0].href">Back to overview</Link>
+    <Link class="btn btn-outline-secondary mt-2" href="/foundation">Back to overview</Link>
 </template>
