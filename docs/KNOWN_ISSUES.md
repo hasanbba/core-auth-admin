@@ -207,7 +207,7 @@ Historical evidence recovered for DEV-LOCAL-03-R1 leaves these records unresolve
 - **Established behavior:** User dismissal and duplicate confirmation intent were blocked. Consumer-controlled completion and retry behavior passed.
 - **Unresolved concern:** Continuous focus containment when the currently focused control becomes dynamically disabled was not exhaustively established. This observation does not establish a general focus-trap failure.
 - **Future verification:** Reproduce with trusted keyboard and pointer interactions, inspect focus transitions as controls become disabled, verify logical focus fallback, and test keyboard continuity.
-- **Scope:** No functional correction was authorized during UI-01-CLOSE-01. UI-01 remains accepted with this follow-up open. The 2026-12-08T20:23:01Z closure acceptance retained this medium-severity finding. UI-02-P01 leaves it open. The owner accepted the bounded shell on 2026-12-08T20:46:56Z. Its native drawer verification did not close KI-019.
+- **Scope:** No functional correction was authorized during UI-01-CLOSE-01. UI-01 remains accepted with this follow-up open. The 2026-12-08T20:23:01Z closure acceptance retained this medium-severity finding. UI-02-P01 leaves it open. The owner accepted the bounded shell on 2026-12-08T20:46:56Z. Its native drawer verification did not close KI-019. The owner's 2026-12-08T20:59:28Z closure acceptance retained KI-019, P01-CLOSE-IR-F01 through F06 and the inherited accepted CSS whitespace observation.
 
 **UI-02-P01 independent implementation review findings**
 
@@ -221,3 +221,17 @@ Historical evidence recovered for DEV-LOCAL-03-R1 leaves these records unresolve
 - **P01-IR-F08** — The independent review did not replay execution on Windows.
 - **P01-IR-F09** — The existing unmet optional npm dependency had no established material task impact.
 - **P01-IR-F10** — Implementation corrected the preliminary browser and HTTP harness issues.
+
+## CORE-DES-01-R1 pending review
+
+CD-IR-F01 through F10 remain recorded. The owner accepted delivery and selected configurable dual control. The 5 original independent PARTIAL dispositions remain open. Targeted security applicability inspection is not exhaustive. Existing KI-019 and UI-02-P01 closure qualifications retain their dispositions.
+
+## SEC-01-COMPLETE-01 review boundary
+
+The owner accepted CORE-DES-01-R1 delivery with qualifications on 2026-12-08T21:59:10Z. Existing CD-IR-F01–F10, R1-IR-F01–F12, UI-02-P01 closure evidence and KI-019 retain their dispositions. Documentary SEC-01 corrections are pending independent review. The previously observed ignored Inertia devtools marker remains an evidence qualification; the marker was neither restored nor manipulated.
+
+## DB-01 live evidence and downstream model compatibility
+
+The accepted SEC-01 documentary record retains SC-IR-F01 through F08, both referrals and earlier qualifications. The DB-01 source work introduces the accepted separate identifier and verifier model, while the existing User model, factory, seeder and session/broker configuration still expect the framework skeleton. Do not seed or enable functional application identity against the interim schema. DB-01-PRIVATE-01-R1 completed the live physical verification on 2026-12-09 under the owner-provided administrative option file; both disposable schemas and all six temporary identities were removed, and the existing server catalogs and grants were preserved. Qualification: the framework-created `migrations` ledger table and column use `utf8mb4_general_ci` rather than the contract's `utf8mb4_bin`; the ledger is framework-owned and no semantic effect was demonstrated for ASCII migration names. KI-019 and the ignored Inertia devtools marker qualification retain their prior dispositions.
+
+The owner formally accepted DB-01 within private development scope on 2026-12-09 with documented qualifications. Approved: `utf8mb4_general_ci` for the framework-owned Laravel `migrations` table and `migration` column only; Core domain tables keep binary collation and canonical equality, and migration names must remain unique without case-only distinctions. The plugin-ownership CHECK branch is deferred to a future plugin verification task. DB-IR-F04 is corrected to exact authenticated account binding; wildcard listener exposure remains a separate historical issue. Comparator coverage limits, absent raw metadata snapshots, the unavailable controlled-failure exit code and preservation-evidence limitations remain recorded rather than being converted into unconditional passes. The R1 credential-sanitization failure is preserved historically and was corrected; the original archive is restricted provenance. KI-019 and OD-027 retain their dispositions.

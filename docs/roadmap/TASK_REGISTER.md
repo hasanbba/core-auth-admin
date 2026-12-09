@@ -29,7 +29,7 @@ Each section is one independently authorized leaf task. Exact executable file sc
 | DES-02 | Resolve identity and authentication policies | D | Identity policy | Foundation | Decision | BLOCKED |
 | DES-03 | Approve protected capability and delegation catalogue | D | Protected authority | Foundation | Decision | BLOCKED |
 | SEC-01 | Refine threat and requirement control evidence | D | Threat specification | Foundation | Correction | BLOCKED |
-| DB-01 | Implement reproducible Core migrations | D | Core migrations | Foundation | Implementation | BLOCKED |
+| DB-01 | Implement reproducible Core migrations | D | Core migrations | Foundation | Implementation | ACCEPTED WITHIN PRIVATE DEVELOPMENT SCOPE |
 | CORE-01 | Implement account identity and lifecycle | D | Identity | Foundation | Implementation | BLOCKED |
 | CORE-02 | Implement authentication and session security | D | Authentication | Foundation | Implementation | BLOCKED |
 | CORE-03 | Implement roles, permissions and assignment-bound scopes | D | Authorization | Foundation | Implementation | BLOCKED |
@@ -485,6 +485,10 @@ Each section is one independently authorized leaf task. Exact executable file sc
 - **Current status and blockers:** ACCEPTED within private development scope on 2026-12-08T05:01:05Z. The formal PSD-012 dependency and readiness gates remain unchanged; the historical execution exception is complete and grants no continuing authority.
 - **Completion:** Authorized scope fulfilled; evidence and diff reviewable; owner accepts separately.
 
+Private design package EX-CORE-DES-01. EX-CORE-DES-01 authorized a private documentation exception for DES-01, DES-02, DES-03 and SEC-01 while PSD-012 and PRE-03 remain unsatisfied. The physical schema, identity, capability and security reconciliation proposals are complete and pending independent review and owner decision approval. Formal task dispositions, the dependency matrix and all readiness gates retain their existing status. DB-01 remains blocked and unauthorized.
+
+The owner accepted CORE-DES-01 delivery and the physical subset in principle on 2026-12-08T21:32:37Z. Technical acceptance recorded 23 PASS and 9 PASS WITH QUALIFICATION. Independent assessment recorded 7 PASS, 14 PASS WITH QUALIFICATION and 5 PARTIAL. EX-CORE-DES-01-R1 records proposed installation-configurable control modes, assurance persistence, migration contracts and targeted security applicability corrections. Existing independent PARTIAL dispositions and CD-IR-F01 through F10 remain preserved. DB-01 remains blocked and unauthorized.
+
 ## DES-01 — Approve Core physical database design
 
 - **Classification and hierarchy:** Decision; Phase D Core security foundation; Physical schema
@@ -572,6 +576,8 @@ Each section is one independently authorized leaf task. Exact executable file sc
 - **Current status and blockers:** BLOCKED; unaccepted predecessors and applicable gates
 - **Completion:** Authorized scope fulfilled; evidence and diff reviewable; owner accepts separately.
 
+The owner accepted CORE-DES-01-R1 delivery with qualifications on 2026-12-08T21:59:10Z. Technical totals were 22 PASS, 1 PASS WITH QUALIFICATION and 1 PARTIAL; independent totals were 11 PASS, 13 PASS WITH QUALIFICATION and 2 PARTIAL. CD-IR-F01 through F10 and R1-IR-F01 through F12 remain recorded. EX-SEC-01-COMPLETE-01 completes a private documentary reconciliation proposal despite unsatisfied PRE-03. SEC-01 remains pending independent review and owner acceptance. Existing gates, accepted qualifications and approved risk classifications remain in force. DB-01 remains blocked and unauthorized.
+
 ## SEC-01 — Refine threat and requirement control evidence
 
 - **Classification and hierarchy:** Correction; Phase D Core security foundation; Threat specification
@@ -601,6 +607,10 @@ Each section is one independently authorized leaf task. Exact executable file sc
 - **Current status and blockers:** BLOCKED; unaccepted predecessors and applicable gates
 - **Completion:** Authorized scope fulfilled; evidence and diff reviewable; owner accepts separately.
 
+The owner accepted SEC-01-COMPLETE-01 documentary reconciliation on 2026-12-08T22:16:52Z. SC-IR-F01 through F08, CD-IR-F01 through F10, R1-IR-F01 through F12, both independent referrals, KI-019 and earlier qualifications retain their dispositions. EX-DB-01-PRIVATE-01 authorized bounded private migration implementation on 2026-12-08T22:20:56Z. Relevant DES-01/02/03 and SEC-01 contracts are accepted solely under the task-local exception; formal predecessors and deployment gates retain their existing status. The fourteen migration sources and pinned native ledger contract passed offline verification. DB-01 is PARTIAL: authenticated XAMPP2 target and owner-controlled provisioning authority were unavailable, so no disposable resources were created, no SQL was executed and no live acceptance was claimed. CORE-01 remains unauthorized. DB-01-PRIVATE-01-R1 then executed the owner-assisted live A/B verification on 2026-12-09 under EX-DB-01-PRIVATE-01-R1: 15 tables, 71 columns, 14 restrictive foreign keys and 18 named CHECK constraints in both schemas, normalized A/B equality, guard singleton, repeat no-op, fixtures, one controlled failure/recovery and verified cleanup with existing catalogs and grants preserved. DB-01 remains not formally accepted, and CORE-01 remains unauthorized.
+
+The owner formally accepted the DB-01 private Core physical migration implementation with documented qualifications on 2026-12-09 and authorized EX-DB-01-CLOSE-01 for local Git closure. The consolidated final disposition of the 32 original criteria is 17 PASS and 15 PASS WITH QUALIFICATION after corrections; the original technical register (29 PASS, 3 qualified) and independent register (9 PASS, 16 qualified, 2 PARTIAL, 1 FAIL) remain preserved as historical evidence. The framework-only `utf8mb4_general_ci` exception is approved for the native Laravel `migrations` ledger only. The plugin-ownership CHECK branch remains deferred, DB-IR-F04 is corrected to exact authenticated account binding, and the R1 credential-sanitization failure was corrected with the original archive restricted as provenance. CORE-01 remains unauthorized pending separate owner authorization.
+
 ## DB-01 — Implement reproducible Core migrations
 
 - **Classification and hierarchy:** Implementation; Phase D Core security foundation; Core migrations
@@ -627,7 +637,7 @@ Each section is one independently authorized leaf task. Exact executable file sc
 - **Failure and rollback:** Stop, preserve evidence and hold affected use. Restore only under approved procedure with actual state verified.
 - **Documentation obligations:** Update authorized task/gate references and evidence, keep unresolved policy and skipped checks explicit.
 - **Authorization:** Separate explicit future owner authorization, including exact effect and target. No roadmap approval authorizes execution.
-- **Current status and blockers:** BLOCKED; unaccepted predecessors and applicable gates
+- **Current status and blockers:** ACCEPTED within private development scope on 2026-12-09 with documented qualifications. Live physical verification completed under EX-DB-01-PRIVATE-01-R1. V-CORE remains unsatisfied and CORE-01 requires separate authorization.
 - **Completion:** Authorized scope fulfilled; evidence and diff reviewable; owner accepts separately.
 
 ## CORE-01 — Implement account identity and lifecycle
@@ -860,6 +870,7 @@ Each section is one independently authorized leaf task. Exact executable file sc
 - **Documentation obligations:** Update authorized task/gate references and evidence, keep unresolved policy and skipped checks explicit.
 - **Authorization:** Separate explicit future owner authorization, including exact effect and target. No roadmap approval authorizes execution.
 - **Current status and blockers:** BLOCKED; unaccepted predecessors and applicable gates. The owner accepted the bounded private administration shell UI-02-P01 on 2026-12-08T20:46:56Z under implementation authorization EX-UI-02-P01-01. Technical acceptance recorded 22 PASS and 6 PASS WITH QUALIFICATION. Independent implementation review recorded 11 PASS and 11 PASS WITH QUALIFICATION. The owner accepted P01-IR-F01 through F10, all five implementation artifact identities, all three ZIP integrity checks and all 15 archived source identity comparisons. EX-UI-02-P01-CLOSE-01 authorizes the local closure checkpoint and independent closure review. V-CORE remains mandatory and unsatisfied for authorization-aware navigation and full UI-02 acceptance. UI-02 remains blocked and UI-03 has not started.
+- **Bounded private closure:** The owner accepted UI-02-P01 closure on 2026-12-08T20:59:28Z at commit c8d8f7bb9dcab9984b35f2d6ff38458d2c89880e, tree ba25da9b27ab0539896deaa29b2e630487f476a2. Closure technical review recorded 13 PASS and 3 PASS WITH QUALIFICATION. Independent closure review recorded 9 PASS and 7 PASS WITH QUALIFICATION. Accepted findings P01-CLOSE-IR-F01 through F06 and P01-IR-F01 through F10 remain in force, including the inherited accepted CSS end-of-file whitespace observation and the future per-group navigation state and wider content-layout considerations. KI-019 remains open.
 - **Completion:** Authorized scope fulfilled; evidence and diff reviewable; owner accepts separately.
 
 ## UI-03 — Implement dashboard, settings and audit views
