@@ -5,12 +5,15 @@ namespace App\Http\Controllers\Admin;
 use App\Audit\AuditRecorder;
 use App\Http\Controllers\Controller;
 use App\Models\Plugin;
+use App\Plugins\PluginActivator;
 use App\Plugins\PluginDiscovery;
 use App\Plugins\PluginInstaller;
+use App\Plugins\PluginRuntime;
 use App\Plugins\PluginUninstaller;
 use App\Plugins\PluginPackageException;
 use App\Plugins\PluginPackageVerifier;
 use App\Plugins\PluginStaging;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -105,6 +108,17 @@ class PluginController extends Controller
             'from' => $before,
             'to' => $after,
         ]);
+
+        // Disabling withdraws an active plugin at once, so its entry stops answering.
+        if ($after === Plugin::INTENT_DISABLED && $plugin->technical_state === Plugin::STATE_ACTIVE) {
+            $this->activator()->deactivate($pluginKey);
+            $this->audit->record($request->user(), 'plugin.deactivated', 'plugin:'.$pluginKey, context: [
+                'reason' => 'intent_disabled',
+                'state' => 'installed_inactive',
+            ]);
+
+            return back()->with('status', 'Intent recorded and the plugin was deactivated. Nothing was installed or run.');
+        }
 
         return back()->with('status', 'Intent recorded. Nothing was installed, activated or run.');
     }
@@ -245,6 +259,100 @@ class PluginController extends Controller
         ]);
 
         return back()->with('status', "Uninstalled {$pluginKey}. Its data and history are kept.");
+    }
+
+    /**
+     * Technically activates an installed plugin whose intent is enabled (LT-03 PoC).
+     * Nothing runs until the runtime route is called.
+     */
+    public function activate(Request $request, string $pluginKey): RedirectResponse
+    {
+        try {
+            $result = $this->activator()->activate($pluginKey);
+        } catch (PluginPackageException $exception) {
+            $this->audit->record(
+                $request->user(),
+                'plugin.activation_rejected',
+                'plugin:'.$pluginKey,
+                outcome: 'failure',
+                context: ['reason' => $exception->getMessage()],
+            );
+
+            return back()->withErrors(['plugin' => $exception->getMessage()]);
+        }
+
+        $this->audit->record($request->user(), 'plugin.activated', 'plugin:'.$pluginKey, context: [
+            'version' => $result['version'],
+            'state' => 'active',
+        ]);
+
+        return back()->with('status', "Activated {$pluginKey} {$result['version']}. Its runtime entry now answers.");
+    }
+
+    /** Withdraws technical activation. Files, data, intent and history are kept. */
+    public function deactivate(Request $request, string $pluginKey): RedirectResponse
+    {
+        try {
+            $this->activator()->deactivate($pluginKey);
+        } catch (PluginPackageException $exception) {
+            $this->audit->record(
+                $request->user(),
+                'plugin.deactivation_rejected',
+                'plugin:'.$pluginKey,
+                outcome: 'failure',
+                context: ['reason' => $exception->getMessage()],
+            );
+
+            return back()->withErrors(['plugin' => $exception->getMessage()]);
+        }
+
+        $this->audit->record($request->user(), 'plugin.deactivated', 'plugin:'.$pluginKey, context: [
+            'reason' => 'requested',
+            'state' => 'installed_inactive',
+        ]);
+
+        return back()->with('status', "Deactivated {$pluginKey}. Its runtime entry no longer answers.");
+    }
+
+    /**
+     * Proof-of-concept runtime entry. Answers only for an active, enabled plugin whose
+     * files still verify. Anything else is a 404, so inactive code is never reached.
+     */
+    public function runtime(string $pluginKey): JsonResponse
+    {
+        $plugin = Plugin::query()->where('plugin_key', $pluginKey)->first();
+
+        abort_if(
+            $plugin === null
+                || $plugin->technical_state !== Plugin::STATE_ACTIVE
+                || $plugin->administrative_intent !== Plugin::INTENT_ENABLED,
+            404,
+        );
+
+        try {
+            $loaded = $this->pluginRuntime()->load($pluginKey);
+        } catch (PluginPackageException $exception) {
+            return response()->json(['message' => $exception->getMessage()], 409);
+        }
+
+        return response()->json([
+            'plugin' => $pluginKey,
+            'version' => $loaded['version'],
+            'result' => $loaded['entry']->handle(),
+        ]);
+    }
+
+    private function activator(): PluginActivator
+    {
+        return new PluginActivator($this->pluginRuntime());
+    }
+
+    private function pluginRuntime(): PluginRuntime
+    {
+        return new PluginRuntime(
+            new PluginPackageVerifier((array) config('psd.plugin_publishers', []), config('psd.plugin_package')),
+            (string) config('psd.plugins_path', base_path('plugins')),
+        );
     }
 
     private function discovery(): PluginDiscovery

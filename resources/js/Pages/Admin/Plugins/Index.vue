@@ -77,9 +77,35 @@ function isRetained(plugin) {
     return plugin.state === 'uninstalled_retained';
 }
 
+// Technical activation is a separate step from intent: enable first, then activate.
+function canActivate(plugin) {
+    return plugin.state === 'installed_inactive' && plugin.intent === 'enabled';
+}
+
+function canDeactivate(plugin) {
+    return plugin.state === 'active';
+}
+
+function changeActivation(plugin, method) {
+    if (pending.value.has(plugin.key)) {
+        return;
+    }
+
+    pending.value.add(plugin.key);
+    router[method](
+        `/admin/plugins/${plugin.key}/activation`,
+        {},
+        {
+            preserveScroll: true,
+            onFinish: () => pending.value.delete(plugin.key),
+        },
+    );
+}
+
 function stateLabel(state) {
     return {
         installed_inactive: 'Installed (inactive)',
+        active: 'Active (technical)',
         uninstalled_retained: 'Uninstalled, data kept',
     }[state] ?? null;
 }
@@ -213,6 +239,28 @@ function uninstall(plugin) {
                                 @click="changeIntent(plugin)"
                             >
                                 {{ plugin.intent === 'enabled' ? 'Disable' : 'Enable' }}
+                            </PsdButton>
+                            <PsdButton
+                                v-if="canManage && canActivate(plugin)"
+                                class="ms-2"
+                                size="sm"
+                                variant="outline-primary"
+                                :loading="pending.has(plugin.key)"
+                                loading-label="Activating"
+                                @click="changeActivation(plugin, 'post')"
+                            >
+                                Activate
+                            </PsdButton>
+                            <PsdButton
+                                v-if="canManage && canDeactivate(plugin)"
+                                class="ms-2"
+                                size="sm"
+                                variant="outline-secondary"
+                                :loading="pending.has(plugin.key)"
+                                loading-label="Deactivating"
+                                @click="changeActivation(plugin, 'delete')"
+                            >
+                                Deactivate
                             </PsdButton>
                             <PsdButton
                                 v-if="canManage && canUninstall(plugin)"
