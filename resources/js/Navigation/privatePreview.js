@@ -43,8 +43,14 @@ export function privatePreviewNavigation(discovery) {
         }))
         .filter(({ children }) => children.length);
 
+    // Home is the preview Overview only where the server lists it; otherwise the
+    // real dashboard, so the sidebar never links to a page that answers 404.
+    const home = destinations.has(overview.href)
+        ? overview
+        : { id: 'dashboard', label: 'Dashboard', href: '/dashboard', icon: 'overview' };
+
     return {
-        home: overview,
+        home,
         groups,
     };
 }

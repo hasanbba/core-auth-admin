@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RequirePrivateFrontendPreview;
+use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
@@ -25,6 +26,14 @@ class PrivateFrontendFoundationTest extends TestCase
             $this->assertContains(RequirePrivateFrontendPreview::class, $middleware);
             $this->assertContains(HandleInertiaRequests::class, $middleware);
             $this->assertContains(StartSession::class, $middleware);
+            $this->assertTrue(
+                collect($middleware)->contains(fn (string $m): bool => str_starts_with($m, Authenticate::class)),
+                'Foundation routes must require authentication.',
+            );
+            $this->assertTrue(
+                collect($middleware)->contains(fn (string $m): bool => str_contains($m, 'roles.manage')),
+                'Foundation routes must require the roles.manage capability.',
+            );
             $this->assertLessThan(
                 array_search(StartSession::class, $middleware, true),
                 array_search(RequirePrivateFrontendPreview::class, $middleware, true),

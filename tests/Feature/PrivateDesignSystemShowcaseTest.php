@@ -38,23 +38,11 @@ class PrivateDesignSystemShowcaseTest extends TestCase
         );
     }
 
-    public function test_shared_navigation_is_server_generated_and_preserves_existing_entries(): void
+    public function test_shared_navigation_hides_preview_pages_from_guests(): void
     {
         $shared = (new HandleInertiaRequests())->share(Request::create('/foundation'));
 
-        $this->assertSame(
-            ['Overview', 'Details', 'Design system'],
-            array_column($shared['navigation'], 'label'),
-        );
-        $this->assertSame(
-            ['/foundation', '/foundation/details', '/foundation/design-system'],
-            array_column($shared['navigation'], 'href'),
-        );
-
-        foreach ($shared['navigation'] as $item) {
-            $this->assertStringStartsWith('/', $item['href']);
-            $this->assertStringNotContainsString('//', $item['href']);
-        }
+        $this->assertSame([], array_column($shared['navigation'], 'label'));
     }
 
     public function test_showcase_is_denied_without_private_preview_conditions(): void

@@ -14,11 +14,8 @@ class PrivateAdministrationShellTest extends TestCase
 
         $shared = (new HandleInertiaRequests())->share(Request::create('/foundation'));
 
-        $this->assertSame([
-            ['label' => 'Overview', 'href' => '/foundation'],
-            ['label' => 'Details', 'href' => '/foundation/details'],
-            ['label' => 'Design system', 'href' => '/foundation/design-system'],
-        ], $shared['navigation']);
+        // Guests must not see the preview pages; they are listed only for roles.manage holders.
+        $this->assertSame([], $shared['navigation']);
         foreach (['auth', 'user', 'permissions', 'roles'] as $key) {
             $this->assertArrayNotHasKey($key, $shared);
         }

@@ -99,8 +99,11 @@ Route::middleware(['auth', EnforcePasswordChange::class, HandleInertiaRequests::
     });
 });
 
+// Preview pages stay local-only through RequirePrivateFrontendPreview, and additionally
+// need a signed-in, password-compliant administrator with roles.manage. Authorization is
+// server-side here; the navigation filter in HandleInertiaRequests is presentation only.
 Route::prefix('foundation')->name('foundation.')
-    ->middleware([RequirePrivateFrontendPreview::class, HandleInertiaRequests::class])
+    ->middleware([RequirePrivateFrontendPreview::class, 'auth', EnforcePasswordChange::class, 'can:roles.manage', HandleInertiaRequests::class])
     ->group(function (): void {
         Route::get('/', fn () => Inertia::render('Foundation/Overview', [
             'title' => 'Overview',
