@@ -640,8 +640,8 @@
 
 /* Icon-only table action buttons keep a fixed square so rows align. */
 .psd-icon-btn {
-    inline-size: 2.1rem;
-    block-size: 2.1rem;
+    inline-size: 2.3rem;
+    block-size: 2.3rem;
     padding: 0;
     display: inline-flex;
     align-items: center;
@@ -649,8 +649,8 @@
 }
 
 .psd-icon-btn svg {
-    inline-size: 1rem;
-    block-size: 1rem;
+    inline-size: 1.2rem;
+    block-size: 1.2rem;
 }
 
 /* Icon-only actions are identified by their icon and tooltip, so they carry no outline. */
