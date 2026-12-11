@@ -43,3 +43,13 @@ Applying an authentic license can restore commercial eligibility only after regi
 ## PSD-007 correction note
 
 F-01: Package trust, installation, compatibility, dependencies, migration readiness, authorized technical registration and registry consistency determine technical activation. A missing or expired required license blocks ordinary business dispatch, not otherwise eligible technical activation. Controlled technical bootstrap cannot initialize arbitrary business operations. Valid license alone cannot activate inactive or uninstalled code.
+
+## Implementation status (proof of concept)
+
+Implemented and tested on MariaDB (not yet on cPanel):
+
+- Install stores the signed inventory in the reserved `.psd` folder of the plugin. Activation re-checks the signature, the exact file set and every file hash.
+- Technical activation requires an installed plugin, intent `enabled`, a recorded installed version that matches the files, and an optional `backend_entry` class in the plugin's own namespace that implements `App\Plugins\PluginEntry`.
+- Deactivation, and disabling intent of an active plugin, return it to installed inactive. Ordinary requests to the runtime entry then get 404.
+- Not implemented: process generations, contribution snapshots, dependency checks, route or menu contributions, frontend loading (DEC-014 remains unexecuted), and separate PHP process isolation. Plugin code runs in the same process as Core and is not a sandbox; only trusted, signed packages may be activated.
+- Packages installed before the `.psd` inventory was stored cannot be activated until they are reinstalled.
