@@ -49,6 +49,7 @@ function submit() {
                     <PsdPasswordInput :minimum="minimumPassword"
                         v-bind="slotProps"
                         v-model="form.password"
+                        icon="lock"
                         autocomplete="new-password"
                         :required="true"
                         :disabled="form.processing"
@@ -65,6 +66,7 @@ function submit() {
                     <PsdPasswordInput
                         v-bind="slotProps"
                         v-model="form.password_confirmation"
+                        icon="lock"
                         autocomplete="new-password"
                         :required="true"
                         :disabled="form.processing"

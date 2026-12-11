@@ -6,6 +6,7 @@ import PsdButton from '../../Components/Actions/PsdButton.vue';
 import PsdField from '../../Components/Forms/PsdField.vue';
 import PsdInput from '../../Components/Forms/PsdInput.vue';
 import PsdPasswordInput from '../../Components/Forms/PsdPasswordInput.vue';
+import ShellIcon from '../../Components/AdminShell/ShellIcon.vue';
 
 /**
  * Sign-in page. The server remains the only authority for credentials,
@@ -86,16 +87,21 @@ onMounted(() => {
                         required
                     >
                         <template #default="slotProps">
-                            <PsdInput
-                                v-bind="slotProps"
-                                v-model="form.login"
-                                type="text"
-                                autocomplete="username"
-                                autocapitalize="none"
-                                spellcheck="false"
-                                :required="true"
-                                :disabled="form.processing"
-                            />
+                            <div class="input-group">
+                                <span class="input-group-text psd-input-addon" aria-hidden="true">
+                                    <ShellIcon name="user" />
+                                </span>
+                                <PsdInput
+                                    v-bind="slotProps"
+                                    v-model="form.login"
+                                    type="text"
+                                    autocomplete="username"
+                                    autocapitalize="none"
+                                    spellcheck="false"
+                                    :required="true"
+                                    :disabled="form.processing"
+                                />
+                            </div>
                         </template>
                     </PsdField>
 
@@ -110,6 +116,7 @@ onMounted(() => {
                                 <PsdPasswordInput
                                     v-bind="slotProps"
                                     v-model="form.password"
+                                    icon="lock"
                                     autocomplete="current-password"
                                     :required="true"
                                     :disabled="form.processing"

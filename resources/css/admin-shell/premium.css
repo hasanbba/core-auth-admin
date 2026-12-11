@@ -298,6 +298,12 @@
     color: var(--psd-text-muted);
 }
 
+/* Leading icon addon inside an input group on auth forms. */
+.psd-input-addon {
+    color: var(--psd-text-muted);
+    background: var(--psd-surface-sunken);
+}
+
 /* Sign-in page: brand panel beside the form on wide screens, stacked on small ones. */
 .psd-login {
     min-block-size: 100vh;

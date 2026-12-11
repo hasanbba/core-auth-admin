@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue';
 import PsdInput from './PsdInput.vue';
+import ShellIcon from '../AdminShell/ShellIcon.vue';
 
 defineOptions({ name: 'PsdPasswordInput', inheritAttrs: false });
 
@@ -18,6 +19,8 @@ const props = defineProps({
     disabled: { type: Boolean, default: false },
     autocomplete: { type: String, default: undefined },
     minimum: { type: Number, default: 0 },
+    /** Optional leading icon name from ShellIcon, shown as an input-group addon. */
+    icon: { type: String, default: '' },
 });
 
 defineEmits(['update:modelValue']);
@@ -57,6 +60,9 @@ const strength = computed(() => {
 <template>
     <div class="psd-password-input">
         <div class="input-group">
+            <span v-if="icon" class="input-group-text psd-input-addon" aria-hidden="true">
+                <ShellIcon :name="icon" />
+            </span>
             <PsdInput
                 v-bind="$attrs"
                 :id="id"

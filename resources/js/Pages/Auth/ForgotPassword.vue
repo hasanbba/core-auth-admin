@@ -4,6 +4,7 @@ import PsdAlert from '../../Components/Feedback/PsdAlert.vue';
 import PsdButton from '../../Components/Actions/PsdButton.vue';
 import PsdField from '../../Components/Forms/PsdField.vue';
 import PsdInput from '../../Components/Forms/PsdInput.vue';
+import ShellIcon from '../../Components/AdminShell/ShellIcon.vue';
 
 defineProps({
     title: { type: String, required: true },
@@ -41,14 +42,19 @@ function submit() {
                 required
             >
                 <template #default="slotProps">
-                    <PsdInput
-                        v-bind="slotProps"
-                        v-model="form.email"
-                        type="email"
-                        autocomplete="email"
-                        :required="true"
-                        :disabled="form.processing"
-                    />
+                    <div class="input-group">
+                        <span class="input-group-text psd-input-addon" aria-hidden="true">
+                            <ShellIcon name="mail" />
+                        </span>
+                        <PsdInput
+                            v-bind="slotProps"
+                            v-model="form.email"
+                            type="email"
+                            autocomplete="email"
+                            :required="true"
+                            :disabled="form.processing"
+                        />
+                    </div>
                 </template>
             </PsdField>
 

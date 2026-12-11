@@ -10,6 +10,9 @@ const paths = new Map([
     ['menu', 'M4 5h16v14H4z M9 5v14'],
     ['close', 'm6 6 12 12 M18 6 6 18'],
     ['chevron', 'm6 9 6 6 6-6'],
+    ['user', 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'],
+    ['mail', 'M3 5h18v14H3z M3 7l9 6 9-6'],
+    ['lock', 'M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4'],
 ]);
 const path = computed(() => paths.get(props.name) ?? 'M6 6h12v12H6z');
 </script>
