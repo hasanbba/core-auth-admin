@@ -35,7 +35,8 @@ final class PluginPackageBuilder
         $secret = $options['secret'] ?? sodium_crypto_sign_secretkey($pair);
         $public = sodium_crypto_sign_publickey($pair);
 
-        $manifest = ['key' => $key, 'name' => 'Branch tools', 'version' => $version] + ($options['manifest'] ?? []);
+        // Extra manifest fields override the defaults, so a test can set its own name.
+        $manifest = array_merge(['key' => $key, 'name' => 'Branch tools', 'version' => $version], $options['manifest'] ?? []);
 
         // array_merge, so a test can replace a default file such as src/Main.php.
         $files = array_merge([

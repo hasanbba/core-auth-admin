@@ -37,6 +37,8 @@ const standalonePages = new Set(['Auth/Login']);
 
 const DEFAULT_SITE_NAME = 'Core administration';
 
+const pluginPagePattern = /^Plugin\/([a-z][a-z0-9-]{2,63})\/(\d+\.\d+\.\d+)\/([A-Za-z0-9][A-Za-z0-9._-]{0,80})$/;
+
 // Tab title suffix. Kept in step with the saved site name on every navigation.
 let siteName = DEFAULT_SITE_NAME;
 
@@ -44,6 +46,19 @@ if (document.querySelector('script[data-page="app"]')) {
     createInertiaApp({
         title: (title) => (title ? `${title} | ${siteName}` : siteName),
         resolve(name) {
+            // Plugin pages (PoC): the name carries the owner, version and published file. The URL is built only
+            // from this strict pattern, and the asset route decides whether the file may be served.
+            const pluginPage = pluginPagePattern.exec(name);
+            if (pluginPage) {
+                const [, key, version, stem] = pluginPage;
+
+                return import(/* @vite-ignore */ `/plugin-assets/${key}/${version}/${stem}.js`).then((module) => {
+                    module.default.layout = AdminLayout;
+
+                    return module.default;
+                });
+            }
+
             const page = pages.get(name);
             if (!page) {
                 throw new Error(`Unknown Core page: ${name}`);

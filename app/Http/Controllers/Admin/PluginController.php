@@ -377,6 +377,34 @@ class PluginController extends Controller
         ]);
     }
 
+    /**
+     * Renders an active plugin's page through Inertia (PoC). The component name carries the
+     * owner, version and published file, so the browser can load exactly that module. Eligibility
+     * is decided here on the server, and the asset route checks the same published file again.
+     */
+    public function page(string $pluginKey, string $page): Response
+    {
+        $plugin = Plugin::query()->where('plugin_key', $pluginKey)->first();
+
+        abort_if(
+            $plugin === null
+                || $plugin->technical_state !== Plugin::STATE_ACTIVE
+                || $plugin->administrative_intent !== Plugin::INTENT_ENABLED,
+            404,
+        );
+
+        $version = PluginVersion::query()
+            ->where('plugin_id', $plugin->id)
+            ->where('registration_state', PluginVersion::STATE_INSTALLED_INACTIVE)
+            ->value('version_label');
+
+        abort_if($version === null || $this->pluginAssets()->resolve($pluginKey, $version, $page.'.js') === null, 404);
+
+        return Inertia::render("Plugin/{$pluginKey}/{$version}/{$page}", [
+            'title' => "Plugin page: {$pluginKey}",
+        ]);
+    }
+
     private function activator(): PluginActivator
     {
         return new PluginActivator($this->pluginRuntime(), $this->pluginAssets());

@@ -37,7 +37,7 @@ return [
     | here. Keys are added by the operator; an empty list trusts nothing.
     | Rotation and revocation are not implemented yet.
     */
-    'plugin_publishers' => [],
+    'plugin_publishers' => json_decode((string) env('PSD_PLUGIN_PUBLISHERS', '{}'), true) ?: [],
 
     /*
     |--------------------------------------------------------------------------

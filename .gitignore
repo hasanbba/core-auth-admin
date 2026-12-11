@@ -57,3 +57,4 @@ Thumbs.db
 
 # PoC plugin build output (rebuilt from source)
 /poc/*/dist
+/poc/out/
