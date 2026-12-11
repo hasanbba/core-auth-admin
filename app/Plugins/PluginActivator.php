@@ -5,6 +5,7 @@ namespace App\Plugins;
 use App\Models\Plugin;
 use App\Models\PluginVersion;
 use Illuminate\Support\Facades\DB;
+use Throwable;
 
 /**
  * Technical activation and deactivation of an installed plugin (LT-03, PoC).
@@ -17,8 +18,10 @@ use Illuminate\Support\Facades\DB;
  */
 final class PluginActivator
 {
-    public function __construct(private readonly PluginRuntime $runtime)
-    {
+    public function __construct(
+        private readonly PluginRuntime $runtime,
+        private readonly PluginAssets $assets,
+    ) {
     }
 
     /**
@@ -53,19 +56,30 @@ final class PluginActivator
             throw new PluginPackageException('The installed files do not match the recorded version.');
         }
 
-        return DB::transaction(function () use ($key, $loaded): array {
-            $locked = Plugin::query()->where('plugin_key', $key)->lockForUpdate()->first();
+        $folder = $this->runtime->folderFor($key);
 
-            if ($locked === null
-                || $locked->technical_state !== Plugin::STATE_INSTALLED_INACTIVE
-                || $locked->administrative_intent !== Plugin::INTENT_ENABLED) {
-                throw new PluginPackageException('The plugin changed while it was being activated. Try again.');
-            }
+        try {
+            return DB::transaction(function () use ($key, $loaded, $folder): array {
+                $locked = Plugin::query()->where('plugin_key', $key)->lockForUpdate()->first();
 
-            $locked->update(['technical_state' => Plugin::STATE_ACTIVE]);
+                if ($locked === null
+                    || $locked->technical_state !== Plugin::STATE_INSTALLED_INACTIVE
+                    || $locked->administrative_intent !== Plugin::INTENT_ENABLED) {
+                    throw new PluginPackageException('The plugin changed while it was being activated. Try again.');
+                }
 
-            return ['key' => $key, 'version' => $loaded['version']];
-        });
+                // Frontend files are published before the state changes; a failure removes them again.
+                $this->assets->publish($key, $loaded['version'], $folder, $loaded['frontend_assets'], $loaded['files']);
+
+                $locked->update(['technical_state' => Plugin::STATE_ACTIVE]);
+
+                return ['key' => $key, 'version' => $loaded['version']];
+            });
+        } catch (Throwable $exception) {
+            $this->assets->removeVersion($key, $loaded['version']);
+
+            throw $exception;
+        }
     }
 
     /**
@@ -75,7 +89,7 @@ final class PluginActivator
      */
     public function deactivate(string $key): array
     {
-        return DB::transaction(function () use ($key): array {
+        $result = DB::transaction(function () use ($key): array {
             $plugin = Plugin::query()->where('plugin_key', $key)->lockForUpdate()->first();
 
             if ($plugin === null || $plugin->technical_state !== Plugin::STATE_ACTIVE) {
@@ -86,5 +100,10 @@ final class PluginActivator
 
             return ['key' => $key];
         });
+
+        // Published frontend files go once the state is committed, so no request is served a removed file.
+        $this->assets->remove($key);
+
+        return $result;
     }
 }

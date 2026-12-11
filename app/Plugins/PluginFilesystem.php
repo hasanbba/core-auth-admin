@@ -16,6 +16,26 @@ final class PluginFilesystem
 
     private const WINDOWS_PAUSE_MICROSECONDS = 200000;
 
+    /** Removes a file, link or folder tree. Missing paths are ignored. */
+    public static function removeTree(string $path): void
+    {
+        if (is_link($path) || is_file($path)) {
+            @unlink($path);
+
+            return;
+        }
+
+        if (! is_dir($path)) {
+            return;
+        }
+
+        foreach (array_diff(scandir($path) ?: [], ['.', '..']) as $item) {
+            self::removeTree($path.DIRECTORY_SEPARATOR.$item);
+        }
+
+        @rmdir($path);
+    }
+
     public static function renameFolder(string $from, string $to): bool
     {
         $attempts = PHP_OS_FAMILY === 'Windows' ? self::WINDOWS_ATTEMPTS : 1;

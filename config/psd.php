@@ -21,6 +21,15 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Published plugin frontend assets
+    |--------------------------------------------------------------------------
+    | Declared compiled frontend files are copied here on activation and served
+    | only through the authorized plugin asset route. Outside the public root.
+    */
+    'plugin_assets_path' => storage_path('app/plugin-assets'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Publisher trust store
     |--------------------------------------------------------------------------
     | Maps a publisher ID to its base64-encoded Ed25519 public key (32 bytes).

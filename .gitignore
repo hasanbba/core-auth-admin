@@ -54,3 +54,6 @@ Thumbs.db
 !/.vscode/
 /.vscode/*
 !/.vscode/settings.json
+
+# PoC plugin build output (rebuilt from source)
+/poc/*/dist

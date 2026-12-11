@@ -460,7 +460,7 @@ final class PluginPackageVerifier
      * The folder must hold exactly the inventoried files (the .psd folder excluded),
      * and each file must still match its hash. Used before technical activation.
      *
-     * @return array{key: string, version: string, publisher: string}
+     * @return array{key: string, version: string, publisher: string, files: array<string, string>}
      *
      * @throws PluginPackageException when the folder cannot be trusted as installed
      */
@@ -505,7 +505,12 @@ final class PluginPackageVerifier
             }
         }
 
-        return ['key' => $manifest['key'], 'version' => $manifest['version'], 'publisher' => $inventory['publisher']];
+        return [
+            'key' => $manifest['key'],
+            'version' => $manifest['version'],
+            'publisher' => $inventory['publisher'],
+            'files' => $inventory['files'],
+        ];
     }
 
     private function readInstalledControl(string $folder, string $name): string

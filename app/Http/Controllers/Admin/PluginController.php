@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Audit\AuditRecorder;
 use App\Http\Controllers\Controller;
 use App\Models\Plugin;
+use App\Models\PluginVersion;
 use App\Plugins\PluginActivator;
+use App\Plugins\PluginAssets;
 use App\Plugins\PluginDiscovery;
 use App\Plugins\PluginInstaller;
 use App\Plugins\PluginRuntime;
@@ -14,6 +16,7 @@ use App\Plugins\PluginPackageException;
 use App\Plugins\PluginPackageVerifier;
 use App\Plugins\PluginStaging;
 use Illuminate\Http\JsonResponse;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -342,9 +345,46 @@ class PluginController extends Controller
         ]);
     }
 
+    /**
+     * Serves a published frontend file of an active plugin. Only the active version's
+     * declared files are served, and each is checked against its recorded hash.
+     */
+    public function asset(string $pluginKey, string $version, string $file): BinaryFileResponse
+    {
+        $plugin = Plugin::query()->where('plugin_key', $pluginKey)->first();
+
+        abort_if(
+            $plugin === null
+                || $plugin->technical_state !== Plugin::STATE_ACTIVE
+                || $plugin->administrative_intent !== Plugin::INTENT_ENABLED,
+            404,
+        );
+
+        $recorded = PluginVersion::query()
+            ->where('plugin_id', $plugin->id)
+            ->where('registration_state', PluginVersion::STATE_INSTALLED_INACTIVE)
+            ->value('version_label');
+
+        abort_if($recorded !== $version, 404);
+
+        $path = $this->pluginAssets()->resolve($pluginKey, $version, $file);
+        abort_if($path === null, 404);
+
+        return response()->file($path, [
+            'Content-Type' => 'text/javascript; charset=UTF-8',
+            'Cache-Control' => 'public, max-age=31536000, immutable',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
     private function activator(): PluginActivator
     {
-        return new PluginActivator($this->pluginRuntime());
+        return new PluginActivator($this->pluginRuntime(), $this->pluginAssets());
+    }
+
+    private function pluginAssets(): PluginAssets
+    {
+        return new PluginAssets((string) config('psd.plugin_assets_path'));
     }
 
     private function pluginRuntime(): PluginRuntime

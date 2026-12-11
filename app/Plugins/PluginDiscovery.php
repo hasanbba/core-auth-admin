@@ -27,7 +27,11 @@ final class PluginDiscovery
 
     private const DESCRIPTION_MAX_LENGTH = 500;
 
-    private const ALLOWED_FIELDS = ['key', 'name', 'version', 'description', 'backend_entry'];
+    private const ALLOWED_FIELDS = ['key', 'name', 'version', 'description', 'backend_entry', 'frontend_assets'];
+
+    private const ASSET_PATTERN = '/^frontend\/([A-Za-z0-9][A-Za-z0-9._-]{0,80}\.js)$/';
+
+    private const MAX_FRONTEND_ASSETS = 20;
 
     private const CLASS_PATTERN = '/^[A-Za-z][A-Za-z0-9_]*(\\\\[A-Za-z][A-Za-z0-9_]*)*$/';
 
@@ -163,6 +167,31 @@ final class PluginDiscovery
             $description = $data['description'];
             if (! is_string($description) || mb_strlen($description) > self::DESCRIPTION_MAX_LENGTH) {
                 $errors[] = 'The description must be text of at most 500 characters.';
+            }
+        }
+
+        // Optional. Compiled frontend files, each frontend/<name>.js. Names must be unique because
+        // they are published flat into one versioned folder (see PluginAssets).
+        if (array_key_exists('frontend_assets', $data)) {
+            $assets = $data['frontend_assets'];
+            $names = [];
+
+            if (! is_array($assets) || ! array_is_list($assets) || count($assets) > self::MAX_FRONTEND_ASSETS) {
+                $errors[] = 'The frontend assets must be a list of at most 20 files.';
+            } else {
+                foreach ($assets as $asset) {
+                    if (! is_string($asset) || preg_match(self::ASSET_PATTERN, $asset, $match) !== 1) {
+                        $errors[] = 'Each frontend asset must be frontend/<name>.js.';
+                        break;
+                    }
+
+                    if (isset($names[$match[1]])) {
+                        $errors[] = 'Frontend asset names must be unique.';
+                        break;
+                    }
+
+                    $names[$match[1]] = true;
+                }
             }
         }
 

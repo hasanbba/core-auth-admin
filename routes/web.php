@@ -59,6 +59,11 @@ Route::middleware(['auth', EnforcePasswordChange::class, HandleInertiaRequests::
     Route::get('/admin/plugins/{pluginKey}/runtime', [PluginController::class, 'runtime'])
         ->where('pluginKey', '[a-z][a-z0-9-]{2,63}')
         ->middleware('can:plugins.view')->name('admin.plugins.runtime');
+    Route::get('/plugin-assets/{pluginKey}/{version}/{file}', [PluginController::class, 'asset'])
+        ->where('pluginKey', '[a-z][a-z0-9-]{2,63}')
+        ->where('version', '\d+\.\d+\.\d+')
+        ->where('file', '[A-Za-z0-9][A-Za-z0-9._-]{0,80}\.js')
+        ->middleware('can:plugins.view')->name('plugin.assets');
 
     Route::prefix('admin/users')->name('admin.users.')->group(function (): void {
         Route::get('/', [UserController::class, 'index'])

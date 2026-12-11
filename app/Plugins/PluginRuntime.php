@@ -23,8 +23,14 @@ final class PluginRuntime
     ) {
     }
 
+    /** Installed folder of a plugin key under the plugins root. */
+    public function folderFor(string $key): string
+    {
+        return $this->pluginsRoot.DIRECTORY_SEPARATOR.$key;
+    }
+
     /**
-     * @return array{entry: PluginEntry, version: string}
+     * @return array{entry: PluginEntry, version: string, files: array<string, string>, frontend_assets: list<string>}
      *
      * @throws PluginPackageException when the plugin cannot be trusted or loaded
      */
@@ -59,7 +65,14 @@ final class PluginRuntime
             throw new PluginPackageException('The backend entry could not be loaded.');
         }
 
-        return ['entry' => $entry, 'version' => $report['version']];
+        $assets = is_array($manifest['frontend_assets'] ?? null) ? $manifest['frontend_assets'] : [];
+
+        return [
+            'entry' => $entry,
+            'version' => $report['version'],
+            'files' => $report['files'],
+            'frontend_assets' => $assets,
+        ];
     }
 
     private function registerAutoloader(string $key, string $folder): void
