@@ -609,3 +609,31 @@
 .psd-login__points li {
     padding: var(--psd-space-4) var(--psd-space-5);
 }
+
+/* Content uses the full width of the admin area; the shell sets no reading width. */
+.foundation-content {
+    max-inline-size: none;
+    inline-size: 100%;
+}
+
+/* Navigation icons sit on small tiles that turn accent when the item is current. */
+.shell-nav-item svg {
+    inline-size: 2rem;
+    block-size: 2rem;
+    padding: 0.42rem;
+    box-sizing: border-box;
+    border-radius: var(--psd-radius-sm);
+    background: var(--psd-surface-sunken);
+    color: var(--psd-text-muted);
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.shell-nav-item:hover svg {
+    color: var(--psd-accent);
+}
+
+.shell-nav-item[aria-current='page'] svg {
+    background: var(--psd-surface);
+    color: var(--psd-accent);
+    box-shadow: var(--psd-elevation-1);
+}
