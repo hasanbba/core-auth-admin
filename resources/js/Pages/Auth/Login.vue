@@ -53,19 +53,21 @@ onMounted(() => {
                 <span>{{ page.props.site?.name ?? 'Core administration' }}</span>
             </div>
 
-            <div class="psd-login__hero">
-                <span class="psd-login__eyebrow">Secure administration</span>
-                <h2 class="psd-login__brand-title">Administration for every account, every change.</h2>
-                <p class="psd-login__brand-lead">
-                    Sign in to manage users, roles, settings and installed plugins from one secure place.
-                </p>
-            </div>
+            <div class="psd-login__content">
+                <div class="psd-login__hero">
+                    <span class="psd-login__eyebrow">Secure administration</span>
+                    <h2 class="psd-login__brand-title">Administration for every account, every change.</h2>
+                    <p class="psd-login__brand-lead">
+                        Sign in to manage users, roles, settings and installed plugins from one secure place.
+                    </p>
+                </div>
 
-            <ul class="psd-login__points">
-                <li>Role-based access: each account sees only what its roles allow.</li>
-                <li>Sign-in and administrative actions are recorded in the audit log.</li>
-                <li>Passwords follow length rules by account level and are checked against common choices.</li>
-            </ul>
+                <ul class="psd-login__points">
+                    <li>Role-based access: each account sees only what its roles allow.</li>
+                    <li>Sign-in and administrative actions are recorded in the audit log.</li>
+                    <li>Passwords follow length rules by account level and are checked against common choices.</li>
+                </ul>
+            </div>
         </aside>
 
         <div class="psd-login__main">
