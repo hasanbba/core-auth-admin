@@ -77,7 +77,7 @@ Question: approve the Core schema proposal as the baseline, or list the tables, 
 
 Recommendation: approve the tables that are already in migrations. Review the remaining proposals one group at a time, starting with keys and constraints.
 
-Owner answer (2026-12-12): Accept the migration-backed tables as the baseline. Group 1 accepted as recommended: PHY-01 to PHY-06 in CORE_DES_01_DECISION_REGISTER.md, with PHY-05 deferred. Group 2 design accepted (MIG-01 and the DB-01 handoff verification design: separate disposable schemas, separate least-privilege identities, no action on psd_db or psd_test_db). Each execution still needs separate owner authorization. This is a design decision only. It authorizes no migration, database change or DB-01 execution, and it does not replace the independent R1 review. Groups 3 to 5 are not yet reviewed.
+Owner answer (2026-12-12): Accept the migration-backed tables as the baseline. Group 1 accepted as recommended: PHY-01 to PHY-06 in CORE_DES_01_DECISION_REGISTER.md, with PHY-05 deferred. Group 2 design accepted (MIG-01 and the DB-01 handoff verification design: separate disposable schemas, separate least-privilege identities, no action on psd_db or psd_test_db). Each execution still needs separate owner authorization. This is a design decision only. It authorizes no migration, database change or DB-01 execution, and it does not replace the independent R1 review. Group 3 (ID-01 to ID-04): the D6 answers stand wherever the register differs (session 2 hours, reset link 60 minutes, password 15/12/8, current lockout). ID-01 accepted. WebAuthn and recovery codes deferred to a later release, consistent with the D6 MFA answer. Groups 4 and 5 are not yet reviewed.
 
 ---
 
