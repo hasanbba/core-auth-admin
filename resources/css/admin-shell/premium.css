@@ -531,3 +531,42 @@
 .psd-login__card a:hover {
     text-decoration: underline;
 }
+
+/* Sign-in brand panel: centred hero, dot-grid texture and an eyebrow label. */
+.psd-login__brand {
+    background-image:
+        radial-gradient(circle, color-mix(in srgb, var(--psd-accent-contrast) 13%, transparent) 1px, transparent 1.5px),
+        linear-gradient(160deg, var(--psd-accent) 0%, color-mix(in srgb, var(--psd-accent) 72%, #000) 100%);
+    background-size: 22px 22px, 100% 100%;
+}
+
+.psd-login__hero {
+    margin-block: auto;
+    padding-block: var(--psd-space-6);
+}
+
+.psd-login__eyebrow {
+    display: inline-block;
+    margin-block-end: var(--psd-space-4);
+    padding: 0.3rem 0.75rem;
+    border-radius: var(--psd-radius-pill);
+    border: 1px solid color-mix(in srgb, var(--psd-accent-contrast) 22%, transparent);
+    background: color-mix(in srgb, var(--psd-accent-contrast) 10%, transparent);
+    font-size: var(--psd-font-size-sm);
+    font-weight: var(--psd-font-weight-medium);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.psd-login__brand-title {
+    font-size: 2.6rem;
+    max-inline-size: 26rem;
+}
+
+.psd-login__brand-lead {
+    margin-block-start: var(--psd-space-2);
+}
+
+.psd-login__brand > .psd-login__points {
+    margin-block-end: var(--psd-space-4);
+}

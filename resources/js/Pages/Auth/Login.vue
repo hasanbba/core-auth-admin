@@ -53,7 +53,8 @@ onMounted(() => {
                 <span>{{ page.props.site?.name ?? 'Core administration' }}</span>
             </div>
 
-            <div>
+            <div class="psd-login__hero">
+                <span class="psd-login__eyebrow">Secure administration</span>
                 <h2 class="psd-login__brand-title">Administration for every account, every change.</h2>
                 <p class="psd-login__brand-lead">
                     Sign in to manage users, roles, settings and installed plugins from one secure place.
