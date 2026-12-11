@@ -17,7 +17,7 @@ defineEmits(['toggle-group']);
     <nav aria-label="Core navigation" class="shell-navigation">
         <Link :href="model.home.href" class="shell-nav-item"
             :aria-current="current === model.home.href ? 'page' : undefined"
-            :title="compact ? model.home.label : undefined">
+            :title="model.home.label">
             <ShellIcon :name="model.home.icon" />
             <span :class="{ 'visually-hidden': compact }">{{ model.home.label }}</span>
         </Link>
@@ -34,7 +34,7 @@ defineEmits(['toggle-group']);
                 <li v-for="item in group.children" :key="item.id">
                     <Link :href="item.href" class="shell-nav-item"
                         :aria-current="current === item.href ? 'page' : undefined"
-                        :title="compact ? item.label : undefined">
+                        :title="item.label">
                         <ShellIcon :name="item.icon" />
                         <span :class="{ 'visually-hidden': compact }">{{ item.label }}</span>
                     </Link>
