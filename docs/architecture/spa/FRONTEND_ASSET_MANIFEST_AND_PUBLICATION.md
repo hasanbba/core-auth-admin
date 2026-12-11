@@ -13,3 +13,15 @@ flowchart LR
  Complete --> Registry[Commit eligible asset metadata]
  Package -. private source remains protected .-> Private[Private filesystem]
 ```
+
+## Plugin asset location (approved decision, PoC)
+
+Compiled plugin frontend assets are not copied into `public/`. They stay in private storage, `storage/app/plugin-assets/<key>/<version>/`, outside the web root, and are served by an authorized route, `GET /plugin-assets/{key}/{version}/{file}`.
+
+- The route answers only for an active, enabled plugin whose recorded version matches the URL. Any other state returns 404, so a deactivated plugin's assets stop being served at once.
+- Before a file is served, its SHA-256 is checked against the verified inventory for that version.
+- The version is part of the URL, so responses may use long-lived immutable caching; a new version gets a new URL.
+- Reasons: deactivation cannot leave public files behind; cPanel docroot writes at runtime are not guaranteed; private package files stay outside the web root as the publication rules require.
+- Cost: each asset request runs PHP. Plugin assets are small and few; a server-side file send or CDN can replace the route later without changing URLs.
+
+Status: decision recorded. Implementation and runtime verification are not done.
