@@ -119,9 +119,9 @@ Related: HOST-01.
 
 | Question | Recommendation | Owner answer |
 |---|---|---|
-| Host PHP version and extensions | To be confirmed from the host | ______ |
-| Document root and Git support | To be confirmed from the host | ______ |
-| Production `APP_URL` | The public HTTPS domain. Reset links depend on it | ______ |
+| Host PHP version and extensions | To be confirmed from the host | PHP 8.4 (owner, 2026-12-12). Extensions not yet confirmed. |
+| Document root and Git support | To be confirmed from the host | Document root: public_html (owner, 2026-12-12). Git support not yet answered. |
+| Production `APP_URL` | The public HTTPS domain. Reset links depend on it | code.itassistancebd.com (owner, 2026-12-12). HTTPS to be confirmed. |
 | Outbound mail sender | `no-reply@itassistancebd.com` (already configured) | ______ |
 | Deferred mail after response | Used now; confirm the host runs PHP-FPM so it works | ______ |
 
