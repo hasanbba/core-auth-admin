@@ -12,6 +12,7 @@ use App\Models\Role;
 use App\Models\RoleAssignment;
 use App\Models\User;
 use App\Rules\PasswordStrength;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,6 +21,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class UserController extends Controller
 {
@@ -29,27 +31,183 @@ class UserController extends Controller
     ) {
     }
 
-    public function index(): Response
+    /** Allowed page sizes for the Users list. */
+    private const PER_PAGE_OPTIONS = [5, 10, 25, 50];
+
+    /** Sort keys the list accepts, mapped to real columns. */
+    private const SORTABLE = ['name' => 'display_name', 'status' => 'status', 'id' => 'id'];
+
+    /**
+     * Filters the Users list. "trash" shows soft-deleted accounts (status deactivated);
+     * "all" shows every account except those in the trash.
+     */
+    public function index(Request $request): Response
     {
-        $users = User::query()
-            ->with(['identifiers' => fn ($q) => $q
-                ->where('kind', AccountIdentifier::KIND_USERNAME)
-                ->where('status', AccountIdentifier::STATUS_ACTIVE)])
-            ->orderBy('id')
-            ->get()
-            ->map(fn (User $user) => [
-                'id' => $user->id,
-                'display_name' => $user->display_name,
-                'status' => $user->status,
-                'username' => $user->identifiers->first()?->display_value,
-            ]);
+        $filters = $this->listFilters($request);
+        $page = $this->filteredUsers($filters)->paginate($filters['per_page'])->withQueryString();
 
         return Inertia::render('Admin/Users/Index', [
             'title' => 'Users',
-            'users' => $users,
-            'canManage' => request()->user()->can('users.manage'),
-            'currentUserId' => request()->user()->id,
+            'users' => collect($page->items())->map(fn (User $user) => $this->presentUser($user))->values(),
+            'pagination' => [
+                'current' => $page->currentPage(),
+                'last' => $page->lastPage(),
+                'total' => $page->total(),
+                'from' => $page->firstItem() ?? 0,
+                'to' => $page->lastItem() ?? 0,
+            ],
+            'filters' => $filters,
+            'canManage' => $request->user()->can('users.manage'),
+            'currentUserId' => $request->user()->id,
         ]);
+    }
+
+    /** Downloads the filtered list as CSV. Password material is never included. */
+    public function export(Request $request): StreamedResponse
+    {
+        $filters = $this->listFilters($request);
+        $rows = $this->filteredUsers($filters)->get()->map(fn (User $user) => $this->presentUser($user));
+
+        $this->audit->record($request->user(), 'user.exported', 'users', context: ['rows' => $rows->count()]);
+
+        return response()->streamDownload(function () use ($rows): void {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, ['id', 'name', 'username', 'email', 'status']);
+            foreach ($rows as $row) {
+                fputcsv($out, array_map(self::csvSafe(...), [
+                    (string) $row['id'],
+                    $row['display_name'],
+                    $row['username'] ?? '',
+                    $row['email'] ?? '',
+                    $row['status'],
+                ]));
+            }
+            fclose($out);
+        }, 'users.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /**
+     * Soft-deletes (deactivate) or restores selected accounts. Deactivation keeps the
+     * account and its history; only deactivated accounts can be restored from the trash.
+     */
+    public function bulkStatus(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1', 'max:100'],
+            'ids.*' => ['integer', 'distinct', 'exists:users,id'],
+            'action' => ['required', 'in:deactivate,restore'],
+        ]);
+
+        $actor = $request->user();
+        $users = User::query()->whereIn('id', $data['ids'])->get();
+        $deactivating = $data['action'] === 'deactivate';
+
+        if ($deactivating) {
+            if ($users->contains(fn (User $user) => $actor->is($user))) {
+                throw ValidationException::withMessages(['ids' => 'You cannot deactivate your own account.']);
+            }
+
+            $removingSuperAdmins = $users->filter(fn (User $user) => $this->isActiveSuperAdmin($user))->count();
+            if ($this->activeSuperAdminCount() - $removingSuperAdmins < 1) {
+                throw ValidationException::withMessages(['ids' => 'At least one active Super Admin must remain.']);
+            }
+        }
+
+        $target = $deactivating ? User::STATUS_DEACTIVATED : User::STATUS_ACTIVE;
+        $changed = 0;
+
+        foreach ($users as $user) {
+            $eligible = $deactivating
+                ? $user->status !== User::STATUS_DEACTIVATED
+                : $user->status === User::STATUS_DEACTIVATED;
+            if (! $eligible) {
+                continue;
+            }
+
+            $before = $user->status;
+            $user->update(['status' => $target]);
+            $this->audit->record(
+                $actor,
+                $deactivating ? 'user.deactivated' : 'user.restored',
+                'user:'.$user->id,
+                context: ['status_before' => $before, 'status_after' => $target],
+            );
+            $changed++;
+        }
+
+        return back()->with('status', $changed.' account(s) updated.');
+    }
+
+    /** @return array{q: string, status: string, sort: string, dir: string, per_page: int} */
+    private function listFilters(Request $request): array
+    {
+        $status = (string) $request->query('status', 'all');
+        $sort = (string) $request->query('sort', 'id');
+        $perPage = (int) $request->query('per_page', 10);
+
+        return [
+            'q' => mb_substr(trim((string) $request->query('q', '')), 0, 120),
+            'status' => in_array($status, ['all', 'active', 'disabled', 'trash'], true) ? $status : 'all',
+            'sort' => array_key_exists($sort, self::SORTABLE) ? $sort : 'id',
+            'dir' => $request->query('dir') === 'asc' ? 'asc' : 'desc',
+            'per_page' => in_array($perPage, self::PER_PAGE_OPTIONS, true) ? $perPage : 10,
+        ];
+    }
+
+    /** @param array{q: string, status: string, sort: string, dir: string, per_page: int} $filters */
+    private function filteredUsers(array $filters): Builder
+    {
+        $query = User::query()->with(['identifiers' => fn ($q) => $q
+            ->whereIn('kind', [AccountIdentifier::KIND_USERNAME, AccountIdentifier::KIND_EMAIL])
+            ->where('status', AccountIdentifier::STATUS_ACTIVE)]);
+
+        match ($filters['status']) {
+            'all' => $query->where('status', '!=', User::STATUS_DEACTIVATED),
+            'trash' => $query->where('status', User::STATUS_DEACTIVATED),
+            default => $query->where('status', $filters['status']),
+        };
+
+        if ($filters['q'] !== '') {
+            $like = '%'.addcslashes($filters['q'], '%_\\').'%';
+            $query->where(function (Builder $where) use ($like): void {
+                $where->where('display_name', 'like', $like)
+                    ->orWhereHas('identifiers', fn ($i) => $i
+                        ->where('status', AccountIdentifier::STATUS_ACTIVE)
+                        ->where('display_value', 'like', $like));
+            });
+        }
+
+        return $query->orderBy(self::SORTABLE[$filters['sort']], $filters['dir'])->orderBy('id');
+    }
+
+    /** @return array{id: int, display_name: string, status: string, username: ?string, email: ?string} */
+    private function presentUser(User $user): array
+    {
+        return [
+            'id' => $user->id,
+            'display_name' => $user->display_name,
+            'status' => $user->status,
+            'username' => $user->identifiers->firstWhere('kind', AccountIdentifier::KIND_USERNAME)?->display_value,
+            'email' => $user->identifiers->firstWhere('kind', AccountIdentifier::KIND_EMAIL)?->display_value,
+        ];
+    }
+
+    /** Neutralises spreadsheet formula prefixes so exported cells are never executed. */
+    private static function csvSafe(string $value): string
+    {
+        return preg_match('/^[=+\\-@\\t\\r]/', $value) === 1 ? "'".$value : $value;
+    }
+
+    private function isActiveSuperAdmin(User $user): bool
+    {
+        return RoleAssignment::query()
+            ->join('roles', 'roles.id', '=', 'role_assignments.role_id')
+            ->where('role_assignments.user_id', $user->id)
+            ->where('roles.role_key', Role::SUPER_ADMIN)
+            ->where('role_assignments.status', RoleAssignment::STATUS_ACTIVE)
+            ->where('users.status', User::STATUS_ACTIVE)
+            ->join('users', 'users.id', '=', 'role_assignments.user_id')
+            ->exists();
     }
 
     public function create(): Response

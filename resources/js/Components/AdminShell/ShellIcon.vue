@@ -21,6 +21,12 @@ const paths = new Map([
     ['edit', 'M4 20h4L19 9l-4-4L4 16z M14 6l4 4'],
     ['ban', 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M5.6 5.6l12.8 12.8'],
     ['check', 'M4 12l5 5L20 6'],
+    ['search', 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z M20 20l-4-4'],
+    ['trash', 'M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13'],
+    ['restore', 'M4 4v6h6 M5 10a8 8 0 1 1 2.3 6.6'],
+    ['download', 'M12 4v11 M7 11l5 5 5-5 M4 20h16'],
+    ['columns', 'M4 4h5v16H4z M10 4h5v16h-5z M16 4h4v16h-4z'],
+    ['warning', 'M12 3l10 18H2z M12 10v5 M12 18v.01'],
     ['lock', 'M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4'],
 ]);
 const path = computed(() => paths.get(props.name) ?? 'M6 6h12v12H6z');

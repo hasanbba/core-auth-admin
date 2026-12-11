@@ -32,6 +32,9 @@ class User extends Authenticatable
 
     public const STATUS_ACTIVE = 'active';
 
+    /** Soft-deleted ("Trash") accounts. Kept in the database and restorable from the Users list. */
+    public const STATUS_DEACTIVATED = 'deactivated';
+
     protected static function booted(): void
     {
         // The users table has created_at but no updated_at, and it has no default value.

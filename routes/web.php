@@ -87,7 +87,12 @@ Route::middleware(['auth', EnforcePasswordChange::class, HandleInertiaRequests::
             Route::post('/', [UserController::class, 'store'])->name('store');
             Route::patch('/{user}', [UserController::class, 'update'])->name('update');
             Route::put('/{user}/password', [UserController::class, 'resetPassword'])->name('password.reset');
+            Route::post('/bulk-status', [UserController::class, 'bulkStatus'])->name('bulk-status');
         });
+
+        // Declared before {user} so "export" is not read as a user id.
+        Route::get('/export', [UserController::class, 'export'])
+            ->middleware('can:users.view')->name('export');
 
         Route::get('/{user}', [UserController::class, 'show'])
             ->middleware('can:users.view')->name('show');

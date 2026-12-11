@@ -652,3 +652,196 @@
     inline-size: 1rem;
     block-size: 1rem;
 }
+
+/* ---- Users list: toolbar, sortable heads, bulk bar, pager, dialogs. ---- */
+.psd-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--psd-space-3);
+    margin-block-end: var(--psd-space-4);
+}
+
+.psd-search {
+    position: relative;
+    flex: 1 1 18rem;
+    max-inline-size: 26rem;
+}
+
+.psd-search svg {
+    position: absolute;
+    inset-inline-start: 0.75rem;
+    inset-block-start: 50%;
+    transform: translateY(-50%);
+    color: var(--psd-text-muted);
+    pointer-events: none;
+}
+
+.psd-search .form-control {
+    padding-inline-start: 2.25rem;
+}
+
+.psd-toolbar__field {
+    margin: 0;
+}
+
+.psd-toolbar__columns {
+    position: relative;
+}
+
+.psd-columns-menu {
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-start: calc(100% + 0.375rem);
+    z-index: 20;
+    min-inline-size: 11rem;
+    padding: var(--psd-space-3);
+    background: var(--psd-surface-raised);
+    border: 1px solid var(--psd-border);
+    border-radius: var(--psd-radius-md);
+    box-shadow: var(--psd-elevation-2);
+}
+
+.psd-bulkbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--psd-space-3);
+    margin-block-end: var(--psd-space-3);
+    padding: var(--psd-space-2) var(--psd-space-3);
+    border-radius: var(--psd-radius-md);
+    background: var(--psd-accent-subtle);
+    color: var(--psd-accent);
+    font-weight: var(--psd-font-weight-medium);
+}
+
+.psd-check {
+    inline-size: 2.5rem;
+}
+
+.psd-sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: var(--psd-font-weight-semibold);
+}
+
+.psd-sort--end {
+    justify-content: flex-end;
+}
+
+.psd-sort:hover {
+    color: var(--psd-accent);
+}
+
+.psd-sort__mark {
+    font-size: 0.7rem;
+    color: var(--psd-text-muted);
+}
+
+.psd-pill--muted {
+    background: var(--psd-surface-sunken);
+    color: var(--psd-text-muted);
+}
+
+.psd-avatar--lg {
+    inline-size: 3rem;
+    block-size: 3rem;
+    font-size: var(--psd-font-size-lg);
+}
+
+.psd-pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--psd-space-3);
+    margin-block-start: var(--psd-space-3);
+    color: var(--psd-text-muted);
+    font-size: var(--psd-font-size-sm);
+}
+
+.psd-pager__page {
+    padding-inline: var(--psd-space-2);
+}
+
+.psd-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1080;
+    display: grid;
+    place-items: center;
+    padding: var(--psd-space-4);
+    background: rgb(0 0 0 / 45%);
+}
+
+.psd-dialog {
+    inline-size: min(26rem, 100%);
+    padding: var(--psd-space-5);
+    background: var(--psd-surface-raised);
+    color: var(--psd-text);
+    border: 1px solid var(--psd-border);
+    border-radius: var(--psd-radius-lg);
+    box-shadow: var(--psd-elevation-3);
+}
+
+.psd-dialog--wide {
+    inline-size: min(30rem, 100%);
+}
+
+.psd-dialog__icon {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    margin-block-end: var(--psd-space-3);
+    border-radius: 50%;
+}
+
+.psd-dialog__icon--danger {
+    background: var(--psd-warning-subtle);
+    color: var(--psd-warning);
+}
+
+.psd-dialog__icon--primary {
+    background: var(--psd-accent-subtle);
+    color: var(--psd-accent);
+}
+
+.psd-dialog__title {
+    margin: 0 0 var(--psd-space-2);
+    font-size: var(--psd-font-size-lg);
+    font-weight: var(--psd-font-weight-semibold);
+}
+
+.psd-dialog__message {
+    margin: 0 0 var(--psd-space-5);
+    color: var(--psd-text-muted);
+}
+
+.psd-dialog__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--psd-space-2);
+}
+
+.psd-preview-list {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: var(--psd-space-2) var(--psd-space-4);
+    margin-block-end: var(--psd-space-5);
+}
+
+.psd-preview-list dt {
+    color: var(--psd-text-muted);
+    font-weight: var(--psd-font-weight-medium);
+}
+
+.psd-preview-list dd {
+    margin: 0;
+}
