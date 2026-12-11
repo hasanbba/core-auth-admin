@@ -15,7 +15,8 @@ final class PluginPackageBuilder
      *
      * Options:
      *  - key, version, publisher: identity written to the manifest and inventory
-     *  - files: extra files, declared in the inventory and included in the archive
+     *  - manifest: extra manifest fields, such as backend_entry
+     *  - files: extra files, declared in the inventory and included in the archive; replaces a default of the same path
      *  - zipOverrides: content written to the archive that differs from the inventory hash
      *  - undeclared: files added to the archive but not listed in the inventory
      *  - secret: sign with this Ed25519 secret key instead of the publisher's own key
@@ -34,10 +35,13 @@ final class PluginPackageBuilder
         $secret = $options['secret'] ?? sodium_crypto_sign_secretkey($pair);
         $public = sodium_crypto_sign_publickey($pair);
 
-        $files = [
-            'plugin.json' => json_encode(['key' => $key, 'name' => 'Branch tools', 'version' => $version]),
+        $manifest = ['key' => $key, 'name' => 'Branch tools', 'version' => $version] + ($options['manifest'] ?? []);
+
+        // array_merge, so a test can replace a default file such as src/Main.php.
+        $files = array_merge([
+            'plugin.json' => json_encode($manifest),
             'src/Main.php' => '<?php // declared',
-        ] + ($options['files'] ?? []);
+        ], $options['files'] ?? []);
 
         $inventoryFiles = [];
         foreach ($files as $path => $contents) {

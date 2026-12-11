@@ -9,8 +9,8 @@ namespace App\Plugins;
  * Discovery only reads and validates files. It never installs, activates,
  * includes or executes plugin code, and it never writes to the database.
  *
- * Manifest contract (strict): exactly the fields key, name, version and an
- * optional description. The key must equal the folder name. Symbolic links
+ * Manifest contract (strict): the fields key, name, version, and the optional
+ * description and backend_entry. The key must equal the folder name. Symbolic links
  * are ignored so a plugin folder cannot point at files outside the root.
  */
 final class PluginDiscovery
@@ -27,7 +27,21 @@ final class PluginDiscovery
 
     private const DESCRIPTION_MAX_LENGTH = 500;
 
-    private const ALLOWED_FIELDS = ['key', 'name', 'version', 'description'];
+    private const ALLOWED_FIELDS = ['key', 'name', 'version', 'description', 'backend_entry'];
+
+    private const CLASS_PATTERN = '/^[A-Za-z][A-Za-z0-9_]*(\\\\[A-Za-z][A-Za-z0-9_]*)*$/';
+
+    /**
+     * The PHP namespace that a plugin's backend entry class must live in. Derived from
+     * the key, so one plugin cannot declare classes in another plugin's or Core's namespace.
+     * Example: branch-tools => PSD\Plugins\BranchTools
+     */
+    public static function namespaceFor(string $key): string
+    {
+        $studly = implode('', array_map('ucfirst', explode('-', $key)));
+
+        return 'PSD\\Plugins\\'.$studly;
+    }
 
     public function __construct(private readonly string $root)
     {
@@ -149,6 +163,20 @@ final class PluginDiscovery
             $description = $data['description'];
             if (! is_string($description) || mb_strlen($description) > self::DESCRIPTION_MAX_LENGTH) {
                 $errors[] = 'The description must be text of at most 500 characters.';
+            }
+        }
+
+        // Optional. Names the class Core resolves when the plugin is activated (see PluginRuntime).
+        if (array_key_exists('backend_entry', $data)) {
+            $entry = $data['backend_entry'];
+            $namespace = is_string($key) && preg_match(self::KEY_PATTERN, $key) === 1
+                ? self::namespaceFor($key)
+                : null;
+
+            if (! is_string($entry) || preg_match(self::CLASS_PATTERN, $entry) !== 1) {
+                $errors[] = 'The backend entry must be a fully qualified class name.';
+            } elseif ($namespace === null || ! str_starts_with($entry, $namespace.'\\')) {
+                $errors[] = 'The backend entry must be inside the plugin namespace.';
             }
         }
 

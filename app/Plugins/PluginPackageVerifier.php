@@ -26,6 +26,9 @@ final class PluginPackageVerifier
 
     private const CONTROL_FILES = [self::INVENTORY_FILE, self::SIGNATURE_FILE];
 
+    /** Reserved folder inside an installed plugin that holds its signed inventory copy. */
+    public const CONTROL_FOLDER = '.psd';
+
     private const CONTROL_FILE_MAX_BYTES = 65536;
 
     private const INVENTORY_FIELDS = ['files', 'plugin', 'publisher', 'version'];
@@ -83,6 +86,7 @@ final class PluginPackageVerifier
             }
 
             $this->writeFiles($zip, $files, $destination);
+            $this->writeControlCopies($zip, $destination);
 
             return $report;
         } finally {
@@ -289,6 +293,15 @@ final class PluginPackageVerifier
 
     private function verifySignature(ZipArchive $zip, string $publisher, string $inventoryBytes): void
     {
+        $this->verifySignatureBytes($publisher, $inventoryBytes, $this->readControlFile($zip, self::SIGNATURE_FILE));
+    }
+
+    /**
+     * Checks an Ed25519 signature over the exact inventory bytes against the trust store.
+     * Shared by package verification and verification of installed folders.
+     */
+    private function verifySignatureBytes(string $publisher, string $inventoryBytes, string $signatureFile): void
+    {
         $publicKey = $this->publishers[$publisher] ?? null;
         if (! is_string($publicKey)) {
             throw new PluginPackageException('The publisher is not in the trust store.');
@@ -299,7 +312,7 @@ final class PluginPackageVerifier
             throw new PluginPackageException('The trusted publisher key is invalid.');
         }
 
-        $signature = base64_decode(trim($this->readControlFile($zip, self::SIGNATURE_FILE)), true);
+        $signature = base64_decode(trim($signatureFile), true);
         if ($signature === false || strlen($signature) !== SODIUM_CRYPTO_SIGN_BYTES) {
             throw new PluginPackageException('The inventory signature is invalid.');
         }
@@ -421,6 +434,126 @@ final class PluginPackageVerifier
 
             $budget -= $written;
         }
+    }
+
+    /**
+     * Keeps the signed inventory beside the extracted files so activation can
+     * re-check them later. Stored in the reserved .psd folder, never in the plugin's own paths.
+     */
+    private function writeControlCopies(ZipArchive $zip, string $destination): void
+    {
+        $control = $destination.DIRECTORY_SEPARATOR.self::CONTROL_FOLDER;
+
+        if (! mkdir($control, 0700, true)) {
+            throw new RuntimeException('The package control files could not be stored.');
+        }
+
+        foreach (self::CONTROL_FILES as $name) {
+            if (file_put_contents($control.DIRECTORY_SEPARATOR.$name, $this->readControlFile($zip, $name)) === false) {
+                throw new RuntimeException('The package control files could not be stored.');
+            }
+        }
+    }
+
+    /**
+     * Re-checks an installed plugin folder against the signed inventory kept with it.
+     * The folder must hold exactly the inventoried files (the .psd folder excluded),
+     * and each file must still match its hash. Used before technical activation.
+     *
+     * @return array{key: string, version: string, publisher: string}
+     *
+     * @throws PluginPackageException when the folder cannot be trusted as installed
+     */
+    public function verifyInstalled(string $folder): array
+    {
+        $inventoryBytes = $this->readInstalledControl($folder, self::INVENTORY_FILE);
+        $inventory = $this->decodeInventory($inventoryBytes);
+        $this->verifySignatureBytes(
+            $inventory['publisher'],
+            $inventoryBytes,
+            $this->readInstalledControl($folder, self::SIGNATURE_FILE),
+        );
+
+        $manifest = $this->decodeJson(
+            (string) @file_get_contents($folder.DIRECTORY_SEPARATOR.PluginDiscovery::MANIFEST_FILE),
+            'The installed manifest is not valid JSON.',
+        );
+
+        $errors = PluginDiscovery::validate(basename($folder), $manifest);
+        if ($errors !== []) {
+            throw new PluginPackageException('The installed manifest is invalid: '.$errors[0]);
+        }
+
+        if ($inventory['plugin'] !== $manifest['key'] || $inventory['version'] !== $manifest['version']) {
+            throw new PluginPackageException('The installed files do not match their inventory.');
+        }
+
+        $actual = $this->installedFiles($folder);
+        $declared = array_keys($inventory['files']);
+        sort($declared);
+
+        if ($actual !== $declared) {
+            throw new PluginPackageException('The installed files do not match their inventory.');
+        }
+
+        foreach ($inventory['files'] as $path => $expectedHash) {
+            $file = $folder.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, (string) $path);
+            $hash = is_file($file) ? hash_file('sha256', $file) : false;
+
+            if ($hash === false || ! hash_equals($expectedHash, $hash)) {
+                throw new PluginPackageException('An installed file does not match its inventory hash.');
+            }
+        }
+
+        return ['key' => $manifest['key'], 'version' => $manifest['version'], 'publisher' => $inventory['publisher']];
+    }
+
+    private function readInstalledControl(string $folder, string $name): string
+    {
+        $file = $folder.DIRECTORY_SEPARATOR.self::CONTROL_FOLDER.DIRECTORY_SEPARATOR.$name;
+
+        if (is_link($file) || ! is_file($file) || filesize($file) > self::CONTROL_FILE_MAX_BYTES) {
+            throw new PluginPackageException('The installed plugin has no usable inventory. Reinstall it from a signed package.');
+        }
+
+        $contents = file_get_contents($file);
+        if ($contents === false) {
+            throw new PluginPackageException('The installed plugin has no usable inventory. Reinstall it from a signed package.');
+        }
+
+        return $contents;
+    }
+
+    /**
+     * Relative paths of every regular file in the plugin folder, excluding .psd. Symbolic links are refused.
+     *
+     * @return list<string>
+     */
+    private function installedFiles(string $folder): array
+    {
+        $paths = [];
+        $root = rtrim($folder, DIRECTORY_SEPARATOR);
+        $iterator = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS),
+            \RecursiveIteratorIterator::LEAVES_ONLY,
+        );
+
+        foreach ($iterator as $item) {
+            if ($item->isLink()) {
+                throw new PluginPackageException('The installed plugin contains a symbolic link.');
+            }
+
+            $relative = str_replace(DIRECTORY_SEPARATOR, '/', substr($item->getPathname(), strlen($root) + 1));
+            if (str_starts_with($relative, self::CONTROL_FOLDER.'/')) {
+                continue;
+            }
+
+            $paths[] = $relative;
+        }
+
+        sort($paths);
+
+        return $paths;
     }
 
     /**

@@ -50,6 +50,15 @@ Route::middleware(['auth', EnforcePasswordChange::class, HandleInertiaRequests::
     Route::patch('/admin/plugins/{pluginKey}/intent', [PluginController::class, 'updateIntent'])
         ->where('pluginKey', '[a-z][a-z0-9-]{2,63}')
         ->middleware('can:plugins.manage')->name('admin.plugins.intent.update');
+    Route::post('/admin/plugins/{pluginKey}/activation', [PluginController::class, 'activate'])
+        ->where('pluginKey', '[a-z][a-z0-9-]{2,63}')
+        ->middleware('can:plugins.manage')->name('admin.plugins.activate');
+    Route::delete('/admin/plugins/{pluginKey}/activation', [PluginController::class, 'deactivate'])
+        ->where('pluginKey', '[a-z][a-z0-9-]{2,63}')
+        ->middleware('can:plugins.manage')->name('admin.plugins.deactivate');
+    Route::get('/admin/plugins/{pluginKey}/runtime', [PluginController::class, 'runtime'])
+        ->where('pluginKey', '[a-z][a-z0-9-]{2,63}')
+        ->middleware('can:plugins.view')->name('admin.plugins.runtime');
 
     Route::prefix('admin/users')->name('admin.users.')->group(function (): void {
         Route::get('/', [UserController::class, 'index'])
