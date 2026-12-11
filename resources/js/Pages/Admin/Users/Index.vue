@@ -1,11 +1,25 @@
 <script setup>
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 
-defineProps({
+const props = defineProps({
     title: { type: String, required: true },
     users: { type: Array, required: true },
     canManage: { type: Boolean, default: false },
+    currentUserId: { type: Number, default: null },
 });
+
+/**
+ * Disable and enable use the existing profile update route. Soft deletion is the
+ * disabled state: the account keeps its history and can be re-enabled. The server
+ * refuses to disable the signed-in administrator.
+ */
+function setStatus(user, status) {
+    router.patch(`/admin/users/${user.id}`, { display_name: user.display_name, status }, { preserveScroll: true });
+}
+
+function canChangeStatus(user) {
+    return user.id !== props.currentUserId;
+}
 
 function initials(name) {
     return name.split(' ').filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join('');
@@ -40,6 +54,7 @@ function pillClass(status) {
                     <th scope="col">Username</th>
                     <th scope="col">Status</th>
                     <th scope="col" class="text-end">ID</th>
+                    <th scope="col" class="text-end">Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -51,9 +66,27 @@ function pillClass(status) {
                     <td class="text-body-secondary">{{ user.username ?? '—' }}</td>
                     <td><span class="psd-pill" :class="pillClass(user.status)">{{ user.status }}</span></td>
                     <td class="text-end text-body-secondary">#{{ user.id }}</td>
+                    <td class="text-end text-nowrap">
+                        <div class="d-inline-flex gap-2">
+                            <Link class="btn btn-sm btn-outline-secondary" :href="`/admin/users/${user.id}`">View</Link>
+                            <Link v-if="canManage" class="btn btn-sm btn-outline-primary" :href="`/admin/users/${user.id}#profile`">Edit</Link>
+                            <button
+                                v-if="canManage && canChangeStatus(user) && user.status === 'active'"
+                                type="button"
+                                class="btn btn-sm btn-outline-danger"
+                                @click="setStatus(user, 'disabled')"
+                            >Disable</button>
+                            <button
+                                v-if="canManage && canChangeStatus(user) && user.status !== 'active'"
+                                type="button"
+                                class="btn btn-sm btn-outline-success"
+                                @click="setStatus(user, 'active')"
+                            >Enable</button>
+                        </div>
+                    </td>
                 </tr>
                 <tr v-if="users.length === 0">
-                    <td colspan="4" class="psd-empty">No users yet.</td>
+                    <td colspan="5" class="psd-empty">No users yet.</td>
                 </tr>
             </tbody>
         </table>

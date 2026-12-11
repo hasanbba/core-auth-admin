@@ -79,7 +79,7 @@ function revokeRole(roleId) {
 
     <div class="row g-4">
         <div class="col-lg-7">
-            <section class="psd-panel">
+            <section id="profile" class="psd-panel">
                 <h2 class="psd-panel__title">Profile</h2>
                 <form novalidate class="psd-form" @submit.prevent="saveProfile">
                     <PsdField id="display_name" label="Display name" :error="profile.errors.display_name">

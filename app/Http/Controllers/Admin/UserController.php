@@ -48,6 +48,7 @@ class UserController extends Controller
             'title' => 'Users',
             'users' => $users,
             'canManage' => request()->user()->can('users.manage'),
+            'currentUserId' => request()->user()->id,
         ]);
     }
 
