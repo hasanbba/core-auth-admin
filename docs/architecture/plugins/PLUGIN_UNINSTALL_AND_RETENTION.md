@@ -20,3 +20,12 @@ flowchart TD
  Approval -->|No| Hold[Preserve retained state]
  Check -->|No| Hold
 ```
+
+## Implementation status (reinstall)
+
+Implemented and tested on MariaDB:
+
+- A retained plugin is reinstalled from a verified package through the same verify and install steps. It returns to installed inactive with intent disabled. Nothing is activated.
+- The same version is accepted only with the same package digest, and reuses its retained version record. A newer version is recorded as a new registration, and older registrations stay retained. An older version than any retained one is refused as a downgrade.
+- Packages with migrations are still refused, so migration reconciliation is not implemented.
+- Successful and refused reinstalls are audited as `plugin.reinstalled` and `plugin.reinstall_rejected`.
