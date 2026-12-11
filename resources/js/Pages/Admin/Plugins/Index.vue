@@ -1,11 +1,37 @@
 <script setup>
-import { Head } from '@inertiajs/vue3';
+import { Head, router } from '@inertiajs/vue3';
+import { ref } from 'vue';
 import PsdBadge from '../../../Components/Feedback/PsdBadge.vue';
+import PsdButton from '../../../Components/Actions/PsdButton.vue';
 
-defineProps({
+const props = defineProps({
     title: { type: String, required: true },
     plugins: { type: Array, required: true },
+    canManage: { type: Boolean, default: false },
 });
+
+// Folders whose intent request is in flight, so a double click cannot send two changes.
+const pending = ref(new Set());
+
+function nextIntent(plugin) {
+    return plugin.intent === 'enabled' ? 'disabled' : 'enabled';
+}
+
+function changeIntent(plugin) {
+    if (pending.value.has(plugin.key)) {
+        return;
+    }
+
+    pending.value.add(plugin.key);
+    router.patch(
+        `/admin/plugins/${plugin.key}/intent`,
+        { intent: nextIntent(plugin) },
+        {
+            preserveScroll: true,
+            onFinish: () => pending.value.delete(plugin.key),
+        },
+    );
+}
 </script>
 
 <template>
@@ -16,8 +42,8 @@ defineProps({
             <div class="psd-breadcrumb">Administration</div>
             <h1 class="psd-page-header__title">{{ title }}</h1>
             <p class="psd-page-header__description">
-                Plugin manifests found in the plugins folder. This list is read-only: plugins are not installed,
-                activated or run from here.
+                Plugin manifests found in the plugins folder. Changing intent only records what an administrator
+                asked for. Nothing is installed, activated or run from here.
             </p>
         </div>
     </header>
@@ -34,6 +60,7 @@ defineProps({
                     <th scope="col">Key</th>
                     <th scope="col">Version</th>
                     <th scope="col">Status</th>
+                    <th scope="col">Intent</th>
                     <th scope="col">Notes</th>
                 </tr>
             </thead>
@@ -47,12 +74,29 @@ defineProps({
                         <PsdBadge v-else variant="danger" label="Status">Invalid</PsdBadge>
                     </td>
                     <td>
-                        <span v-if="plugin.errors.length === 0" class="text-body-secondary">
-                            {{ plugin.description ?? 'No description.' }}
-                        </span>
-                        <ul v-else class="mb-0 ps-3">
+                        <template v-if="plugin.valid">
+                            <PsdBadge :variant="plugin.intent === 'enabled' ? 'primary' : 'secondary'" label="Intent">
+                                {{ plugin.intent === 'enabled' ? 'Enabled' : 'Disabled' }}
+                            </PsdBadge>
+                            <PsdButton
+                                v-if="canManage"
+                                class="ms-2"
+                                size="sm"
+                                variant="outline-secondary"
+                                :loading="pending.has(plugin.key)"
+                                loading-label="Saving"
+                                @click="changeIntent(plugin)"
+                            >
+                                {{ plugin.intent === 'enabled' ? 'Disable' : 'Enable' }}
+                            </PsdButton>
+                        </template>
+                        <span v-else class="text-body-secondary">Not available</span>
+                    </td>
+                    <td>
+                        <ul v-if="plugin.errors.length > 0" class="mb-0 ps-3">
                             <li v-for="error in plugin.errors" :key="error">{{ error }}</li>
                         </ul>
+                        <span v-else class="text-body-secondary">{{ plugin.description ?? 'No description.' }}</span>
                     </td>
                 </tr>
             </tbody>

@@ -2,22 +2,90 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Audit\AuditRecorder;
 use App\Http\Controllers\Controller;
+use App\Models\Plugin;
 use App\Plugins\PluginDiscovery;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Lists plugin manifests found on disk. Read-only: nothing is installed,
- * activated or executed from this page.
+ * Lists plugin manifests found on disk and records administrative intent.
+ *
+ * Recording intent never installs, activates, includes or executes plugin
+ * code. Only manifests that pass validation can have their intent changed.
  */
 class PluginController extends Controller
 {
-    public function index(): Response
+    public function __construct(private readonly AuditRecorder $audit)
     {
+    }
+
+    public function index(Request $request): Response
+    {
+        $entries = $this->discovery()->discover();
+
+        $intents = Plugin::query()
+            ->whereIn('plugin_key', array_filter(array_column($entries, 'key')))
+            ->pluck('administrative_intent', 'plugin_key');
+
+        $plugins = array_map(function (array $entry) use ($intents): array {
+            $entry['intent'] = $entry['key'] !== null
+                ? ($intents[$entry['key']] ?? Plugin::INTENT_DISABLED)
+                : null;
+
+            return $entry;
+        }, $entries);
+
         return Inertia::render('Admin/Plugins/Index', [
             'title' => 'Plugins',
-            'plugins' => (new PluginDiscovery(base_path('plugins')))->discover(),
+            'plugins' => $plugins,
+            'canManage' => $request->user()->can('plugins.manage'),
         ]);
+    }
+
+    public function updateIntent(Request $request, string $pluginKey): RedirectResponse
+    {
+        $entry = collect($this->discovery()->discover())
+            ->first(fn (array $entry): bool => $entry['valid'] && $entry['key'] === $pluginKey);
+
+        abort_if($entry === null, 404);
+
+        $validated = $request->validate([
+            'intent' => ['required', 'string', Rule::in([Plugin::INTENT_ENABLED, Plugin::INTENT_DISABLED])],
+        ]);
+
+        $plugin = Plugin::query()->firstOrCreate(
+            ['plugin_key' => $pluginKey],
+            [
+                'technical_state' => Plugin::STATE_DISCOVERED,
+                'applicability' => Plugin::APPLICABILITY_NOT_REQUIRED,
+                'administrative_intent' => Plugin::INTENT_DISABLED,
+            ],
+        );
+
+        $before = $plugin->administrative_intent;
+        $after = $validated['intent'];
+
+        if ($before === $after) {
+            return back()->with('status', 'No change.');
+        }
+
+        $plugin->update(['administrative_intent' => $after]);
+
+        $this->audit->record($request->user(), 'plugin.intent_changed', 'plugin:'.$pluginKey, context: [
+            'from' => $before,
+            'to' => $after,
+        ]);
+
+        return back()->with('status', 'Intent recorded. Nothing was installed, activated or run.');
+    }
+
+    private function discovery(): PluginDiscovery
+    {
+        return new PluginDiscovery((string) config('psd.plugins_path', base_path('plugins')));
     }
 }
