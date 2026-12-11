@@ -12,6 +12,15 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Private staging
+    |--------------------------------------------------------------------------
+    | Verified packages are copied here. Keep it outside the public document
+    | root and outside the plugins folder. Cleared by plugins:clean-staging.
+    */
+    'staging_path' => storage_path('app/plugin-staging'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Publisher trust store
     |--------------------------------------------------------------------------
     | Maps a publisher ID to its base64-encoded Ed25519 public key (32 bytes).
