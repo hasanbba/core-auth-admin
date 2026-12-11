@@ -25,6 +25,7 @@ class RbacSeeder extends Seeder
         'settings.view',
         'settings.manage',
         'plugins.view',
+        'plugins.manage',
     ];
 
     public function run(): void
