@@ -99,7 +99,7 @@ final class PluginDiscovery
             return $entry;
         }
 
-        $entry['errors'] = $this->validate($folder, $data);
+        $entry['errors'] = self::validate($folder, $data);
         $entry['valid'] = $entry['errors'] === [];
 
         foreach (['key', 'name', 'version', 'description'] as $field) {
@@ -112,10 +112,13 @@ final class PluginDiscovery
     }
 
     /**
+     * Validates manifest data against the strict contract. Shared with package
+     * verification so both paths enforce the same rules.
+     *
      * @param  array<string, mixed>  $data
      * @return list<string>
      */
-    private function validate(string $folder, array $data): array
+    public static function validate(string $folder, array $data): array
     {
         $errors = [];
 

@@ -1,0 +1,37 @@
+<?php
+
+return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | Plugins folder
+    |--------------------------------------------------------------------------
+    | Folder that holds plugin manifests. Discovery only reads from here.
+    */
+    'plugins_path' => env('PSD_PLUGINS_PATH', base_path('plugins')),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Publisher trust store
+    |--------------------------------------------------------------------------
+    | Maps a publisher ID to its base64-encoded Ed25519 public key (32 bytes).
+    | A package is trusted only when its inventory is signed by a key listed
+    | here. Keys are added by the operator; an empty list trusts nothing.
+    | Rotation and revocation are not implemented yet.
+    */
+    'plugin_publishers' => [],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Package limits
+    |--------------------------------------------------------------------------
+    | Bounds applied before and during verification. Values are upper limits.
+    */
+    'plugin_package' => [
+        'max_upload_kilobytes' => 20480,
+        'max_expanded_bytes' => 60 * 1024 * 1024,
+        'max_files' => 500,
+        'max_depth' => 8,
+    ],
+
+];

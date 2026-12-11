@@ -40,6 +40,8 @@ Route::middleware(['auth', EnforcePasswordChange::class, HandleInertiaRequests::
 
     Route::get('/admin/plugins', [PluginController::class, 'index'])
         ->middleware('can:plugins.view')->name('admin.plugins.index');
+    Route::post('/admin/plugins/packages/verify', [PluginController::class, 'verifyPackage'])
+        ->middleware('can:plugins.manage')->name('admin.plugins.packages.verify');
     Route::patch('/admin/plugins/{pluginKey}/intent', [PluginController::class, 'updateIntent'])
         ->where('pluginKey', '[a-z][a-z0-9-]{2,63}')
         ->middleware('can:plugins.manage')->name('admin.plugins.intent.update');
