@@ -49,6 +49,8 @@ class HandleInertiaRequests extends Middleware
             // One-time success message from the last redirect (e.g. "User created.").
             'flash' => [
                 'status' => $request->hasSession() ? $request->session()->get('status') : null,
+                // Result of the last plugin package verification (see PluginController::verifyPackage).
+                'package_report' => $request->hasSession() ? $request->session()->get('package_report') : null,
             ],
         ];
     }

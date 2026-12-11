@@ -1,14 +1,29 @@
 <script setup>
-import { Head, router } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { Head, router, useForm, usePage } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
 import PsdBadge from '../../../Components/Feedback/PsdBadge.vue';
 import PsdButton from '../../../Components/Actions/PsdButton.vue';
+import PsdField from '../../../Components/Forms/PsdField.vue';
 
 const props = defineProps({
     title: { type: String, required: true },
     plugins: { type: Array, required: true },
     canManage: { type: Boolean, default: false },
 });
+
+const page = usePage();
+const packageReport = computed(() => page.props.flash?.package_report ?? null);
+
+// Verification only: the package is checked and reported, never stored or installed.
+const packageForm = useForm({ package: null });
+
+function verifyPackage() {
+    packageForm.post('/admin/plugins/packages/verify', {
+        forceFormData: true,
+        preserveScroll: true,
+        onSuccess: () => packageForm.reset(),
+    });
+}
 
 // Folders whose intent request is in flight, so a double click cannot send two changes.
 const pending = ref(new Set());
@@ -47,6 +62,38 @@ function changeIntent(plugin) {
             </p>
         </div>
     </header>
+
+    <section v-if="canManage" class="psd-panel col-lg-7 px-4 py-4 mb-4" aria-labelledby="package-heading">
+        <h2 id="package-heading" class="psd-panel__title">Verify a plugin package</h2>
+        <p class="text-body-secondary">
+            Checks the signature, manifest and file hashes. Nothing is extracted to the plugins folder, installed or run.
+        </p>
+        <form novalidate @submit.prevent="verifyPackage">
+            <PsdField id="package" label="Package (.zip)" :error="packageForm.errors.package" required>
+                <template #default="slotProps">
+                    <input
+                        v-bind="slotProps"
+                        type="file"
+                        class="form-control"
+                        accept=".zip,application/zip"
+                        required
+                        :disabled="packageForm.processing"
+                        @change="packageForm.package = $event.target.files[0] ?? null"
+                    />
+                </template>
+            </PsdField>
+            <PsdButton type="submit" :loading="packageForm.processing" loading-label="Verifying">Verify package</PsdButton>
+        </form>
+
+        <div v-if="packageReport" class="alert alert-success mt-3 mb-0" role="status">
+            <p class="psd-alert__label mb-1">Package verified</p>
+            <p class="mb-0">
+                <code>{{ packageReport.key }}</code> {{ packageReport.version }} by publisher
+                <code>{{ packageReport.publisher }}</code>, {{ packageReport.files }} files,
+                {{ packageReport.bytes }} bytes. Nothing was installed.
+            </p>
+        </div>
+    </section>
 
     <div v-if="plugins.length === 0" class="psd-panel px-4 py-4">
         <p class="mb-0">No plugin manifests were found.</p>

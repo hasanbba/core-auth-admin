@@ -6,6 +6,8 @@ use App\Audit\AuditRecorder;
 use App\Http\Controllers\Controller;
 use App\Models\Plugin;
 use App\Plugins\PluginDiscovery;
+use App\Plugins\PluginPackageException;
+use App\Plugins\PluginPackageVerifier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -82,6 +84,46 @@ class PluginController extends Controller
         ]);
 
         return back()->with('status', 'Intent recorded. Nothing was installed, activated or run.');
+    }
+
+    /**
+     * Verifies an uploaded package and reports the result. Nothing is stored,
+     * extracted to the plugins folder, installed or run.
+     */
+    public function verifyPackage(Request $request): RedirectResponse
+    {
+        $limits = config('psd.plugin_package');
+
+        $request->validate([
+            'package' => ['required', 'file', 'mimes:zip', 'max:'.(int) $limits['max_upload_kilobytes']],
+        ]);
+
+        $verifier = new PluginPackageVerifier(
+            (array) config('psd.plugin_publishers', []),
+            $limits,
+        );
+
+        try {
+            $report = $verifier->verify($request->file('package')->getRealPath());
+        } catch (PluginPackageException $exception) {
+            $this->audit->record(
+                $request->user(),
+                'plugin.package_rejected',
+                'plugin:package',
+                outcome: 'failure',
+                context: ['reason' => $exception->getMessage()],
+            );
+
+            return back()->withErrors(['package' => $exception->getMessage()]);
+        }
+
+        $this->audit->record($request->user(), 'plugin.package_verified', 'plugin:'.$report['key'], context: [
+            'version' => $report['version'],
+            'publisher' => $report['publisher'],
+            'files' => (string) $report['files'],
+        ]);
+
+        return back()->with('package_report', $report);
     }
 
     private function discovery(): PluginDiscovery
