@@ -8,6 +8,8 @@ import Details from './Pages/Foundation/Details.vue';
 import DesignSystem from './Pages/Foundation/DesignSystem.vue';
 import Overview from './Pages/Foundation/Overview.vue';
 import Login from './Pages/Auth/Login.vue';
+import ForgotPassword from './Pages/Auth/ForgotPassword.vue';
+import ResetPassword from './Pages/Auth/ResetPassword.vue';
 import Dashboard from './Pages/Admin/Dashboard.vue';
 import UsersIndex from './Pages/Admin/Users/Index.vue';
 import UsersCreate from './Pages/Admin/Users/Create.vue';
@@ -22,6 +24,8 @@ const pages = new Map([
     ['Foundation/Details', Details],
     ['Foundation/DesignSystem', DesignSystem],
     ['Auth/Login', Login],
+    ['Auth/ForgotPassword', ForgotPassword],
+    ['Auth/ResetPassword', ResetPassword],
     ['Admin/Dashboard', Dashboard],
     ['Admin/Users/Index', UsersIndex],
     ['Admin/Users/Create', UsersCreate],
@@ -33,7 +37,7 @@ const pages = new Map([
 ]);
 
 // Pages that render without the administration shell (no sidebar).
-const standalonePages = new Set(['Auth/Login']);
+const standalonePages = new Set(['Auth/Login', 'Auth/ForgotPassword', 'Auth/ResetPassword']);
 
 const DEFAULT_SITE_NAME = 'Core administration';
 
