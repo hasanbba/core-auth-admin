@@ -19,7 +19,7 @@ Questions:
 
 Recommendation: separate keys for plugin publishers and for licensing. Keep private signing material with the issuer, outside client installations and databases. Allow a 30-day overlap after rotation. Maintain an emergency revocation list that clients check.
 
-Owner answer (2026-12-12): Rotate once a year, with a 30-day overlap after rotation. Questions 3 to 5 (custody, emergency revocation, key separation) are not yet answered.
+Owner answer (2026-12-12): Rotate once a year, with a 30-day overlap after rotation. The issuer holds the private key, not the client. A compromised key is revoked through an emergency revocation list that clients check. Plugin publisher keys and license signing keys are separate.
 
 ---
 
@@ -49,7 +49,7 @@ Questions:
 
 Recommendation: install only from an explicit allowlist of publishers. Each publisher holds its own key. Withdrawal disables the publisher and deactivates its installed plugins, with an audit record. Keep Ed25519.
 
-Owner answer (2026-12-12): Use an explicit allowlist of trusted publishers. Questions 2 to 4 (key holders, withdrawal, algorithm) are not yet answered.
+Owner answer (2026-12-12): Use an explicit allowlist of trusted publishers. Each publisher holds its own private key. Withdrawal disables the publisher, deactivates its installed plugins, and writes an audit record. Keep Ed25519.
 
 ---
 
@@ -88,14 +88,14 @@ Related: DES-02, OD-003, OD-004, OD-028.
 | Topic | Recommendation | Owner answer |
 |---|---|---|
 | Login identifiers | Username or email with password (OD-003 approved) | ______ |
-| Email and username uniqueness | Normalize before the uniqueness check; trim and lowercase (OD-028) | ______ |
+| Email and username uniqueness | Normalize before the uniqueness check; trim and lowercase (OD-028) | Accepted as recommended (owner, 2026-12-12) |
 | Public self-registration | Disabled. Accounts are created by an administrator or by invitation (OD-004) | Disabled (owner, 2026-12-12) |
 | Login lockout | 5 failed attempts per identity and 20 per IP in 15 minutes | Keep the current code: 5 failed attempts per account and 30 per IP in 15 minutes (owner, 2026-12-12). This differs from the recommendation. |
 | Password length | 15 to 128 characters (the proposal). The current code uses a 12-character minimum; this must be aligned | Role-based minimums: 15 Super Admin, 12 administrator-level, 8 others; maximum 128 (owner, 2026-12-12). Implemented in commit 3c14d10. |
 | Forgot-password link lifetime | 60 minutes, single use | ______ |
 | Session lifetime | To be set by owner | 2 hours (owner, 2026-12-12). Confirm whether this is an idle timeout or an absolute limit. |
 | Remember-me | Off | Off (owner, 2026-12-12) |
-| Multi-factor authentication | Not in the first release; plan for later | ______ |
+| Multi-factor authentication | Not in the first release; plan for later | Later release (owner, 2026-12-12) |
 
 ---
 
