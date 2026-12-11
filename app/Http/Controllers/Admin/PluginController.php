@@ -117,10 +117,14 @@ class PluginController extends Controller
             return back()->withErrors(['package' => $exception->getMessage()]);
         }
 
+        // The digest identifies this exact archive. A later install must match it before anything is written.
+        $report['digest'] = hash_file('sha256', $request->file('package')->getRealPath());
+
         $this->audit->record($request->user(), 'plugin.package_verified', 'plugin:'.$report['key'], context: [
             'version' => $report['version'],
             'publisher' => $report['publisher'],
             'files' => (string) $report['files'],
+            'digest' => $report['digest'],
         ]);
 
         return back()->with('package_report', $report);

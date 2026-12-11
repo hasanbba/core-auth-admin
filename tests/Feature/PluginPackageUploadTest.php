@@ -97,6 +97,7 @@ class PluginPackageUploadTest extends TestCase
         $this->actingAs($admin)
             ->post('/admin/plugins/packages/verify', ['package' => $this->upload()])
             ->assertSessionHas('package_report.key', 'branch-tools')
+            ->assertSessionHas('package_report.digest', hash_file('sha256', $this->zipPath))
             ->assertSessionHasNoErrors();
 
         $this->assertSame([], array_values(array_diff(scandir($this->pluginsRoot), ['.', '..'])));
