@@ -119,7 +119,7 @@ Related: HOST-01.
 
 | Question | Recommendation | Owner answer |
 |---|---|---|
-| Host PHP version and extensions | To be confirmed from the host | PHP 8.4 (owner, 2026-12-12). Extensions not yet confirmed. |
+| Host PHP version and extensions | To be confirmed from the host | PHP 8.4. pdo_mysql confirmed enabled (owner, 2026-12-12). Other Laravel extensions were visible as enabled in the PHP Selector; PHP-FPM not yet confirmed. |
 | Document root and Git support | To be confirmed from the host | Document root: public_html. Git support: available through cPanel Git Version Control (owner, 2026-12-12). |
 | Production `APP_URL` | The public HTTPS domain. Reset links depend on it | code.itassistancebd.com (owner, 2026-12-12). HTTPS to be confirmed. |
 | Outbound mail sender | `no-reply@itassistancebd.com` (already configured) | ______ |
