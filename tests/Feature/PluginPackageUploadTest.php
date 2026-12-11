@@ -20,6 +20,8 @@ class PluginPackageUploadTest extends TestCase
 
     private string $pluginsRoot;
 
+    private string $stagingRoot;
+
     private string $zipPath;
 
     protected function setUp(): void
@@ -35,6 +37,10 @@ class PluginPackageUploadTest extends TestCase
         mkdir($this->pluginsRoot);
         config(['psd.plugins_path' => $this->pluginsRoot]);
 
+        $this->stagingRoot = sys_get_temp_dir().DIRECTORY_SEPARATOR.'psd-upload-staging-'.bin2hex(random_bytes(6));
+        mkdir($this->stagingRoot);
+        config(['psd.staging_path' => $this->stagingRoot]);
+
         $this->zipPath = tempnam(sys_get_temp_dir(), 'psd-upload-zip-');
 
         $this->seed(RbacSeeder::class);
@@ -48,6 +54,10 @@ class PluginPackageUploadTest extends TestCase
         }
         if (isset($this->pluginsRoot) && is_dir($this->pluginsRoot)) {
             @rmdir($this->pluginsRoot);
+        }
+        if (isset($this->stagingRoot) && is_dir($this->stagingRoot)) {
+            (new \App\Plugins\PluginStaging($this->stagingRoot))->cleanup(0);
+            @rmdir($this->stagingRoot);
         }
 
         parent::tearDown();
@@ -101,6 +111,11 @@ class PluginPackageUploadTest extends TestCase
             ->assertSessionHasNoErrors();
 
         $this->assertSame([], array_values(array_diff(scandir($this->pluginsRoot), ['.', '..'])));
+
+        // The verified archive is kept privately, under the staging ID reported to the admin.
+        $stagingId = session('package_report.staging_id');
+        $this->assertNotEmpty($stagingId);
+        $this->assertFileExists($this->stagingRoot.DIRECTORY_SEPARATOR.$stagingId.DIRECTORY_SEPARATOR.'package.zip');
 
         $event = AuditEvent::query()->where('event_key', 'plugin.package_verified')->firstOrFail();
         $this->assertSame('plugin:branch-tools', $event->subject_ref);

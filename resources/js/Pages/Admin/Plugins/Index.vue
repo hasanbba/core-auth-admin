@@ -95,6 +95,10 @@ function changeIntent(plugin) {
             <p class="mb-0 mt-1 small">
                 SHA-256: <code class="text-break">{{ packageReport.digest }}</code>
             </p>
+            <p class="mb-0 mt-1 small">
+                Staged privately as <code>{{ packageReport.staging_id }}</code>. Staged copies are removed by
+                <code>plugins:clean-staging</code>.
+            </p>
         </div>
     </section>
 

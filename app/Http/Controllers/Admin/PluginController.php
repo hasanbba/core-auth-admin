@@ -8,6 +8,7 @@ use App\Models\Plugin;
 use App\Plugins\PluginDiscovery;
 use App\Plugins\PluginPackageException;
 use App\Plugins\PluginPackageVerifier;
+use App\Plugins\PluginStaging;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -120,11 +121,19 @@ class PluginController extends Controller
         // The digest identifies this exact archive. A later install must match it before anything is written.
         $report['digest'] = hash_file('sha256', $request->file('package')->getRealPath());
 
+        // Keep a private copy of the verified archive for a later install. Nothing is extracted or published here.
+        $report['staging_id'] = (new PluginStaging((string) config('psd.staging_path')))->stage(
+            $request->file('package')->getRealPath(),
+            $report['digest'],
+            ['key' => $report['key'], 'version' => $report['version'], 'publisher' => $report['publisher']],
+        );
+
         $this->audit->record($request->user(), 'plugin.package_verified', 'plugin:'.$report['key'], context: [
             'version' => $report['version'],
             'publisher' => $report['publisher'],
             'files' => (string) $report['files'],
             'digest' => $report['digest'],
+            'staging_id' => $report['staging_id'],
         ]);
 
         return back()->with('package_report', $report);

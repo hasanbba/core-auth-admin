@@ -20,6 +20,8 @@
 /public/storage
 /storage/*.key
 /storage/pail
+# Private staging of verified plugin packages (see config/psd.php staging_path)
+/storage/app/plugin-staging/
 /vendor
 _ide_helper.php
 Homestead.json
