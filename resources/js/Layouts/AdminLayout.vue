@@ -3,7 +3,6 @@ import { Link, router, usePage } from '@inertiajs/vue3';
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import PsdButton from '../Components/Actions/PsdButton.vue';
 import PsdAlert from '../Components/Feedback/PsdAlert.vue';
-import PsdBadge from '../Components/Feedback/PsdBadge.vue';
 import ShellIcon from '../Components/AdminShell/ShellIcon.vue';
 import ShellNavigation from '../Components/AdminShell/ShellNavigation.vue';
 import { useShellPreferences } from '../Composables/AdminShell/useShellPreferences';
@@ -32,6 +31,11 @@ const flashDismissed = ref(false);
 // A new flash message should show again even if the previous one was dismissed.
 watch(flashStatus, () => { flashDismissed.value = false; });
 const overview = computed(() => navigation.value.home);
+const currentUser = computed(() => page.props.auth?.user ?? null);
+
+function initials(name) {
+    return name.split(' ').filter(Boolean).slice(0, 2).map((part) => part[0].toUpperCase()).join('');
+}
 
 function closeDrawer() {
     drawer.value?.close();
@@ -128,7 +132,6 @@ onUnmounted(() => {
                 </div>
             </div>
             <div class="shell-header-actions">
-                <PsdBadge variant="light" class="shell-preview">Private preview</PsdBadge>
                 <label class="shell-appearance">
                     <span>Appearance</span>
                     <select v-model="preferences.appearance" class="form-select form-select-sm">
@@ -137,7 +140,21 @@ onUnmounted(() => {
                         <option value="dark">Dark</option>
                     </select>
                 </label>
-                <Link href="/logout" method="post" as="button" class="btn btn-outline-secondary btn-sm">Sign out</Link>
+                <details v-if="currentUser" class="shell-user">
+                    <summary class="shell-user__summary">
+                        <span class="psd-avatar" aria-hidden="true">{{ initials(currentUser.display_name) }}</span>
+                        <span class="shell-user__name">{{ currentUser.display_name }}</span>
+                        <ShellIcon name="chevron" />
+                    </summary>
+                    <div class="shell-user__menu">
+                        <Link href="/account/password" class="shell-user__item">
+                            <ShellIcon name="password" /> <span>Change password</span>
+                        </Link>
+                        <Link href="/logout" method="post" as="button" class="shell-user__item shell-user__item--button">
+                            <ShellIcon name="close" /> <span>Sign out</span>
+                        </Link>
+                    </div>
+                </details>
             </div>
         </header>
 
