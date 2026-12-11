@@ -99,6 +99,6 @@ Run each check on the real host and record the result.
 
 - The production host, PHP version and extensions are not confirmed.
 - Forgot-password flow is not built (needs a mail provider decision).
-- Existing administrators are not forced to change their password on upgrade. Only new or reset accounts are.
+- Decided by the owner: existing super administrators are not forced to change their password on upgrade. Only new or admin-reset accounts are forced.
 - HTTP exposure checks in section 7 have not been run on any host.
 - The browser tab title and the site-name change in a live browser are not verified (see the last report).
