@@ -14,8 +14,9 @@ use App\Http\Middleware\RequirePrivateFrontendPreview;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
+// Public home page. The Laravel welcome view (resources/views/welcome.blade.php) is kept, not routed.
 Route::get('/', function () {
-    return view('welcome');
+    return view('home');
 });
 
 Route::middleware(['guest', HandleInertiaRequests::class])->group(function (): void {
