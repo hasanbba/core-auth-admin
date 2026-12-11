@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Plugin;
 use App\Plugins\PluginDiscovery;
 use App\Plugins\PluginInstaller;
+use App\Plugins\PluginUninstaller;
 use App\Plugins\PluginPackageException;
 use App\Plugins\PluginPackageVerifier;
 use App\Plugins\PluginStaging;
@@ -31,18 +32,38 @@ class PluginController extends Controller
     public function index(Request $request): Response
     {
         $entries = $this->discovery()->discover();
+        $keys = array_values(array_filter(array_column($entries, 'key')));
 
-        $intents = Plugin::query()
-            ->whereIn('plugin_key', array_filter(array_column($entries, 'key')))
-            ->pluck('administrative_intent', 'plugin_key');
+        $rows = Plugin::query()->whereIn('plugin_key', $keys)->get()->keyBy('plugin_key');
 
-        $plugins = array_map(function (array $entry) use ($intents): array {
-            $entry['intent'] = $entry['key'] !== null
-                ? ($intents[$entry['key']] ?? Plugin::INTENT_DISABLED)
-                : null;
+        $plugins = array_map(function (array $entry) use ($rows): array {
+            $row = $entry['key'] !== null ? $rows->get($entry['key']) : null;
+
+            $entry['intent'] = $row?->administrative_intent ?? ($entry['key'] !== null ? Plugin::INTENT_DISABLED : null);
+            $entry['state'] = $row?->technical_state;
 
             return $entry;
         }, $entries);
+
+        // Uninstalled plugins have no folder, so discovery does not list them. Show them so their state stays visible.
+        $retained = Plugin::query()
+            ->where('technical_state', Plugin::STATE_UNINSTALLED_RETAINED)
+            ->whereNotIn('plugin_key', $keys)
+            ->get();
+
+        foreach ($retained as $row) {
+            $plugins[] = [
+                'folder' => $row->plugin_key,
+                'key' => $row->plugin_key,
+                'name' => null,
+                'version' => null,
+                'description' => null,
+                'valid' => false,
+                'errors' => ['Uninstalled. Files were removed; data and history are kept.'],
+                'intent' => $row->administrative_intent,
+                'state' => $row->technical_state,
+            ];
+        }
 
         return Inertia::render('Admin/Plugins/Index', [
             'title' => 'Plugins',
@@ -179,6 +200,39 @@ class PluginController extends Controller
         ]);
 
         return back()->with('status', "Installed {$result['key']} {$result['version']} as inactive. Nothing was activated or run.");
+    }
+
+    /**
+     * Uninstalls an installed, disabled plugin. Its files are removed; its
+     * version record, digest, intent and audit history are kept.
+     */
+    public function uninstall(Request $request, string $pluginKey): RedirectResponse
+    {
+        $uninstaller = new PluginUninstaller(
+            (string) config('psd.plugins_path'),
+            (string) config('psd.staging_path'),
+        );
+
+        try {
+            $result = $uninstaller->uninstallRetained($pluginKey);
+        } catch (PluginPackageException $exception) {
+            $this->audit->record(
+                $request->user(),
+                'plugin.uninstall_rejected',
+                'plugin:'.$pluginKey,
+                outcome: 'failure',
+                context: ['reason' => $exception->getMessage()],
+            );
+
+            return back()->withErrors(['plugin' => $exception->getMessage()]);
+        }
+
+        $this->audit->record($request->user(), 'plugin.uninstalled', 'plugin:'.$pluginKey, context: [
+            'version' => (string) $result['version'],
+            'state' => 'uninstalled_retained',
+        ]);
+
+        return back()->with('status', "Uninstalled {$pluginKey}. Its data and history are kept.");
     }
 
     private function discovery(): PluginDiscovery

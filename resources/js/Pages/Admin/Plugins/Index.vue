@@ -66,6 +66,34 @@ function changeIntent(plugin) {
         },
     );
 }
+
+// Uninstall keeps data and history; only the plugin files are removed.
+function canUninstall(plugin) {
+    return plugin.state === 'installed_inactive' && plugin.intent === 'disabled';
+}
+
+function stateLabel(state) {
+    return {
+        installed_inactive: 'Installed (inactive)',
+        uninstalled_retained: 'Uninstalled, data kept',
+    }[state] ?? null;
+}
+
+function uninstall(plugin) {
+    if (pending.value.has(plugin.key)) {
+        return;
+    }
+
+    if (!window.confirm(`Uninstall ${plugin.key}? Its files are removed. Its version history and audit records are kept.`)) {
+        return;
+    }
+
+    pending.value.add(plugin.key);
+    router.delete(`/admin/plugins/${plugin.key}/install`, {
+        preserveScroll: true,
+        onFinish: () => pending.value.delete(plugin.key),
+    });
+}
 </script>
 
 <template>
@@ -132,6 +160,10 @@ function changeIntent(plugin) {
         </div>
     </section>
 
+    <div v-if="page.props.errors?.plugin" class="alert alert-danger" role="alert">
+        {{ page.props.errors.plugin }}
+    </div>
+
     <div v-if="plugins.length === 0" class="psd-panel px-4 py-4">
         <p class="mb-0">No plugin manifests were found.</p>
     </div>
@@ -156,6 +188,9 @@ function changeIntent(plugin) {
                     <td>
                         <PsdBadge v-if="plugin.valid" variant="success" label="Status">Valid</PsdBadge>
                         <PsdBadge v-else variant="danger" label="Status">Invalid</PsdBadge>
+                        <div v-if="stateLabel(plugin.state)" class="small text-body-secondary mt-1">
+                            {{ stateLabel(plugin.state) }}
+                        </div>
                     </td>
                     <td>
                         <template v-if="plugin.valid">
@@ -172,6 +207,17 @@ function changeIntent(plugin) {
                                 @click="changeIntent(plugin)"
                             >
                                 {{ plugin.intent === 'enabled' ? 'Disable' : 'Enable' }}
+                            </PsdButton>
+                            <PsdButton
+                                v-if="canManage && canUninstall(plugin)"
+                                class="ms-2"
+                                size="sm"
+                                variant="outline-danger"
+                                :loading="pending.has(plugin.key)"
+                                loading-label="Uninstalling"
+                                @click="uninstall(plugin)"
+                            >
+                                Uninstall
                             </PsdButton>
                         </template>
                         <span v-else class="text-body-secondary">Not available</span>

@@ -52,6 +52,10 @@ final class PluginInstaller
         $key = $staged['meta']['key'];
         $target = $this->pluginsRoot.DIRECTORY_SEPARATOR.$key;
 
+        if (Plugin::query()->where('plugin_key', $key)->value('technical_state') === Plugin::STATE_UNINSTALLED_RETAINED) {
+            throw new PluginPackageException('Reinstalling a retained plugin is not supported yet.');
+        }
+
         if (file_exists($target)) {
             throw new PluginPackageException('A plugin folder with this key already exists.');
         }
