@@ -77,7 +77,7 @@ Question: approve the Core schema proposal as the baseline, or list the tables, 
 
 Recommendation: approve the tables that are already in migrations. Review the remaining proposals one group at a time, starting with keys and constraints.
 
-Owner answer (2026-12-12): Accept the migration-backed tables as the baseline. Review the remaining proposals one group at a time, starting with keys and constraints.
+Owner answer (2026-12-12): Accept the migration-backed tables as the baseline. Group 1 accepted as recommended: PHY-01 to PHY-06 in CORE_DES_01_DECISION_REGISTER.md, with PHY-05 deferred. This is a design decision only. It authorizes no migration, database change or DB-01 execution, and it does not replace the independent R1 review. Groups 2 to 5 are not yet reviewed.
 
 ---
 
