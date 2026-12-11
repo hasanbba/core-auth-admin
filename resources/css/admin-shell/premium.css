@@ -653,6 +653,11 @@
     block-size: 1rem;
 }
 
+/* Icon-only actions are identified by their icon and tooltip, so they carry no outline. */
+.psd-icon-btn.btn {
+    border: 0;
+}
+
 /* ---- Users list: toolbar, sortable heads, bulk bar, pager, dialogs. ---- */
 .psd-toolbar {
     display: flex;
