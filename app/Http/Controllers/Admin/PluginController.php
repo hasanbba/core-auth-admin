@@ -173,19 +173,24 @@ class PluginController extends Controller
         ]);
 
         $limits = config('psd.plugin_package');
+        $staging = new PluginStaging((string) config('psd.staging_path'));
         $installer = new PluginInstaller(
             new PluginPackageVerifier((array) config('psd.plugin_publishers', []), $limits),
-            new PluginStaging((string) config('psd.staging_path')),
+            $staging,
             (string) config('psd.plugins_path'),
         );
 
         try {
             $result = $installer->installInactive($validated['staging_id'], $validated['digest']);
         } catch (PluginPackageException $exception) {
+            $stagedKey = $staging->locate($validated['staging_id'])['meta']['key'] ?? null;
+            $retained = $stagedKey !== null
+                && Plugin::query()->where('plugin_key', $stagedKey)->value('technical_state') === Plugin::STATE_UNINSTALLED_RETAINED;
+
             $this->audit->record(
                 $request->user(),
-                'plugin.install_rejected',
-                'plugin:package',
+                $retained ? 'plugin.reinstall_rejected' : 'plugin.install_rejected',
+                $stagedKey !== null ? 'plugin:'.$stagedKey : 'plugin:package',
                 outcome: 'failure',
                 context: ['reason' => $exception->getMessage()],
             );
@@ -193,13 +198,20 @@ class PluginController extends Controller
             return back()->withErrors(['package' => $exception->getMessage()]);
         }
 
-        $this->audit->record($request->user(), 'plugin.installed', 'plugin:'.$result['key'], context: [
-            'version' => $result['version'],
-            'digest' => $result['digest'],
-            'state' => 'installed_inactive',
-        ]);
+        $this->audit->record(
+            $request->user(),
+            $result['reinstalled'] ? 'plugin.reinstalled' : 'plugin.installed',
+            'plugin:'.$result['key'],
+            context: [
+                'version' => $result['version'],
+                'digest' => $result['digest'],
+                'state' => 'installed_inactive',
+            ],
+        );
 
-        return back()->with('status', "Installed {$result['key']} {$result['version']} as inactive. Nothing was activated or run.");
+        $verb = $result['reinstalled'] ? 'Reinstalled' : 'Installed';
+
+        return back()->with('status', "{$verb} {$result['key']} {$result['version']} as inactive. Nothing was activated or run.");
     }
 
     /**

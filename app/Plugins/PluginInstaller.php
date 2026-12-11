@@ -9,13 +9,15 @@ use RuntimeException;
 use Throwable;
 
 /**
- * Installs a staged, verified package as inactive (LT-02).
+ * Installs a staged, verified package as inactive (LT-02) or reinstalls a
+ * retained plugin as inactive (LT-11).
  *
  * Order: check the staged copy against its digest and the digest the admin
- * confirmed, extract and verify into a work folder inside staging, publish that
- * folder into the plugins folder with one rename, then record the version.
- * If recording fails, the published folder is removed. Nothing is activated,
- * loaded or run.
+ * confirmed, extract and verify into a work folder inside staging, then in one
+ * transaction lock the registry identity, check reinstall compatibility when the
+ * plugin is retained, publish the work folder with one rename and record the
+ * version. If the transaction fails, a folder published by this call is removed.
+ * Nothing is activated, loaded or run.
  */
 final class PluginInstaller
 {
@@ -27,7 +29,7 @@ final class PluginInstaller
     }
 
     /**
-     * @return array{key: string, version: string, digest: string}
+     * @return array{key: string, version: string, digest: string, reinstalled: bool}
      *
      * @throws PluginPackageException for problems the administrator can fix
      * @throws RuntimeException when the filesystem or database fails
@@ -52,10 +54,6 @@ final class PluginInstaller
         $key = $staged['meta']['key'];
         $target = $this->pluginsRoot.DIRECTORY_SEPARATOR.$key;
 
-        if (Plugin::query()->where('plugin_key', $key)->value('technical_state') === Plugin::STATE_UNINSTALLED_RETAINED) {
-            throw new PluginPackageException('Reinstalling a retained plugin is not supported yet.');
-        }
-
         if (file_exists($target)) {
             throw new PluginPackageException('A plugin folder with this key already exists.');
         }
@@ -71,47 +69,114 @@ final class PluginInstaller
             throw new RuntimeException('The plugins folder could not be created.');
         }
 
-        if (! rename($work, $target)) {
-            throw new RuntimeException('The plugin could not be published.');
-        }
+        $published = false;
 
         try {
-            $this->record($report['key'], $report['version'], $digest);
+            $reinstalled = DB::transaction(function () use ($report, $digest, $work, $target, &$published): bool {
+                $plugin = Plugin::query()->where('plugin_key', $report['key'])->lockForUpdate()->first();
+
+                if ($plugin !== null && $plugin->technical_state === Plugin::STATE_INSTALLED_INACTIVE) {
+                    throw new PluginPackageException('This plugin is already installed.');
+                }
+
+                $isReinstall = $plugin !== null && $plugin->technical_state === Plugin::STATE_UNINSTALLED_RETAINED;
+
+                if ($isReinstall) {
+                    $this->checkReinstall($plugin, $report['version'], $digest);
+                }
+
+                if (! rename($work, $target)) {
+                    throw new RuntimeException('The plugin could not be published.');
+                }
+                $published = true;
+
+                $this->record($plugin, $report['key'], $report['version'], $digest);
+
+                return $isReinstall;
+            });
         } catch (Throwable $exception) {
-            $this->removeTree($target);
+            if ($published) {
+                $this->removeTree($target);
+            }
 
             throw $exception;
         }
 
         $this->staging->discard($stagingId);
 
-        return ['key' => $report['key'], 'version' => $report['version'], 'digest' => $digest];
+        return [
+            'key' => $report['key'],
+            'version' => $report['version'],
+            'digest' => $digest,
+            'reinstalled' => $reinstalled,
+        ];
     }
 
-    private function record(string $key, string $version, string $digest): void
+    /**
+     * Reinstall rules (LT-11): the same version may come back only with the same
+     * package digest, and that registration is reused. A newer version becomes a
+     * new registration. An older version than any retained one is refused.
+     *
+     * @throws PluginPackageException
+     */
+    private function checkReinstall(Plugin $plugin, string $version, string $digest): void
     {
-        DB::transaction(function () use ($key, $version, $digest): void {
-            $plugin = Plugin::query()->firstOrCreate(
-                ['plugin_key' => $key],
-                [
-                    'technical_state' => Plugin::STATE_DISCOVERED,
-                    'applicability' => Plugin::APPLICABILITY_NOT_REQUIRED,
-                    'administrative_intent' => Plugin::INTENT_DISABLED,
-                ],
-            );
+        $versions = PluginVersion::query()
+            ->where('plugin_id', $plugin->id)
+            ->get(['version_label', 'package_digest']);
 
+        $same = $versions->firstWhere('version_label', $version);
+
+        if ($same !== null) {
+            if (! hash_equals((string) $same->package_digest, $digest)) {
+                throw new PluginPackageException('This version was retained with a different package. Only the same package can be reinstalled.');
+            }
+
+            return;
+        }
+
+        foreach ($versions as $retained) {
+            if (version_compare($retained->version_label, $version, '>')) {
+                throw new PluginPackageException('A newer version of this plugin was installed before. Downgrades are not supported.');
+            }
+        }
+    }
+
+    /**
+     * Writes the registry change. The caller runs this inside the transaction that
+     * holds the plugin row lock.
+     */
+    private function record(?Plugin $plugin, string $key, string $version, string $digest): void
+    {
+        if ($plugin === null) {
+            $plugin = Plugin::query()->create([
+                'plugin_key' => $key,
+                'technical_state' => Plugin::STATE_DISCOVERED,
+                'applicability' => Plugin::APPLICABILITY_NOT_REQUIRED,
+                'administrative_intent' => Plugin::INTENT_DISABLED,
+            ]);
+        }
+
+        $existing = PluginVersion::query()
+            ->where('plugin_id', $plugin->id)
+            ->where('version_label', $version)
+            ->first();
+
+        if ($existing !== null) {
+            $existing->update(['registration_state' => PluginVersion::STATE_INSTALLED_INACTIVE]);
+        } else {
             PluginVersion::query()->create([
                 'plugin_id' => $plugin->id,
                 'version_label' => $version,
                 'package_digest' => $digest,
                 'registration_state' => PluginVersion::STATE_INSTALLED_INACTIVE,
             ]);
+        }
 
-            $plugin->update([
-                'technical_state' => Plugin::STATE_INSTALLED_INACTIVE,
-                'administrative_intent' => Plugin::INTENT_DISABLED,
-            ]);
-        });
+        $plugin->update([
+            'technical_state' => Plugin::STATE_INSTALLED_INACTIVE,
+            'administrative_intent' => Plugin::INTENT_DISABLED,
+        ]);
     }
 
     private function removeTree(string $path): void
