@@ -121,6 +121,18 @@ class SettingsTest extends TestCase
         $this->assertSame('UTC', app(SettingsRepository::class)->get('site.timezone'));
     }
 
+    public function test_blank_site_name_is_rejected_and_the_saved_name_is_kept(): void
+    {
+        $admin = $this->superAdmin();
+        $before = app(SettingsRepository::class)->get('site.name');
+
+        $this->actingAs($admin)
+            ->patch('/admin/settings', $this->validPayload(['site.name' => '   ']))
+            ->assertSessionHasErrors('site__name');
+
+        $this->assertSame($before, app(SettingsRepository::class)->get('site.name'));
+    }
+
     public function test_site_name_longer_than_limit_is_rejected(): void
     {
         $admin = $this->superAdmin();
