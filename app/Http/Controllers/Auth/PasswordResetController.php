@@ -75,25 +75,30 @@ class PasswordResetController extends Controller
 
         if ($user !== null) {
             $token = bin2hex(random_bytes(32));
+            $email = $identifier->display_value;
 
-            DB::transaction(function () use ($user, $token): void {
-                PasswordResetToken::query()->where('user_id', $user->getKey())->delete();
+            // Runs after the response is sent (no queue worker needed). Known and unknown
+            // addresses therefore return at the same speed, so the timing of the reply
+            // does not reveal whether an account exists.
+            defer(function () use ($user, $token, $email): void {
+                DB::transaction(function () use ($user, $token): void {
+                    PasswordResetToken::query()->where('user_id', $user->getKey())->delete();
 
-                PasswordResetToken::query()->create([
-                    'user_id' => $user->getKey(),
-                    'token_hash' => PasswordResetToken::hashToken($token),
-                    'expires_at' => now()->addMinutes(self::TOKEN_LIFETIME_MINUTES),
-                    'created_at' => now(),
-                ]);
+                    PasswordResetToken::query()->create([
+                        'user_id' => $user->getKey(),
+                        'token_hash' => PasswordResetToken::hashToken($token),
+                        'expires_at' => now()->addMinutes(self::TOKEN_LIFETIME_MINUTES),
+                        'created_at' => now(),
+                    ]);
+                });
+
+                Mail::to($email)->send(new PasswordResetLink(
+                    route('password.reset', ['token' => $token]),
+                    self::TOKEN_LIFETIME_MINUTES,
+                ));
+
+                $this->audit->record(null, 'password.reset_requested', 'user:'.$user->getKey());
             });
-
-            $resetUrl = route('password.reset', ['token' => $token]);
-
-            Mail::to($identifier->display_value)->send(
-                new PasswordResetLink($resetUrl, self::TOKEN_LIFETIME_MINUTES),
-            );
-
-            $this->audit->record(null, 'password.reset_requested', 'user:'.$user->getKey());
         }
 
         return back()->with('status', self::REQUEST_NOTICE);

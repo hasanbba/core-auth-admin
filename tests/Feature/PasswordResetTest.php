@@ -35,6 +35,10 @@ class PasswordResetTest extends TestCase
 
         // Rate-limit counters live in the cache; start every test from zero.
         Cache::flush();
+
+        // The reset mail and token are deferred until after the response in production.
+        // Run them immediately here so the assertions can see them.
+        $this->withoutDefer();
     }
 
     private function makeUser(string $username = 'alice'): User
