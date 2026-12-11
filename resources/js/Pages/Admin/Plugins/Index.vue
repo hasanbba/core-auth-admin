@@ -92,6 +92,9 @@ function changeIntent(plugin) {
                 <code>{{ packageReport.publisher }}</code>, {{ packageReport.files }} files,
                 {{ packageReport.bytes }} bytes. Nothing was installed.
             </p>
+            <p class="mb-0 mt-1 small">
+                SHA-256: <code class="text-break">{{ packageReport.digest }}</code>
+            </p>
         </div>
     </section>
 
