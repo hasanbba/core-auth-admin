@@ -6,6 +6,7 @@ use App\Audit\AuditRecorder;
 use App\Http\Controllers\Controller;
 use App\Models\Plugin;
 use App\Plugins\PluginDiscovery;
+use App\Plugins\PluginInstaller;
 use App\Plugins\PluginPackageException;
 use App\Plugins\PluginPackageVerifier;
 use App\Plugins\PluginStaging;
@@ -137,6 +138,47 @@ class PluginController extends Controller
         ]);
 
         return back()->with('package_report', $report);
+    }
+
+    /**
+     * Installs a staged package as inactive. The administrator must confirm the
+     * digest shown in the verification report, which must match the staged copy.
+     */
+    public function installPackage(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'staging_id' => ['required', 'string', 'regex:/^[0-9a-f]{32}$/'],
+            'digest' => ['required', 'string', 'regex:/^[0-9a-f]{64}$/'],
+        ]);
+
+        $limits = config('psd.plugin_package');
+        $installer = new PluginInstaller(
+            new PluginPackageVerifier((array) config('psd.plugin_publishers', []), $limits),
+            new PluginStaging((string) config('psd.staging_path')),
+            (string) config('psd.plugins_path'),
+        );
+
+        try {
+            $result = $installer->installInactive($validated['staging_id'], $validated['digest']);
+        } catch (PluginPackageException $exception) {
+            $this->audit->record(
+                $request->user(),
+                'plugin.install_rejected',
+                'plugin:package',
+                outcome: 'failure',
+                context: ['reason' => $exception->getMessage()],
+            );
+
+            return back()->withErrors(['package' => $exception->getMessage()]);
+        }
+
+        $this->audit->record($request->user(), 'plugin.installed', 'plugin:'.$result['key'], context: [
+            'version' => $result['version'],
+            'digest' => $result['digest'],
+            'state' => 'installed_inactive',
+        ]);
+
+        return back()->with('status', "Installed {$result['key']} {$result['version']} as inactive. Nothing was activated or run.");
     }
 
     private function discovery(): PluginDiscovery
