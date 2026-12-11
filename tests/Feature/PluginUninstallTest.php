@@ -185,8 +185,9 @@ class PluginUninstallTest extends TestCase
             ->assertSessionHasErrors(['plugin' => 'Only installed plugins can be uninstalled.']);
     }
 
-    public function test_retained_plugin_cannot_be_reinstalled_yet(): void
+    public function test_retained_plugin_reinstall_with_a_rebuilt_package_is_refused(): void
     {
+        // A rebuilt package has a new signature and digest, so it is not the retained package (LT-11).
         $this->installPackage();
         $this->actingAs($this->admin)->delete('/admin/plugins/branch-tools/install')->assertSessionHasNoErrors();
 
@@ -203,7 +204,7 @@ class PluginUninstallTest extends TestCase
                 'staging_id' => $report['staging_id'],
                 'digest' => $report['digest'],
             ])
-            ->assertSessionHasErrors(['package' => 'Reinstalling a retained plugin is not supported yet.']);
+            ->assertSessionHasErrors(['package' => 'This version was retained with a different package. Only the same package can be reinstalled.']);
 
         $this->assertDirectoryDoesNotExist($this->pluginsRoot.DIRECTORY_SEPARATOR.'branch-tools');
     }
