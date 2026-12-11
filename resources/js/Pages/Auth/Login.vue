@@ -1,5 +1,5 @@
 <script setup>
-import { Head, useForm } from '@inertiajs/vue3';
+import { Head, useForm, usePage } from '@inertiajs/vue3';
 import PsdButton from '../../Components/Actions/PsdButton.vue';
 import PsdField from '../../Components/Forms/PsdField.vue';
 import PsdInput from '../../Components/Forms/PsdInput.vue';
@@ -7,6 +7,8 @@ import PsdInput from '../../Components/Forms/PsdInput.vue';
 defineProps({
     title: { type: String, required: true },
 });
+
+const page = usePage();
 
 const form = useForm({
     login: '',
@@ -26,7 +28,7 @@ function submit() {
       <div class="psd-auth__card">
         <div class="psd-auth__brand">
             <span class="psd-auth__mark" aria-hidden="true">C</span>
-            <span>Core administration</span>
+            <span>{{ page.props.site?.name ?? 'Core administration' }}</span>
         </div>
         <h1 class="psd-auth__title">Sign in</h1>
         <p class="psd-auth__subtitle">Use your username or email and password.</p>

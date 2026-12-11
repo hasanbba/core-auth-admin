@@ -7,6 +7,7 @@ use App\Models\AccountIdentifier;
 use App\Models\AccountPassword;
 use App\Models\AuditEvent;
 use App\Models\User;
+use App\Settings\SettingsRepository;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -39,7 +40,7 @@ class DashboardController extends Controller
 
             $recent = $events->map(fn (AuditEvent $e) => [
                 'id' => $e->id,
-                'occurred_at' => $e->occurred_at?->format('M j, H:i'),
+                'occurred_at' => app(SettingsRepository::class)->formatDateTime($e->occurred_at),
                 'actor' => $e->actor_user_id ? ($usernames[$e->actor_user_id] ?? 'unknown') : 'system',
                 'event_key' => $e->event_key,
                 'outcome' => $e->outcome,

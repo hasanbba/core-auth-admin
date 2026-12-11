@@ -22,6 +22,8 @@ class RbacSeeder extends Seeder
         'users.manage',
         'roles.manage',
         'audit.view',
+        'settings.view',
+        'settings.manage',
     ];
 
     public function run(): void

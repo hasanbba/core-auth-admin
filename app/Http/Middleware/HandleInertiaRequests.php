@@ -26,6 +26,10 @@ class HandleInertiaRequests extends Middleware
             $navigation[] = ['label' => 'Change password', 'href' => route('account.password.edit', absolute: false)];
         }
 
+        if ($request->user()?->can('settings.view')) {
+            $navigation[] = ['label' => 'Settings', 'href' => route('admin.settings.index', absolute: false)];
+        }
+
         if ($request->user()?->can('audit.view')) {
             $navigation[] = ['label' => 'Audit log', 'href' => route('admin.audit.index', absolute: false)];
         }
@@ -33,6 +37,11 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'navigation' => $navigation,
+            // Lazy: the setting is read only when the prop is rendered, so the
+            // navigation stays free of database access (see PrivateAdministrationShellTest).
+            'site' => fn () => [
+                'name' => app(\App\Settings\SettingsRepository::class)->get('site.name', 'Core administration'),
+            ],
             // One-time success message from the last redirect (e.g. "User created.").
             'flash' => [
                 'status' => $request->hasSession() ? $request->session()->get('status') : null,

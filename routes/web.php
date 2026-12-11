@@ -3,6 +3,7 @@
 use App\Http\Controllers\Account\PasswordController;
 use App\Http\Controllers\Admin\AuditController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Middleware\EnforcePasswordChange;
@@ -30,6 +31,11 @@ Route::middleware(['auth', EnforcePasswordChange::class, HandleInertiaRequests::
 
     Route::get('/admin/audit', [AuditController::class, 'index'])
         ->middleware('can:audit.view')->name('admin.audit.index');
+
+    Route::get('/admin/settings', [SettingsController::class, 'index'])
+        ->middleware('can:settings.view')->name('admin.settings.index');
+    Route::patch('/admin/settings', [SettingsController::class, 'update'])
+        ->middleware('can:settings.manage')->name('admin.settings.update');
 
     Route::prefix('admin/users')->name('admin.users.')->group(function (): void {
         Route::get('/', [UserController::class, 'index'])

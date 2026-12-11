@@ -12,6 +12,7 @@ import UsersCreate from './Pages/Admin/Users/Create.vue';
 import UsersShow from './Pages/Admin/Users/Show.vue';
 import AuditIndex from './Pages/Admin/Audit/Index.vue';
 import AccountPassword from './Pages/Account/Password.vue';
+import SettingsIndex from './Pages/Admin/Settings/Index.vue';
 
 const pages = new Map([
     ['Foundation/Overview', Overview],
@@ -24,6 +25,7 @@ const pages = new Map([
     ['Admin/Users/Show', UsersShow],
     ['Admin/Audit/Index', AuditIndex],
     ['Account/Password', AccountPassword],
+    ['Admin/Settings/Index', SettingsIndex],
 ]);
 
 // Pages that render without the administration shell (no sidebar).
