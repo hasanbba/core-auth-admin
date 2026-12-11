@@ -116,7 +116,7 @@ onUnmounted(() => {
                     <ShellIcon name="menu" />
                 </PsdButton>
                 <div class="shell-context">
-                    <span class="shell-brand">Core administration</span>
+                    <span class="shell-brand">{{ page.props.site?.name ?? 'Core administration' }}</span>
                     <nav aria-label="Breadcrumb">
                         <ol class="breadcrumb shell-breadcrumb">
                             <li v-if="current !== overview.href" class="breadcrumb-item">

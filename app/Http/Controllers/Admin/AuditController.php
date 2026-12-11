@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AccountIdentifier;
 use App\Models\AuditEvent;
+use App\Settings\SettingsRepository;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -33,7 +34,7 @@ class AuditController extends Controller
 
         $events = collect($page->items())->map(fn (AuditEvent $e) => [
             'id' => $e->id,
-            'occurred_at' => $e->occurred_at?->format('Y-m-d H:i:s'),
+            'occurred_at' => app(SettingsRepository::class)->formatDateTime($e->occurred_at),
             'actor' => $e->actor_user_id ? ($usernames[$e->actor_user_id] ?? $e->actor_ref) : 'system',
             'event_key' => $e->event_key,
             'subject_ref' => $e->subject_ref,

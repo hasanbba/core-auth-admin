@@ -18,6 +18,7 @@ const administrationGroup = {
     children: [
         { id: 'users', label: 'Users', href: '/admin/users', icon: 'users' },
         { id: 'audit', label: 'Audit log', href: '/admin/audit', icon: 'details' },
+        { id: 'settings', label: 'Settings', href: '/admin/settings', icon: 'design' },
     ],
 };
 
