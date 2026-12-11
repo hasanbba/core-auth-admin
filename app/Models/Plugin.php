@@ -18,6 +18,9 @@ class Plugin extends Model
     /** Initial lifecycle state for a registry identity created from a discovered manifest. */
     public const STATE_DISCOVERED = 'discovered';
 
+    /** Lifecycle state after a verified package is installed without activation (LT-02). */
+    public const STATE_INSTALLED_INACTIVE = 'installed_inactive';
+
     /** Applicability placeholder until licensing is authorized; see PLUGIN_LICENSING_AND_ENTITLEMENTS. */
     public const APPLICABILITY_NOT_REQUIRED = 'not_required';
 

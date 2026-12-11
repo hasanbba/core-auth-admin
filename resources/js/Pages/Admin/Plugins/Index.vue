@@ -25,6 +25,25 @@ function verifyPackage() {
     });
 }
 
+// Install takes the verified staged copy and the digest the admin reviewed; the server re-checks both.
+const installing = ref(false);
+
+function installPackage() {
+    if (!packageReport.value) {
+        return;
+    }
+
+    router.post(
+        '/admin/plugins/packages/install',
+        { staging_id: packageReport.value.staging_id, digest: packageReport.value.digest },
+        {
+            preserveScroll: true,
+            onStart: () => (installing.value = true),
+            onFinish: () => (installing.value = false),
+        },
+    );
+}
+
 // Folders whose intent request is in flight, so a double click cannot send two changes.
 const pending = ref(new Set());
 
@@ -99,6 +118,17 @@ function changeIntent(plugin) {
                 Staged privately as <code>{{ packageReport.staging_id }}</code>. Staged copies are removed by
                 <code>plugins:clean-staging</code>.
             </p>
+
+            <form v-if="canManage" novalidate class="mt-3" @submit.prevent="installPackage">
+                <PsdButton type="submit" :loading="installing" loading-label="Installing">Install as inactive</PsdButton>
+                <p class="small text-body-secondary mt-2 mb-0">
+                    Files are written into the plugins folder and recorded as installed but disabled.
+                    Nothing is activated or run.
+                </p>
+                <p v-if="page.props.errors?.package" class="text-danger small mt-2 mb-0" role="alert">
+                    {{ page.props.errors.package }}
+                </p>
+            </form>
         </div>
     </section>
 

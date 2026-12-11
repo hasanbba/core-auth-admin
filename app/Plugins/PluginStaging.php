@@ -91,6 +91,41 @@ final class PluginStaging
         return $removed;
     }
 
+    /**
+     * Finds a staged package by ID. Returns null for unknown or malformed IDs.
+     *
+     * @return array{dir: string, zip: string, meta: array<string, mixed>}|null
+     */
+    public function locate(string $id): ?array
+    {
+        if (preg_match(self::ID_PATTERN, $id) !== 1) {
+            return null;
+        }
+
+        $directory = $this->directory($id);
+        $zip = $directory.DIRECTORY_SEPARATOR.self::PACKAGE_FILE;
+        $meta = $directory.DIRECTORY_SEPARATOR.self::META_FILE;
+
+        if (! is_file($zip) || ! is_file($meta)) {
+            return null;
+        }
+
+        $data = json_decode((string) file_get_contents($meta), true);
+        if (! is_array($data) || ! is_string($data['digest'] ?? null) || ! is_string($data['key'] ?? null)) {
+            return null;
+        }
+
+        return ['dir' => $directory, 'zip' => $zip, 'meta' => $data];
+    }
+
+    /** Removes one staged folder and everything in it, such as a failed extraction. */
+    public function discard(string $id): void
+    {
+        if (preg_match(self::ID_PATTERN, $id) === 1 && is_dir($this->directory($id))) {
+            $this->removeTree($this->directory($id));
+        }
+    }
+
     private function directory(string $id): string
     {
         return $this->root.DIRECTORY_SEPARATOR.$id;
@@ -106,10 +141,26 @@ final class PluginStaging
 
     private function removeDirectory(string $directory): void
     {
-        foreach ([self::PACKAGE_FILE, self::META_FILE] as $name) {
-            @unlink($directory.DIRECTORY_SEPARATOR.$name);
+        $this->removeTree($directory);
+    }
+
+    /** Recursively deletes a folder. Symbolic links are removed, never followed. */
+    private function removeTree(string $path): void
+    {
+        if (is_link($path) || is_file($path)) {
+            @unlink($path);
+
+            return;
         }
 
-        @rmdir($directory);
+        if (! is_dir($path)) {
+            return;
+        }
+
+        foreach (array_diff(scandir($path) ?: [], ['.', '..']) as $item) {
+            $this->removeTree($path.DIRECTORY_SEPARATOR.$item);
+        }
+
+        @rmdir($path);
     }
 }

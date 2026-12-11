@@ -2,10 +2,11 @@
 
 namespace App\Plugins;
 
+use RuntimeException;
 use ZipArchive;
 
 /**
- * Verifies a plugin package without installing, extracting or running it.
+ * Verifies a plugin package and can extract its declared files into a new folder.
  *
  * Package layout (ZIP, all control files at the root):
  *   plugin.json      manifest, same contract as discovery
@@ -13,9 +14,9 @@ use ZipArchive;
  *   inventory.sig    base64 Ed25519 signature over the exact bytes of inventory.json
  *
  * Checks, in order: archive structure and limits, trusted publisher, signature,
- * manifest, inventory binding, and exact file set with matching hashes. Files are
- * read from the archive as streams; nothing is written to disk and nothing is run.
- * A verified package is still not trusted for execution, and nothing here installs it.
+ * manifest, inventory binding, and exact file set with matching hashes. verify()
+ * reads the archive as streams and writes nothing. extractTo() writes only into the
+ * destination folder it is given, and never runs package code.
  */
 final class PluginPackageVerifier
 {
@@ -50,47 +51,94 @@ final class PluginPackageVerifier
      */
     public function verify(string $zipPath): array
     {
+        $zip = $this->open($zipPath);
+
+        try {
+            return $this->inspect($zip)[0];
+        } finally {
+            $zip->close();
+        }
+    }
+
+    /**
+     * Verifies the archive, then writes its declared files into $destination.
+     * The destination must not exist yet. Every file is hashed while it is written.
+     *
+     * @return array{key: string, name: string, version: string, publisher: string, files: int, bytes: int}
+     *
+     * @throws PluginPackageException
+     * @throws RuntimeException when files cannot be written
+     */
+    public function extractTo(string $zipPath, string $destination): array
+    {
+        $zip = $this->open($zipPath);
+
+        try {
+            [$report, $files] = $this->inspect($zip);
+
+            foreach (array_keys($files) as $path) {
+                if (in_array('migrations', array_map('strtolower', explode('/', (string) $path)), true)) {
+                    throw new PluginPackageException('Packages with migrations are not supported yet.');
+                }
+            }
+
+            $this->writeFiles($zip, $files, $destination);
+
+            return $report;
+        } finally {
+            $zip->close();
+        }
+    }
+
+    private function open(string $zipPath): ZipArchive
+    {
         $zip = new ZipArchive();
 
         if (! is_file($zipPath) || $zip->open($zipPath, ZipArchive::RDONLY) !== true) {
             throw new PluginPackageException('The file is not a readable ZIP archive.');
         }
 
-        try {
-            $this->scanEntries($zip);
+        return $zip;
+    }
 
-            $inventoryBytes = $this->readControlFile($zip, self::INVENTORY_FILE);
-            $inventory = $this->decodeInventory($inventoryBytes);
-            $this->verifySignature($zip, $inventory['publisher'], $inventoryBytes);
+    /**
+     * @return array{0: array{key: string, name: string, version: string, publisher: string, files: int, bytes: int}, 1: array<string, string>}
+     */
+    private function inspect(ZipArchive $zip): array
+    {
+        $this->scanEntries($zip);
 
-            $manifest = $this->decodeJson(
-                $this->readControlFile($zip, PluginDiscovery::MANIFEST_FILE),
-                'The manifest is not valid JSON.',
-            );
+        $inventoryBytes = $this->readControlFile($zip, self::INVENTORY_FILE);
+        $inventory = $this->decodeInventory($inventoryBytes);
+        $this->verifySignature($zip, $inventory['publisher'], $inventoryBytes);
 
-            $folder = is_string($manifest['key'] ?? null) ? $manifest['key'] : '';
-            $errors = PluginDiscovery::validate($folder, $manifest);
-            if ($errors !== []) {
-                throw new PluginPackageException('The manifest is invalid: '.$errors[0]);
-            }
+        $manifest = $this->decodeJson(
+            $this->readControlFile($zip, PluginDiscovery::MANIFEST_FILE),
+            'The manifest is not valid JSON.',
+        );
 
-            if ($inventory['plugin'] !== $manifest['key'] || $inventory['version'] !== $manifest['version']) {
-                throw new PluginPackageException('The inventory does not match the manifest.');
-            }
-
-            $bytes = $this->verifyFiles($zip, $inventory['files']);
-
-            return [
-                'key' => $manifest['key'],
-                'name' => $manifest['name'],
-                'version' => $manifest['version'],
-                'publisher' => $inventory['publisher'],
-                'files' => count($inventory['files']),
-                'bytes' => $bytes,
-            ];
-        } finally {
-            $zip->close();
+        $folder = is_string($manifest['key'] ?? null) ? $manifest['key'] : '';
+        $errors = PluginDiscovery::validate($folder, $manifest);
+        if ($errors !== []) {
+            throw new PluginPackageException('The manifest is invalid: '.$errors[0]);
         }
+
+        if ($inventory['plugin'] !== $manifest['key'] || $inventory['version'] !== $manifest['version']) {
+            throw new PluginPackageException('The inventory does not match the manifest.');
+        }
+
+        $bytes = $this->verifyFiles($zip, $inventory['files']);
+
+        $report = [
+            'key' => $manifest['key'],
+            'name' => $manifest['name'],
+            'version' => $manifest['version'],
+            'publisher' => $inventory['publisher'],
+            'files' => count($inventory['files']),
+            'bytes' => $bytes,
+        ];
+
+        return [$report, $inventory['files']];
     }
 
     /**
@@ -125,10 +173,10 @@ final class PluginPackageVerifier
             }
             $seen[$lower] = true;
 
-            $opsys = null;
-            $attributes = null;
+            $opsys = 0;
+            $attributes = 0;
             $zip->getExternalAttributesIndex($index, $opsys, $attributes);
-            if ($opsys === ZipArchive::OPSYS_UNIX && ((($attributes >> 16) & 0170000) === 0120000)) {
+            if ($opsys === ZipArchive::OPSYS_UNIX && (($attributes >> 16) & 0170000) === 0120000) {
                 throw new PluginPackageException('The package contains a symbolic link.');
             }
 
@@ -288,7 +336,7 @@ final class PluginPackageVerifier
         sort($actual);
         sort($declared);
 
-        if ($actual !== $declared) {
+        if (array_map('strval', $actual) !== array_map('strval', $declared)) {
             throw new PluginPackageException('The package contents do not match its inventory.');
         }
 
@@ -304,6 +352,75 @@ final class PluginPackageVerifier
         }
 
         return $total;
+    }
+
+    /**
+     * Writes the verified files into a new folder. Each file is created exclusively
+     * and hashed as it is written, so a mismatch is caught before the folder is used.
+     *
+     * @param  array<string, string>  $files
+     */
+    private function writeFiles(ZipArchive $zip, array $files, string $destination): void
+    {
+        if (file_exists($destination)) {
+            throw new RuntimeException('The extraction folder already exists.');
+        }
+
+        if (! mkdir($destination, 0700, true)) {
+            throw new RuntimeException('The extraction folder could not be created.');
+        }
+
+        $budget = $this->limits['max_expanded_bytes'];
+
+        foreach ($files as $path => $expectedHash) {
+            $target = $destination.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, (string) $path);
+
+            if (! is_dir(dirname($target)) && ! mkdir(dirname($target), 0700, true)) {
+                throw new RuntimeException('The package could not be extracted.');
+            }
+
+            $input = $zip->getStream((string) $path);
+            if ($input === false) {
+                throw new PluginPackageException('The package could not be read.');
+            }
+
+            $output = fopen($target, 'xb');
+            if ($output === false) {
+                fclose($input);
+                throw new RuntimeException('The package could not be extracted.');
+            }
+
+            $context = hash_init('sha256');
+            $written = 0;
+
+            try {
+                while (! feof($input)) {
+                    $chunk = fread($input, self::CHUNK_BYTES);
+                    if ($chunk === false) {
+                        throw new PluginPackageException('The package could not be read.');
+                    }
+
+                    $written += strlen($chunk);
+                    if ($written > $budget) {
+                        throw new PluginPackageException('The package expands beyond the allowed size.');
+                    }
+
+                    hash_update($context, $chunk);
+                    if (fwrite($output, $chunk) !== strlen($chunk)) {
+                        throw new RuntimeException('The package could not be extracted.');
+                    }
+                }
+            } finally {
+                fclose($input);
+                fclose($output);
+            }
+
+            if (! hash_equals($expectedHash, hash_final($context))) {
+                throw new PluginPackageException('A file does not match its inventory hash.');
+            }
+
+            $budget -= $written;
+        }
     }
 
     /**
