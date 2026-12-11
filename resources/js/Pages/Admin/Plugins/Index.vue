@@ -72,6 +72,11 @@ function canUninstall(plugin) {
     return plugin.state === 'installed_inactive' && plugin.intent === 'disabled';
 }
 
+// Retained plugins have no folder. Reinstall uses the same verify and install steps as a new package.
+function isRetained(plugin) {
+    return plugin.state === 'uninstalled_retained';
+}
+
 function stateLabel(state) {
     return {
         installed_inactive: 'Installed (inactive)',
@@ -114,6 +119,7 @@ function uninstall(plugin) {
         <h2 id="package-heading" class="psd-panel__title">Verify a plugin package</h2>
         <p class="text-body-secondary">
             Checks the signature, manifest and file hashes. Nothing is extracted to the plugins folder, installed or run.
+            To reinstall an uninstalled plugin, verify its package here and install it again.
         </p>
         <form novalidate @submit.prevent="verifyPackage">
             <PsdField id="package" label="Package (.zip)" :error="packageForm.errors.package" required>
@@ -227,6 +233,10 @@ function uninstall(plugin) {
                             <li v-for="error in plugin.errors" :key="error">{{ error }}</li>
                         </ul>
                         <span v-else class="text-body-secondary">{{ plugin.description ?? 'No description.' }}</span>
+                        <p v-if="isRetained(plugin)" class="small mt-2 mb-0">
+                            To reinstall, verify the same package above and install it as inactive. The same version
+                            with the same package, or a newer version, is accepted. Nothing is activated.
+                        </p>
                     </td>
                 </tr>
             </tbody>
