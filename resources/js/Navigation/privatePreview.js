@@ -1,4 +1,4 @@
-export const dashboard = { id: 'dashboard', label: 'Dashboard', href: '/dashboard', icon: 'overview' };
+export const dashboard = { id: 'dashboard', label: 'Dashboard', href: '/dashboard', icon: 'dashboard' };
 
 // Administration links appear only when the server lists them, which it does
 // only for users who hold the matching capability. Server routes remain the
@@ -8,9 +8,9 @@ const administrationGroup = {
     label: 'Administration',
     children: [
         { id: 'users', label: 'Users', href: '/admin/users', icon: 'users' },
-        { id: 'audit', label: 'Audit log', href: '/admin/audit', icon: 'details' },
-        { id: 'settings', label: 'Settings', href: '/admin/settings', icon: 'design' },
-        { id: 'plugins', label: 'Plugins', href: '/admin/plugins', icon: 'design' },
+        { id: 'audit', label: 'Audit log', href: '/admin/audit', icon: 'audit' },
+        { id: 'settings', label: 'Settings', href: '/admin/settings', icon: 'settings' },
+        { id: 'plugins', label: 'Plugins', href: '/admin/plugins', icon: 'plugins' },
     ],
 };
 
@@ -18,7 +18,7 @@ const accountGroup = {
     id: 'account',
     label: 'Account',
     children: [
-        { id: 'password', label: 'Change password', href: '/account/password', icon: 'details' },
+        { id: 'password', label: 'Change password', href: '/account/password', icon: 'password' },
     ],
 };
 

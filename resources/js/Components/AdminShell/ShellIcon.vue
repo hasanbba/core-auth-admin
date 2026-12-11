@@ -12,6 +12,11 @@ const paths = new Map([
     ['chevron', 'm6 9 6 6 6-6'],
     ['user', 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'],
     ['mail', 'M3 5h18v14H3z M3 7l9 6 9-6'],
+    ['dashboard', 'M3 14a9 9 0 0 1 18 0 M12 14l4-4 M7 18h10'],
+    ['audit', 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z M9 12l2 2 4-4'],
+    ['settings', 'M4 7h16 M4 17h16 M9 5v4 M15 15v4'],
+    ['plugins', 'M9 2v6 M15 2v6 M6 8h12v4a6 6 0 0 1-12 0z M12 18v4'],
+    ['password', 'M7.5 15.5a3.5 3.5 0 1 1 0-.1 M10 13l8-8 M16 7l3 3 M14 9l2 2'],
     ['lock', 'M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4'],
 ]);
 const path = computed(() => paths.get(props.name) ?? 'M6 6h12v12H6z');
