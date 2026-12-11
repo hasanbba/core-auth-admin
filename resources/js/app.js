@@ -1,6 +1,8 @@
 import { createInertiaApp } from '@inertiajs/vue3';
 import { createApp, h } from 'vue';
 
+import './plugin-runtime';
+
 import AdminLayout from './Layouts/AdminLayout.vue';
 import Details from './Pages/Foundation/Details.vue';
 import DesignSystem from './Pages/Foundation/DesignSystem.vue';
