@@ -1,5 +1,6 @@
 <script setup>
 import { Head, useForm, usePage } from '@inertiajs/vue3';
+import PsdAlert from '../../Components/Feedback/PsdAlert.vue';
 import PsdButton from '../../Components/Actions/PsdButton.vue';
 import PsdField from '../../Components/Forms/PsdField.vue';
 import PsdInput from '../../Components/Forms/PsdInput.vue';
@@ -32,6 +33,8 @@ function submit() {
         </div>
         <h1 class="psd-auth__title">Sign in</h1>
         <p class="psd-auth__subtitle">Use your username or email and password.</p>
+
+        <PsdAlert v-if="page.props.flash?.status" variant="success" class="mb-3">{{ page.props.flash.status }}</PsdAlert>
 
         <form novalidate @submit.prevent="submit">
             <PsdField

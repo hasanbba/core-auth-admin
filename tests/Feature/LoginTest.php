@@ -40,6 +40,15 @@ class LoginTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_sign_out_returns_to_login_with_a_status_message(): void
+    {
+        $user = $this->makeUser('bob');
+
+        $this->actingAs($user)->post('/logout')
+            ->assertRedirect(route('login'))
+            ->assertSessionHas('status', 'You have been signed out.');
+    }
+
     private function makeUser(string $username = 'alice', string $password = 'correct-horse-1'): User
     {
         /** @var User $user */
