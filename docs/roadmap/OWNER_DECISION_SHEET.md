@@ -127,6 +127,17 @@ Related: HOST-01.
 
 ---
 
+### D8 host observations (2026-12-12, from the cPanel PHP Selector)
+
+These are observations for owner review. They are not decisions.
+
+- The domain runs PHP 8.4 (session.save_path points to the php84 path).
+- PHP-FPM is not yet confirmed. The PHP Selector did not show the handler. Confirm with the host, or from cPanel Options if available.
+- pdo_mysql is enabled (owner confirmed). The warning "pdo_mysql skipped as conflicting" appeared earlier, and no other conflicting extension was identified.
+- post_max_size is 8M while upload_max_filesize is 32M. PHP applies post_max_size to the whole request, so uploads above 8M (for example plugin packages) will fail. Owner to choose: raise post_max_size to at least 32M, or lower upload_max_filesize to 8M.
+- max_execution_time is 300000 seconds and max_input_time is 600000 seconds. These are unusually large for web requests. Owner to decide whether to lower them (for example to 60 to 120 seconds).
+- display_errors is off, which is correct for production.
+
 ## Gates that remain open regardless of these answers
 
 - PRE-01 acceptance, WEB-01 evidence, and PRE-02, PRE-03, PSD-010 gates.
