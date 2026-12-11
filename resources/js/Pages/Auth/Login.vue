@@ -4,6 +4,7 @@ import PsdAlert from '../../Components/Feedback/PsdAlert.vue';
 import PsdButton from '../../Components/Actions/PsdButton.vue';
 import PsdField from '../../Components/Forms/PsdField.vue';
 import PsdInput from '../../Components/Forms/PsdInput.vue';
+import PsdPasswordInput from '../../Components/Forms/PsdPasswordInput.vue';
 
 defineProps({
     title: { type: String, required: true },
@@ -62,10 +63,9 @@ function submit() {
                 required
             >
                 <template #default="slotProps">
-                    <PsdInput
+                    <PsdPasswordInput
                         v-bind="slotProps"
                         v-model="form.password"
-                        type="password"
                         autocomplete="current-password"
                         :required="true"
                         :disabled="form.processing"

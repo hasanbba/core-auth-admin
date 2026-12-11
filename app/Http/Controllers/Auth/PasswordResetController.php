@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Audit\AuditRecorder;
+use App\Auth\PasswordPolicy;
 use App\Http\Controllers\Controller;
 use App\Mail\PasswordResetLink;
 use App\Models\AccountIdentifier;
@@ -38,8 +39,10 @@ class PasswordResetController extends Controller
     /** Same message for known and unknown addresses. */
     private const REQUEST_NOTICE = 'If an account uses that email address, a password reset link has been sent.';
 
-    public function __construct(private readonly AuditRecorder $audit)
-    {
+    public function __construct(
+        private readonly AuditRecorder $audit,
+        private readonly PasswordPolicy $policy,
+    ) {
     }
 
     public function requestForm(): Response
@@ -106,9 +109,19 @@ class PasswordResetController extends Controller
 
     public function show(string $token): Response
     {
+        // The minimum depends on the account's level, so the page shows the rule for that account.
+        $record = PasswordResetToken::query()
+            ->where('token_hash', PasswordResetToken::hashToken($token))
+            ->first();
+
+        $user = $record === null ? null : User::query()->whereKey($record->user_id)->first();
+
         return Inertia::render('Auth/ResetPassword', [
             'title' => 'Reset password',
             'token' => $token,
+            'minimumPassword' => $user === null
+                ? PasswordPolicy::STANDARD_MINIMUM
+                : $this->policy->minimumFor($user),
         ]);
     }
 
@@ -116,7 +129,7 @@ class PasswordResetController extends Controller
     {
         $data = $request->validate([
             'token' => ['required', 'string', 'size:64', 'regex:/^[a-f0-9]{64}$/'],
-            'password' => ['required', 'string', 'min:12', 'max:1024', 'confirmed'],
+            'password' => ['required', 'string', 'max:'.PasswordPolicy::MAXIMUM, 'confirmed'],
         ]);
 
         $user = DB::transaction(function () use ($data): ?User {
@@ -136,6 +149,14 @@ class PasswordResetController extends Controller
 
             if ($user === null) {
                 return null;
+            }
+
+            // Checked here because the minimum depends on the account. Throwing rolls back
+            // the transaction, so the link remains usable for another attempt.
+            $problem = PasswordPolicy::problemWith($data['password'], $this->policy->minimumFor($user));
+
+            if ($problem !== null) {
+                throw ValidationException::withMessages(['password' => $problem]);
             }
 
             $user->setPassword($data['password']);

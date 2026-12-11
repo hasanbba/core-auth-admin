@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Audit\AuditRecorder;
+use App\Auth\PasswordPolicy;
 use App\Http\Controllers\Controller;
 use App\Models\AccountIdentifier;
 use App\Models\AccountPassword;
@@ -10,6 +11,7 @@ use App\Models\ResourceScope;
 use App\Models\Role;
 use App\Models\RoleAssignment;
 use App\Models\User;
+use App\Rules\PasswordStrength;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,8 +23,10 @@ use Inertia\Response;
 
 class UserController extends Controller
 {
-    public function __construct(private readonly AuditRecorder $audit)
-    {
+    public function __construct(
+        private readonly AuditRecorder $audit,
+        private readonly PasswordPolicy $policy,
+    ) {
     }
 
     public function index(): Response
@@ -51,6 +55,7 @@ class UserController extends Controller
     {
         return Inertia::render('Admin/Users/Create', [
             'title' => 'New user',
+            'minimumPassword' => $this->policy->minimumForNewAccount(),
         ]);
     }
 
@@ -60,7 +65,12 @@ class UserController extends Controller
             'display_name' => ['required', 'string', 'max:160'],
             'username' => ['required', 'string', 'min:3', 'max:64', 'regex:/^[A-Za-z0-9._-]+$/'],
             'email' => ['nullable', 'email', 'max:254'],
-            'password' => ['required', 'string', 'min:12', 'max:1024'],
+            'password' => [
+                'required',
+                'string',
+                'max:'.PasswordPolicy::MAXIMUM,
+                new PasswordStrength($this->policy->minimumForNewAccount()),
+            ],
         ]);
 
         $username = AccountIdentifier::canonicalize($data['username']);
@@ -137,6 +147,7 @@ class UserController extends Controller
             'statuses' => [User::STATUS_ACTIVE, 'disabled'],
             'canManage' => $request->user()->can('users.manage'),
             'canManageRoles' => $request->user()->can('roles.manage'),
+            'minimumPassword' => $this->policy->minimumFor($user),
         ]);
     }
 
@@ -176,7 +187,13 @@ class UserController extends Controller
         }
 
         $data = $request->validate([
-            'password' => ['required', 'string', 'min:12', 'max:1024', 'confirmed'],
+            'password' => [
+                'required',
+                'string',
+                'max:'.PasswordPolicy::MAXIMUM,
+                'confirmed',
+                new PasswordStrength($this->policy->minimumFor($user)),
+            ],
         ]);
 
         // The user must choose their own password at next sign-in, and every
@@ -200,13 +217,24 @@ class UserController extends Controller
         $role = Role::query()->findOrFail($data['role_id']);
         $scope = $this->globalScope();
 
+        $before = $this->policy->minimumFor($user);
+
         RoleAssignment::query()->updateOrCreate(
             ['user_id' => $user->id, 'role_id' => $role->id, 'scope_id' => $scope->id],
             ['status' => RoleAssignment::STATUS_ACTIVE, 'changed_at' => now()],
         );
 
+        // A higher password minimum applies now. The current password was set under the old
+        // minimum, so the user must choose a new one at next sign-in.
+        $raisesMinimum = $this->policy->minimumFor($user) > $before;
+
+        if ($raisesMinimum) {
+            AccountPassword::query()->where('user_id', $user->id)->update(['must_change' => true]);
+        }
+
         $this->audit->record($request->user(), 'role.assigned', 'user:'.$user->id, context: [
             'role_key' => $role->role_key,
+            'password_change_required' => $raisesMinimum,
         ]);
 
         return back()->with('status', "Role '{$role->role_key}' assigned.");

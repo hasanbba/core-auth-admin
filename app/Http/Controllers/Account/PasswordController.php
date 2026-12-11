@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Account;
 
 use App\Audit\AuditRecorder;
+use App\Auth\PasswordPolicy;
 use App\Http\Controllers\Controller;
+use App\Rules\PasswordStrength;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -16,14 +18,17 @@ use Inertia\Response;
  */
 class PasswordController extends Controller
 {
-    public function __construct(private readonly AuditRecorder $audit)
-    {
+    public function __construct(
+        private readonly AuditRecorder $audit,
+        private readonly PasswordPolicy $policy,
+    ) {
     }
 
-    public function edit(): Response
+    public function edit(Request $request): Response
     {
         return Inertia::render('Account/Password', [
             'title' => 'Change password',
+            'minimumPassword' => $this->policy->minimumFor($request->user()),
         ]);
     }
 
@@ -31,7 +36,14 @@ class PasswordController extends Controller
     {
         $data = $request->validate([
             'current_password' => ['required', 'string', 'max:1024'],
-            'password' => ['required', 'string', 'min:12', 'max:1024', 'confirmed', 'different:current_password'],
+            'password' => [
+                'required',
+                'string',
+                'max:'.PasswordPolicy::MAXIMUM,
+                'confirmed',
+                'different:current_password',
+                new PasswordStrength($this->policy->minimumFor($request->user())),
+            ],
         ], [
             'password.different' => 'The new password must be different from the current one.',
         ]);

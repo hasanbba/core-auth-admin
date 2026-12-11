@@ -2,11 +2,12 @@
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import PsdButton from '../../Components/Actions/PsdButton.vue';
 import PsdField from '../../Components/Forms/PsdField.vue';
-import PsdInput from '../../Components/Forms/PsdInput.vue';
+import PsdPasswordInput from '../../Components/Forms/PsdPasswordInput.vue';
 
 const props = defineProps({
     title: { type: String, required: true },
     token: { type: String, required: true },
+    minimumPassword: { type: Number, default: 8 },
 });
 
 const page = usePage();
@@ -33,7 +34,7 @@ function submit() {
             <span>{{ page.props.site?.name ?? 'Core administration' }}</span>
         </div>
         <h1 class="psd-auth__title">Choose a new password</h1>
-        <p class="psd-auth__subtitle">Use at least 12 characters. All other sessions will be signed out.</p>
+        <p class="psd-auth__subtitle">Use at least {{ minimumPassword }} characters. All other sessions will be signed out.</p>
 
         <div v-if="form.errors.token" class="alert alert-danger mb-3" role="alert">{{ form.errors.token }}</div>
 
@@ -45,10 +46,9 @@ function submit() {
                 required
             >
                 <template #default="slotProps">
-                    <PsdInput
+                    <PsdPasswordInput :minimum="minimumPassword"
                         v-bind="slotProps"
                         v-model="form.password"
-                        type="password"
                         autocomplete="new-password"
                         :required="true"
                         :disabled="form.processing"
@@ -62,10 +62,9 @@ function submit() {
                 required
             >
                 <template #default="slotProps">
-                    <PsdInput
+                    <PsdPasswordInput
                         v-bind="slotProps"
                         v-model="form.password_confirmation"
-                        type="password"
                         autocomplete="new-password"
                         :required="true"
                         :disabled="form.processing"

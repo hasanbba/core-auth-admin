@@ -4,10 +4,12 @@ import PsdAlert from '../../../Components/Feedback/PsdAlert.vue';
 import PsdButton from '../../../Components/Actions/PsdButton.vue';
 import PsdField from '../../../Components/Forms/PsdField.vue';
 import PsdInput from '../../../Components/Forms/PsdInput.vue';
+import PsdPasswordInput from '../../../Components/Forms/PsdPasswordInput.vue';
 import PsdSelect from '../../../Components/Forms/PsdSelect.vue';
 import { computed, ref } from 'vue';
 
 const props = defineProps({
+    minimumPassword: { type: Number, default: 8 },
     title: { type: String, required: true },
     user: { type: Object, required: true },
     roles: { type: Array, required: true },
@@ -101,12 +103,12 @@ function revokeRole(roleId) {
                 <form novalidate @submit.prevent="submitReset">
                     <PsdField id="reset_password" label="New password" :error="reset.errors.password" required>
                         <template #default="slotProps">
-                            <PsdInput v-bind="slotProps" v-model="reset.password" type="password" :required="true" :disabled="reset.processing" autocomplete="new-password" />
+                            <PsdPasswordInput :minimum="minimumPassword" v-bind="slotProps" v-model="reset.password" :required="true" :disabled="reset.processing" autocomplete="new-password" />
                         </template>
                     </PsdField>
                     <PsdField id="reset_password_confirmation" label="Confirm new password" :error="reset.errors.password_confirmation" required>
                         <template #default="slotProps">
-                            <PsdInput v-bind="slotProps" v-model="reset.password_confirmation" type="password" :required="true" :disabled="reset.processing" autocomplete="new-password" />
+                            <PsdPasswordInput v-bind="slotProps" v-model="reset.password_confirmation" :required="true" :disabled="reset.processing" autocomplete="new-password" />
                         </template>
                     </PsdField>
                     <PsdButton type="submit" variant="outline-danger" :loading="reset.processing" loading-label="Resetting">Reset password</PsdButton>

@@ -2,9 +2,10 @@
 import { Head, useForm } from '@inertiajs/vue3';
 import PsdButton from '../../Components/Actions/PsdButton.vue';
 import PsdField from '../../Components/Forms/PsdField.vue';
-import PsdInput from '../../Components/Forms/PsdInput.vue';
+import PsdPasswordInput from '../../Components/Forms/PsdPasswordInput.vue';
 
 defineProps({
+    minimumPassword: { type: Number, default: 8 },
     title: { type: String, required: true },
 });
 
@@ -28,7 +29,7 @@ function submit() {
         <div>
             <div class="psd-breadcrumb">Account</div>
             <h1 class="psd-page-header__title">{{ title }}</h1>
-            <p class="psd-page-header__description">Use at least 12 characters. You will stay signed in on this device.</p>
+            <p class="psd-page-header__description">Use at least {{ minimumPassword }} characters. You will stay signed in on this device.</p>
         </div>
     </header>
 
@@ -36,19 +37,19 @@ function submit() {
         <form novalidate @submit.prevent="submit">
             <PsdField id="current_password" label="Current password" :error="form.errors.current_password" required>
                 <template #default="slotProps">
-                    <PsdInput v-bind="slotProps" v-model="form.current_password" type="password" :required="true" :disabled="form.processing" autocomplete="current-password" />
+                    <PsdPasswordInput v-bind="slotProps" v-model="form.current_password" :required="true" :disabled="form.processing" autocomplete="current-password" />
                 </template>
             </PsdField>
 
             <PsdField id="password" label="New password" :error="form.errors.password" required>
                 <template #default="slotProps">
-                    <PsdInput v-bind="slotProps" v-model="form.password" type="password" :required="true" :disabled="form.processing" autocomplete="new-password" />
+                    <PsdPasswordInput :minimum="minimumPassword" v-bind="slotProps" v-model="form.password" :required="true" :disabled="form.processing" autocomplete="new-password" />
                 </template>
             </PsdField>
 
             <PsdField id="password_confirmation" label="Confirm new password" :error="form.errors.password_confirmation" required>
                 <template #default="slotProps">
-                    <PsdInput v-bind="slotProps" v-model="form.password_confirmation" type="password" :required="true" :disabled="form.processing" autocomplete="new-password" />
+                    <PsdPasswordInput v-bind="slotProps" v-model="form.password_confirmation" :required="true" :disabled="form.processing" autocomplete="new-password" />
                 </template>
             </PsdField>
 

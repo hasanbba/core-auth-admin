@@ -3,8 +3,10 @@ import { Head, Link, useForm } from '@inertiajs/vue3';
 import PsdButton from '../../../Components/Actions/PsdButton.vue';
 import PsdField from '../../../Components/Forms/PsdField.vue';
 import PsdInput from '../../../Components/Forms/PsdInput.vue';
+import PsdPasswordInput from '../../../Components/Forms/PsdPasswordInput.vue';
 
 defineProps({
+    minimumPassword: { type: Number, default: 8 },
     title: { type: String, required: true },
 });
 
@@ -53,9 +55,9 @@ function submit() {
                     <PsdInput v-bind="slotProps" v-model="form.email" type="email" :disabled="form.processing" autocomplete="off" />
                 </template>
             </PsdField>
-            <PsdField id="password" label="Initial password" :error="form.errors.password" help="At least 12 characters. The user can change it later." required>
+            <PsdField id="password" label="Initial password" :error="form.errors.password" help="The user can change it later." required>
                 <template #default="slotProps">
-                    <PsdInput v-bind="slotProps" v-model="form.password" type="password" :required="true" :disabled="form.processing" autocomplete="new-password" />
+                    <PsdPasswordInput :minimum="minimumPassword" v-bind="slotProps" v-model="form.password" :required="true" :disabled="form.processing" autocomplete="new-password" />
                 </template>
             </PsdField>
 
