@@ -51,14 +51,14 @@ final class PluginUninstaller
         $trash = $this->trashRoot.DIRECTORY_SEPARATOR.bin2hex(random_bytes(16));
         $trashedPlugin = $trash.DIRECTORY_SEPARATOR.'plugin';
 
-        if (! mkdir($trash, 0700, true) || ! rename($target, $trashedPlugin)) {
+        if (! mkdir($trash, 0700, true) || ! PluginFilesystem::renameFolder($target, $trashedPlugin)) {
             throw new RuntimeException('The plugin folder could not be moved.');
         }
 
         try {
             $version = $this->retain($plugin);
         } catch (Throwable $exception) {
-            rename($trashedPlugin, $target);
+            PluginFilesystem::renameFolder($trashedPlugin, $target);
             $this->removeTree($trash);
 
             throw $exception;
