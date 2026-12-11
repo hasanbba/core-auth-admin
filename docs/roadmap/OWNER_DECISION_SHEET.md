@@ -33,7 +33,7 @@ Question: approve these fields, or list the changes to add, remove or make requi
 
 Recommendation: approve the current fields, with `key` as the only identity and `version` as semver-like. Add a `requires` section for Core version and dependencies only when dependency checks (PL-01) are approved.
 
-Owner answer: ______________________________
+Owner answer (2026-12-12): Approved as listed. The current fields are accepted, and `requires` is deferred until PL-01 is approved.
 
 ---
 
@@ -63,9 +63,9 @@ Recommendation: defer any proposal that adds a table or column until the existin
 
 | Proposal | Accept / defer / reject |
 |---|---|
-| DB-A01 | ______________ |
-| DB-A02 | ______________ |
-| DB-A03 | ______________ |
+| DB-A01 | Defer (owner, 2026-12-12) |
+| DB-A02 | Defer (owner, 2026-12-12) |
+| DB-A03 | Defer (owner, 2026-12-12) |
 
 ---
 
@@ -89,9 +89,9 @@ Related: DES-02, OD-003, OD-004, OD-028.
 |---|---|---|
 | Login identifiers | Username or email with password (OD-003 approved) | ______ |
 | Email and username uniqueness | Normalize before the uniqueness check; trim and lowercase (OD-028) | ______ |
-| Public self-registration | Disabled. Accounts are created by an administrator or by invitation (OD-004) | ______ |
-| Login lockout | 5 failed attempts per identity and 20 per IP in 15 minutes | ______ |
-| Password length | 15 to 128 characters (the proposal). The current code uses a 12-character minimum; this must be aligned | ______ |
+| Public self-registration | Disabled. Accounts are created by an administrator or by invitation (OD-004) | Disabled (owner, 2026-12-12) |
+| Login lockout | 5 failed attempts per identity and 20 per IP in 15 minutes | Keep the current code: 5 failed attempts per account and 30 per IP in 15 minutes (owner, 2026-12-12). This differs from the recommendation. |
+| Password length | 15 to 128 characters (the proposal). The current code uses a 12-character minimum; this must be aligned | Role-based minimums: 15 Super Admin, 12 administrator-level, 8 others; maximum 128 (owner, 2026-12-12). Implemented in commit 3c14d10. |
 | Forgot-password link lifetime | 60 minutes, single use | ______ |
 | Session lifetime | To be set by owner | ______ |
 | Remember-me | Off | ______ |
