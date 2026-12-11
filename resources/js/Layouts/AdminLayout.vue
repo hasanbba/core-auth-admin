@@ -33,6 +33,22 @@ watch(flashStatus, () => { flashDismissed.value = false; });
 const overview = computed(() => navigation.value.home);
 const currentUser = computed(() => page.props.auth?.user ?? null);
 
+/* The account dropdown is a native <details>, which stays open until its summary is clicked.
+   Close it on any click outside it, and on Escape. */
+const userMenu = ref(null);
+
+function closeUserMenu() {
+    if (userMenu.value?.open) userMenu.value.open = false;
+}
+
+function onDocumentPointerDown(event) {
+    if (userMenu.value?.open && !userMenu.value.contains(event.target)) closeUserMenu();
+}
+
+function onDocumentKeydown(event) {
+    if (event.key === 'Escape') closeUserMenu();
+}
+
 function initials(name) {
     return name.split(' ').filter(Boolean).slice(0, 2).map((part) => part[0].toUpperCase()).join('');
 }
@@ -88,6 +104,8 @@ let stopVisitListener;
 onMounted(() => {
     desktop.addEventListener('change', updateViewport);
     colorScheme.addEventListener('change', updateTheme);
+    document.addEventListener('pointerdown', onDocumentPointerDown);
+    document.addEventListener('keydown', onDocumentKeydown);
     stopVisitListener = router.on('navigate', async (event) => {
         if (event.detail.type === 'initial') {
             return;
@@ -101,6 +119,8 @@ onMounted(() => {
 
 onUnmounted(() => {
     desktop.removeEventListener('change', updateViewport);
+    document.removeEventListener('pointerdown', onDocumentPointerDown);
+    document.removeEventListener('keydown', onDocumentKeydown);
     colorScheme.removeEventListener('change', updateTheme);
     stopVisitListener?.();
 });
@@ -140,7 +160,7 @@ onUnmounted(() => {
                         <option value="dark">Dark</option>
                     </select>
                 </label>
-                <details v-if="currentUser" class="shell-user">
+                <details v-if="currentUser" ref="userMenu" class="shell-user">
                     <summary class="shell-user__summary">
                         <span class="psd-avatar" aria-hidden="true">{{ initials(currentUser.display_name) }}</span>
                         <span class="shell-user__name">{{ currentUser.display_name }}</span>
