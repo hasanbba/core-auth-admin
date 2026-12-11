@@ -81,6 +81,21 @@ final class PluginAssets
     }
 
     /**
+     * Page names (file names without .js) published for this version, or an empty list.
+     *
+     * @return list<string>
+     */
+    public function pageNames(string $key, string $version): array
+    {
+        $list = $this->readList($this->directory($key, $version));
+
+        return $list === null ? [] : array_values(array_map(
+            fn (string $name): string => substr($name, 0, -3),
+            array_keys($list),
+        ));
+    }
+
+    /**
      * Path of a published file that is listed for this version and still matches its
      * recorded hash, or null when it must not be served.
      */

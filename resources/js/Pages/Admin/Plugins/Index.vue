@@ -1,5 +1,5 @@
 <script setup>
-import { Head, router, useForm, usePage } from '@inertiajs/vue3';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import PsdBadge from '../../../Components/Feedback/PsdBadge.vue';
 import PsdButton from '../../../Components/Actions/PsdButton.vue';
@@ -281,6 +281,11 @@ function uninstall(plugin) {
                             <li v-for="error in plugin.errors" :key="error">{{ error }}</li>
                         </ul>
                         <span v-else class="text-body-secondary">{{ plugin.description ?? 'No description.' }}</span>
+                        <ul v-if="plugin.pages && plugin.pages.length > 0" class="list-unstyled small mt-2 mb-0">
+                            <li v-for="page in plugin.pages" :key="page">
+                                <Link :href="`/admin/plugin-pages/${plugin.key}/${page}`">Open {{ page }}</Link>
+                            </li>
+                        </ul>
                         <p v-if="isRetained(plugin)" class="small mt-2 mb-0">
                             To reinstall, verify the same package above and install it as inactive. The same version
                             with the same package, or a newer version, is accepted. Nothing is activated.

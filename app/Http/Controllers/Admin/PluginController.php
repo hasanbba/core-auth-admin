@@ -47,6 +47,13 @@ class PluginController extends Controller
 
             $entry['intent'] = $row?->administrative_intent ?? ($entry['key'] !== null ? Plugin::INTENT_DISABLED : null);
             $entry['state'] = $row?->technical_state;
+            $entry['pages'] = [];
+
+            // Only an active, enabled plugin with a verified version offers page links.
+            if ($entry['key'] !== null && $entry['state'] === Plugin::STATE_ACTIVE
+                && $entry['intent'] === Plugin::INTENT_ENABLED && $entry['version'] !== null) {
+                $entry['pages'] = $this->pluginAssets()->pageNames($entry['key'], $entry['version']);
+            }
 
             return $entry;
         }, $entries);

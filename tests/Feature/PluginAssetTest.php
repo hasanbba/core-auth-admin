@@ -166,6 +166,35 @@ class PluginAssetTest extends TestCase
         $this->assertFileDoesNotExist(dirname($this->publishedFile()).DIRECTORY_SEPARATOR.'plugin.json');
     }
 
+    public function test_plugins_page_lists_pages_only_for_an_active_enabled_plugin(): void
+    {
+        $this->installPlugin();
+
+        $this->actingAs($this->admin)
+            ->get('/admin/plugins')
+            ->assertInertia(fn ($page) => $page
+                ->where('plugins.0.pages', [])
+            );
+
+        $this->enableAndActivate();
+
+        $this->actingAs($this->admin)
+            ->get('/admin/plugins')
+            ->assertInertia(fn ($page) => $page
+                ->where('plugins.0.pages', ['page'])
+            );
+
+        $this->actingAs($this->admin)
+            ->patch('/admin/plugins/branch-tools/intent', ['intent' => Plugin::INTENT_DISABLED])
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($this->admin)
+            ->get('/admin/plugins')
+            ->assertInertia(fn ($page) => $page
+                ->where('plugins.0.pages', [])
+            );
+    }
+
     public function test_active_plugin_serves_its_asset_with_immutable_caching(): void
     {
         $this->installPlugin();
