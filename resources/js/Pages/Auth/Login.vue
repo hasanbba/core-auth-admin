@@ -1,0 +1,82 @@
+<script setup>
+import { Head, useForm } from '@inertiajs/vue3';
+import PsdButton from '../../Components/Actions/PsdButton.vue';
+import PsdField from '../../Components/Forms/PsdField.vue';
+import PsdInput from '../../Components/Forms/PsdInput.vue';
+
+defineProps({
+    title: { type: String, required: true },
+});
+
+const form = useForm({
+    login: '',
+    password: '',
+});
+
+function submit() {
+    form.post('/login', {
+        onFinish: () => form.reset('password'),
+    });
+}
+</script>
+
+<template>
+    <Head :title="title" />
+    <main class="psd-auth">
+      <div class="psd-auth__card">
+        <div class="psd-auth__brand">
+            <span class="psd-auth__mark" aria-hidden="true">C</span>
+            <span>Core administration</span>
+        </div>
+        <h1 class="psd-auth__title">Sign in</h1>
+        <p class="psd-auth__subtitle">Use your username or email and password.</p>
+
+        <form novalidate @submit.prevent="submit">
+            <PsdField
+                id="login"
+                label="Username or email"
+                :error="form.errors.login"
+                required
+            >
+                <template #default="slotProps">
+                    <PsdInput
+                        v-bind="slotProps"
+                        v-model="form.login"
+                        type="text"
+                        autocomplete="username"
+                        :required="true"
+                        :disabled="form.processing"
+                    />
+                </template>
+            </PsdField>
+
+            <PsdField
+                id="password"
+                label="Password"
+                :error="form.errors.password"
+                required
+            >
+                <template #default="slotProps">
+                    <PsdInput
+                        v-bind="slotProps"
+                        v-model="form.password"
+                        type="password"
+                        autocomplete="current-password"
+                        :required="true"
+                        :disabled="form.processing"
+                    />
+                </template>
+            </PsdField>
+
+            <PsdButton
+                type="submit"
+                block
+                :loading="form.processing"
+                loading-label="Signing in"
+            >
+                Sign in
+            </PsdButton>
+        </form>
+      </div>
+    </main>
+</template>

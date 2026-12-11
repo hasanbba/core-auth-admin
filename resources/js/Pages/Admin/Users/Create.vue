@@ -1,0 +1,68 @@
+<script setup>
+import { Head, Link, useForm } from '@inertiajs/vue3';
+import PsdButton from '../../../Components/Actions/PsdButton.vue';
+import PsdField from '../../../Components/Forms/PsdField.vue';
+import PsdInput from '../../../Components/Forms/PsdInput.vue';
+
+defineProps({
+    title: { type: String, required: true },
+});
+
+const form = useForm({
+    display_name: '',
+    username: '',
+    email: '',
+    password: '',
+});
+
+function submit() {
+    form.post('/admin/users', {
+        onFinish: () => form.reset('password'),
+    });
+}
+</script>
+
+<template>
+    <Head :title="title" />
+
+    <header class="psd-page-header">
+        <div>
+            <div class="psd-breadcrumb"><Link href="/admin/users">Users</Link> / New</div>
+            <h1 class="psd-page-header__title">{{ title }}</h1>
+            <p class="psd-page-header__description">The user can sign in with the username or email below.</p>
+        </div>
+    </header>
+
+    <div class="psd-panel col-lg-7 px-4 py-4 psd-form">
+        <form novalidate @submit.prevent="submit">
+            <h2 class="psd-panel__title">Profile</h2>
+            <PsdField id="display_name" label="Display name" :error="form.errors.display_name" required>
+                <template #default="slotProps">
+                    <PsdInput v-bind="slotProps" v-model="form.display_name" :required="true" :disabled="form.processing" />
+                </template>
+            </PsdField>
+
+            <h2 class="psd-panel__title mt-4">Sign-in</h2>
+            <PsdField id="username" label="Username" :error="form.errors.username" help="3–64 characters: letters, digits, dot, dash, underscore." required>
+                <template #default="slotProps">
+                    <PsdInput v-bind="slotProps" v-model="form.username" :required="true" :disabled="form.processing" autocomplete="off" />
+                </template>
+            </PsdField>
+            <PsdField id="email" label="Email (optional)" :error="form.errors.email">
+                <template #default="slotProps">
+                    <PsdInput v-bind="slotProps" v-model="form.email" type="email" :disabled="form.processing" autocomplete="off" />
+                </template>
+            </PsdField>
+            <PsdField id="password" label="Initial password" :error="form.errors.password" help="At least 12 characters. The user can change it later." required>
+                <template #default="slotProps">
+                    <PsdInput v-bind="slotProps" v-model="form.password" type="password" :required="true" :disabled="form.processing" autocomplete="new-password" />
+                </template>
+            </PsdField>
+
+            <div class="d-flex gap-2 pt-2">
+                <PsdButton type="submit" :loading="form.processing" loading-label="Saving">Create user</PsdButton>
+                <Link href="/admin/users" class="btn btn-outline-secondary">Cancel</Link>
+            </div>
+        </form>
+    </div>
+</template>

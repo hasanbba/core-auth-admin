@@ -1,5 +1,10 @@
 <?php
 
+use App\Http\Controllers\Account\PasswordController;
+use App\Http\Controllers\Admin\AuditController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Middleware\EnforcePasswordChange;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RequirePrivateFrontendPreview;
 use Illuminate\Support\Facades\Route;
@@ -7,6 +12,46 @@ use Inertia\Inertia;
 
 Route::get('/', function () {
     return view('welcome');
+});
+
+Route::middleware(['guest', HandleInertiaRequests::class])->group(function (): void {
+    Route::get('/login', [LoginController::class, 'create'])->name('login');
+    Route::post('/login', [LoginController::class, 'store'])->name('login.store');
+});
+
+Route::middleware(['auth', EnforcePasswordChange::class, HandleInertiaRequests::class])->group(function (): void {
+    Route::get('/dashboard', fn () => Inertia::render('Admin/Dashboard', [
+        'title' => 'Dashboard',
+    ]))->name('dashboard');
+
+    Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+
+    Route::get('/account/password', [PasswordController::class, 'edit'])->name('account.password.edit');
+    Route::put('/account/password', [PasswordController::class, 'update'])->name('account.password.update');
+
+    Route::get('/admin/audit', [AuditController::class, 'index'])
+        ->middleware('can:audit.view')->name('admin.audit.index');
+
+    Route::prefix('admin/users')->name('admin.users.')->group(function (): void {
+        Route::get('/', [UserController::class, 'index'])
+            ->middleware('can:users.view')->name('index');
+
+        // Declared before {user} so "create" is not read as a user id.
+        Route::middleware('can:users.manage')->group(function (): void {
+            Route::get('/create', [UserController::class, 'create'])->name('create');
+            Route::post('/', [UserController::class, 'store'])->name('store');
+            Route::patch('/{user}', [UserController::class, 'update'])->name('update');
+            Route::put('/{user}/password', [UserController::class, 'resetPassword'])->name('password.reset');
+        });
+
+        Route::get('/{user}', [UserController::class, 'show'])
+            ->middleware('can:users.view')->name('show');
+
+        Route::middleware('can:roles.manage')->group(function (): void {
+            Route::post('/{user}/roles', [UserController::class, 'grantRole'])->name('roles.grant');
+            Route::delete('/{user}/roles/{role}', [UserController::class, 'revokeRole'])->name('roles.revoke');
+        });
+    });
 });
 
 Route::prefix('foundation')->name('foundation.')

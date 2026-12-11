@@ -1,0 +1,299 @@
+/*
+ * Premium administration styling layer.
+ *
+ * Built only from design tokens (tokens.css) so light and dark appearance stay
+ * consistent. Loaded after shell.css so it refines the accepted shell without
+ * changing its structure or behaviour.
+ */
+
+/* Brand accent for Bootstrap primary controls. */
+.btn-primary {
+    --bs-btn-bg: var(--psd-accent);
+    --bs-btn-border-color: var(--psd-accent);
+    --bs-btn-hover-bg: var(--psd-accent-hover);
+    --bs-btn-hover-border-color: var(--psd-accent-hover);
+    --bs-btn-active-bg: var(--psd-accent-hover);
+    --bs-btn-active-border-color: var(--psd-accent-hover);
+    --bs-btn-disabled-bg: var(--psd-accent);
+    --bs-btn-disabled-border-color: var(--psd-accent);
+    --bs-btn-color: var(--psd-accent-contrast);
+    --bs-btn-hover-color: var(--psd-accent-contrast);
+    --bs-btn-active-color: var(--psd-accent-contrast);
+    --bs-btn-font-weight: var(--psd-font-weight-medium);
+    --bs-btn-border-radius: var(--psd-radius-sm);
+    box-shadow: var(--psd-elevation-1);
+}
+
+.btn-outline-secondary,
+.btn-outline-primary,
+.btn-outline-danger {
+    --bs-btn-border-radius: var(--psd-radius-sm);
+    --bs-btn-font-weight: var(--psd-font-weight-medium);
+}
+
+.foundation-content {
+    max-inline-size: 1120px;
+    padding-block: var(--psd-space-6) var(--psd-space-7);
+    padding-inline: var(--psd-space-6);
+}
+
+@media (max-width: 991.98px) {
+    .foundation-content {
+        padding-inline: var(--psd-space-4);
+    }
+}
+
+/* Page heading block: title, muted description and actions on one line. */
+.psd-page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--psd-space-4);
+    margin-block-end: var(--psd-space-5);
+    padding-block-end: var(--psd-space-4);
+    border-block-end: var(--psd-border-width) solid var(--psd-border);
+}
+
+.psd-page-header__title {
+    margin: 0;
+    font-size: var(--psd-font-size-2xl);
+    font-weight: var(--psd-font-weight-semibold);
+    line-height: var(--psd-line-height-tight);
+    letter-spacing: -0.01em;
+    color: var(--psd-text);
+}
+
+.psd-page-header__description {
+    margin: var(--psd-space-1) 0 0;
+    font-size: var(--psd-font-size-sm);
+    color: var(--psd-text-muted);
+}
+
+.psd-breadcrumb {
+    margin-block-end: var(--psd-space-2);
+    font-size: var(--psd-font-size-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--psd-text-muted);
+}
+
+.psd-breadcrumb a {
+    color: var(--psd-text-muted);
+    text-decoration: none;
+}
+
+.psd-breadcrumb a:hover {
+    color: var(--psd-accent);
+}
+
+/* Surface card used for every content block. */
+.psd-panel {
+    background: var(--psd-surface);
+    border: var(--psd-border-width) solid var(--psd-border);
+    border-radius: var(--psd-radius-md);
+    box-shadow: var(--psd-elevation-1);
+    padding: var(--psd-space-5);
+    margin-block-end: var(--psd-space-5);
+}
+
+.psd-panel__title {
+    margin: 0 0 var(--psd-space-3);
+    font-size: var(--psd-font-size-md);
+    font-weight: var(--psd-font-weight-semibold);
+    color: var(--psd-text);
+}
+
+/* Data table. */
+.psd-table-wrap {
+    background: var(--psd-surface);
+    border: var(--psd-border-width) solid var(--psd-border);
+    border-radius: var(--psd-radius-md);
+    box-shadow: var(--psd-elevation-1);
+    overflow: hidden;
+}
+
+.psd-table {
+    margin: 0;
+    font-size: var(--psd-font-size-sm);
+}
+
+.psd-table thead th {
+    background: var(--psd-surface-sunken);
+    border-block-end: var(--psd-border-width) solid var(--psd-border);
+    font-size: var(--psd-font-size-xs);
+    font-weight: var(--psd-font-weight-semibold);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--psd-text-muted);
+    padding-block: var(--psd-space-3);
+    vertical-align: middle;
+}
+
+.psd-table tbody td {
+    padding-block: var(--psd-space-3);
+    vertical-align: middle;
+    border-color: var(--psd-border);
+    color: var(--psd-text);
+}
+
+.psd-table tbody tr {
+    transition: background-color var(--psd-motion-fast) var(--psd-motion-easing);
+}
+
+.psd-table tbody tr:hover {
+    background: var(--psd-surface-hover);
+}
+
+.psd-table a {
+    font-weight: var(--psd-font-weight-medium);
+    color: var(--psd-text);
+    text-decoration: none;
+}
+
+.psd-table a:hover {
+    color: var(--psd-accent);
+}
+
+.psd-avatar {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    margin-inline-end: var(--psd-space-2);
+    border-radius: var(--psd-radius-pill);
+    background: var(--psd-accent-subtle);
+    color: var(--psd-accent);
+    font-size: var(--psd-font-size-xs);
+    font-weight: var(--psd-font-weight-bold);
+    vertical-align: middle;
+}
+
+/* Status pill. */
+.psd-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--psd-space-1);
+    padding: 0.125rem 0.625rem;
+    border-radius: var(--psd-radius-pill);
+    font-size: var(--psd-font-size-xs);
+    font-weight: var(--psd-font-weight-medium);
+    text-transform: capitalize;
+    background: var(--psd-neutral-subtle);
+    color: var(--psd-neutral);
+}
+
+.psd-pill::before {
+    content: '';
+    inline-size: 0.45rem;
+    block-size: 0.45rem;
+    border-radius: var(--psd-radius-pill);
+    background: currentColor;
+}
+
+.psd-pill--success {
+    background: var(--psd-success-subtle);
+    color: var(--psd-success);
+}
+
+.psd-pill--danger {
+    background: var(--psd-danger-subtle);
+    color: var(--psd-danger);
+}
+
+.psd-pill--warning {
+    background: var(--psd-warning-subtle);
+    color: var(--psd-warning);
+}
+
+/* Definition list used for identifiers and details. */
+.psd-details {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: var(--psd-space-2) var(--psd-space-5);
+    margin: 0;
+}
+
+.psd-details dt {
+    font-size: var(--psd-font-size-sm);
+    font-weight: var(--psd-font-weight-regular);
+    color: var(--psd-text-muted);
+}
+
+.psd-details dd {
+    margin: 0;
+    font-weight: var(--psd-font-weight-medium);
+    color: var(--psd-text);
+}
+
+/* Form fields inside panels. */
+.psd-form .form-control,
+.psd-form .form-select {
+    border-color: var(--psd-border-strong);
+    border-radius: var(--psd-radius-sm);
+}
+
+.psd-form .form-control:focus,
+.psd-form .form-select:focus {
+    border-color: var(--psd-accent);
+    box-shadow: 0 0 0 var(--psd-focus-width) var(--psd-accent-subtle);
+}
+
+.psd-empty {
+    padding: var(--psd-space-6) var(--psd-space-4);
+    text-align: center;
+    color: var(--psd-text-muted);
+}
+
+/* Centered sign-in card. */
+.psd-auth {
+    min-block-size: 100vh;
+    display: grid;
+    place-items: center;
+    padding: var(--psd-space-5);
+    background:
+        radial-gradient(60rem 30rem at 50% -10%, var(--psd-accent-subtle), transparent 70%),
+        var(--psd-surface-sunken);
+}
+
+.psd-auth__card {
+    inline-size: 100%;
+    max-inline-size: 26rem;
+    background: var(--psd-surface);
+    border: var(--psd-border-width) solid var(--psd-border);
+    border-radius: var(--psd-radius-lg);
+    box-shadow: var(--psd-elevation-2);
+    padding: var(--psd-space-6);
+}
+
+.psd-auth__brand {
+    display: flex;
+    align-items: center;
+    gap: var(--psd-space-2);
+    margin-block-end: var(--psd-space-5);
+    font-weight: var(--psd-font-weight-semibold);
+    color: var(--psd-text);
+}
+
+.psd-auth__mark {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    border-radius: var(--psd-radius-sm);
+    background: var(--psd-accent);
+    color: var(--psd-accent-contrast);
+    font-weight: var(--psd-font-weight-bold);
+}
+
+.psd-auth__title {
+    margin: 0 0 var(--psd-space-1);
+    font-size: var(--psd-font-size-xl);
+    font-weight: var(--psd-font-weight-semibold);
+}
+
+.psd-auth__subtitle {
+    margin: 0 0 var(--psd-space-5);
+    font-size: var(--psd-font-size-sm);
+    color: var(--psd-text-muted);
+}

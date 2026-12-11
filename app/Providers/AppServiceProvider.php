@@ -2,6 +2,11 @@
 
 namespace App\Providers;
 
+use App\Auth\PsdUserProvider;
+use App\Authorization\Authorizer;
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +24,15 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        Auth::provider('psd', fn ($app, array $config) => new PsdUserProvider());
+
+        // Every capability check ("can:users.view", Gate::allows(...)) goes through the Authorizer.
+        Gate::before(function (?User $user, string $ability): ?bool {
+            if ($user === null) {
+                return null;
+            }
+
+            return app(Authorizer::class)->can($user, $ability) ? true : null;
+        });
     }
 }

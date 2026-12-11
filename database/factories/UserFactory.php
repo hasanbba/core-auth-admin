@@ -2,6 +2,8 @@
 
 namespace Database\Factories;
 
+use App\Models\AccountIdentifier;
+use App\Models\AccountPassword;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -12,34 +14,50 @@ use Illuminate\Support\Str;
  */
 class UserFactory extends Factory
 {
-    /**
-     * The current password being used by the factory.
-     */
-    protected static ?string $password;
+    protected $model = User::class;
 
     /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
+     * Creates a user with an active username, email and password, as the
+     * application expects. Use for tests and local data only.
      */
     public function definition(): array
     {
         return [
-            'name' => fake()->name(),
-            'email' => fake()->unique()->safeEmail(),
-            'email_verified_at' => now(),
-            'password' => static::$password ??= Hash::make('password'),
-            'remember_token' => Str::random(10),
+            'display_name' => fake()->name(),
+            'status' => User::STATUS_ACTIVE,
         ];
     }
 
     /**
-     * Indicate that the model's email address should be unverified.
+     * Attach a username, email and password, with the password given (default 'password').
      */
-    public function unverified(): static
+    public function withCredentials(?string $username = null, string $password = 'password'): static
     {
-        return $this->state(fn (array $attributes) => [
-            'email_verified_at' => null,
-        ]);
+        return $this->afterCreating(function (User $user) use ($username, $password): void {
+            $username ??= Str::lower(Str::random(10));
+            $email = $username.'@example.test';
+
+            foreach ([
+                [AccountIdentifier::KIND_USERNAME, $username],
+                [AccountIdentifier::KIND_EMAIL, $email],
+            ] as [$kind, $value]) {
+                $canonical = AccountIdentifier::canonicalize($value);
+
+                AccountIdentifier::query()->create([
+                    'user_id' => $user->id,
+                    'kind' => $kind,
+                    'display_value' => $value,
+                    'canonical_value' => $canonical,
+                    'reserved_value' => $canonical,
+                    'status' => AccountIdentifier::STATUS_ACTIVE,
+                ]);
+            }
+
+            AccountPassword::query()->create([
+                'user_id' => $user->id,
+                'password_hash' => Hash::make($password),
+                'changed_at' => now(),
+            ]);
+        });
     }
 }
