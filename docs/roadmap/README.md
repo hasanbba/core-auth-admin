@@ -79,6 +79,27 @@ The Project Owner accepted DEV-LOCAL-03/R1 with documented limitations and autho
 
 The read-only assessment recorded 8 PASS and 5 PARTIAL criteria. It identified two exact file collisions, preserved all destination-only files, and left effective ACL, Apache identity, volume identity and HTTP exposure limitations open. A temporary in-workspace inventory artifact was created and removed; see the report for the deviation. No integration or readiness gate change occurred. Review the [assessment report](dev-int-01/DEV_INT_01_ASSESSMENT_REPORT.md), [focused owner checks](dev-int-01/OWNER_READ_ONLY_COMMANDS.md), and [proposed DEV-INT-02 runbook](dev-int-01/DEV_INT_02_PROPOSED_RUNBOOK.md).
 
+### Approved development roadmap — phase progress (two columns)
+
+Column A is the estimated share of the phase's code that exists in the repository. It is an engineering estimate, not an acceptance. Column B lists the tasks the [task register](TASK_REGISTER.md) records as accepted by the owner. A phase can show a high Column A with nothing in Column B, because implementation and owner acceptance are separate statuses.
+
+| No | Phase | A. Code present (estimate) | B. Owner-accepted tasks (per register) |
+|---|---|---|---|
+| 1 | Project Planning & Environment Verification | 85% | ENV-01 (with downstream conditions). PRE-01 is partial, acceptance pending. PRE-02, PRE-03 blocked. |
+| 2 | Laravel Installation & Project Structure | 100% | None for PSD-010 (blocked) or PSD-011 (blocked). PSD-013 accepted, which covers the Vue/Inertia foundation. Owner confirmation of the 100% is needed. |
+| 3 | SPA Admin Panel & Design System | 86% | PSD-013, UI-01, UI-02 (bounded shell). UI-03 blocked. |
+| 4 | Authentication, User Management & RBAC | 55% | DB-01 (migrations) only. CORE-01 to CORE-05 and V-CORE blocked. Self-service forgot password not implemented. |
+| 5 | Core System Modules | 30% | None. UI-03 and MOD-01 to MOD-03 blocked. |
+| 6 | Plugin Management Engine | 40% | None. PL-01 to PL-06 and V-PLUGIN blocked. DEC-014 gate open; POC-RUN blocked. |
+| 7 | Advanced CRUD Engine | 5% | None. CRUD-D to V-CRUD blocked. |
+| 8 | Branch Management Plugin | 10% | None. Design and SRS only. BR-01, BR-02, V-BR blocked. |
+| 9 | Security, Testing & Optimization | 25% | None. SEC-01, SEC-REL, V-CORE blocked. Key rotation not implemented. |
+| 10 | Theme Management Engine | 5% | None. PUB-D and PUB-01 blocked. |
+| 11 | Public Frontend Development | 5% | None. Private preview only. PUB-D and PUB-01 blocked. |
+| 12 | Licensing, Updates & Commercial Deployment | 10% | None. LIC-D to ENT-01, HOST-01, REL-01 blocked. |
+
+Basis for Column A: code, routes, tests and the current task register as read on 2026-12-12. The main gaps are listed in Column B and in the table notes above. Column A values are reviewed when the register changes.
+
 ### Current private-development handoff
 
 The authoritative private development workspace is C:\newserver\projects\psd. Run workspace-relative commands from this root. Both original trees remain preserved.
