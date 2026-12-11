@@ -58,3 +58,6 @@ Thumbs.db
 # PoC plugin build output (rebuilt from source)
 /poc/*/dist
 /poc/out/
+
+# Installed plugin folders are runtime data, not source
+/plugins/
