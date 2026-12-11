@@ -21,6 +21,23 @@ class LoginTest extends TestCase
         }
 
         parent::setUp();
+
+        // Rate-limit counters live in the cache; start every test from zero.
+        \Illuminate\Support\Facades\Cache::flush();
+    }
+
+    public function test_repeated_failures_pause_sign_in_even_with_correct_password(): void
+    {
+        $this->makeUser('alice');
+
+        for ($attempt = 0; $attempt < 5; $attempt++) {
+            $this->post('/login', ['login' => 'alice', 'password' => 'wrong-password']);
+        }
+
+        $this->post('/login', ['login' => 'alice', 'password' => 'correct-horse-1'])
+            ->assertSessionHasErrors('login');
+
+        $this->assertGuest();
     }
 
     private function makeUser(string $username = 'alice', string $password = 'correct-horse-1'): User
