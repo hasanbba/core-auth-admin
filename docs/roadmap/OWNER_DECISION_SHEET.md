@@ -19,7 +19,7 @@ Questions:
 
 Recommendation: separate keys for plugin publishers and for licensing. Keep private signing material with the issuer, outside client installations and databases. Allow a 30-day overlap after rotation. Maintain an emergency revocation list that clients check.
 
-Owner answer: ______________________________
+Owner answer (2026-12-12): Rotate once a year, with a 30-day overlap after rotation. Questions 3 to 5 (custody, emergency revocation, key separation) are not yet answered.
 
 ---
 
@@ -49,7 +49,7 @@ Questions:
 
 Recommendation: install only from an explicit allowlist of publishers. Each publisher holds its own key. Withdrawal disables the publisher and deactivates its installed plugins, with an audit record. Keep Ed25519.
 
-Owner answer: ______________________________
+Owner answer (2026-12-12): Use an explicit allowlist of trusted publishers. Questions 2 to 4 (key holders, withdrawal, algorithm) are not yet answered.
 
 ---
 
@@ -93,8 +93,8 @@ Related: DES-02, OD-003, OD-004, OD-028.
 | Login lockout | 5 failed attempts per identity and 20 per IP in 15 minutes | Keep the current code: 5 failed attempts per account and 30 per IP in 15 minutes (owner, 2026-12-12). This differs from the recommendation. |
 | Password length | 15 to 128 characters (the proposal). The current code uses a 12-character minimum; this must be aligned | Role-based minimums: 15 Super Admin, 12 administrator-level, 8 others; maximum 128 (owner, 2026-12-12). Implemented in commit 3c14d10. |
 | Forgot-password link lifetime | 60 minutes, single use | ______ |
-| Session lifetime | To be set by owner | ______ |
-| Remember-me | Off | ______ |
+| Session lifetime | To be set by owner | 2 hours (owner, 2026-12-12). Confirm whether this is an idle timeout or an absolute limit. |
+| Remember-me | Off | Off (owner, 2026-12-12) |
 | Multi-factor authentication | Not in the first release; plan for later | ______ |
 
 ---
@@ -105,11 +105,11 @@ Related: DES-03, OD-001, OD-002, OD-006.
 
 | Topic | Recommendation | Owner answer |
 |---|---|---|
-| Super Admin boundary (OD-001) | Protected framework role. No break-glass access until approved | ______ |
+| Super Admin boundary (OD-001) | Protected framework role. No break-glass access until approved | Accepted as proposed (owner, 2026-12-12) |
 | Client administrator boundary (OD-002) | Configurable capabilities within the installation, never framework privileges | ______ |
 | Role disabled or removed (OD-006) | Immediate revocation, as already approved (PSD-003-R2) | ______ |
-| Last Super Admin | Cannot be removed or disabled | ______ |
-| Hidden developer access | Not allowed by default | ______ |
+| Last Super Admin | Cannot be removed or disabled | Accepted as proposed (owner, 2026-12-12) |
+| Hidden developer access | Not allowed by default | Accepted as proposed (owner, 2026-12-12) |
 
 ---
 
