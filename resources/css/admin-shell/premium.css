@@ -845,3 +845,16 @@
 .psd-preview-list dd {
     margin: 0;
 }
+
+/* Zebra rows. Styles apply to the cells because Bootstrap paints cell backgrounds above the row. */
+.psd-table--striped tbody tr:nth-child(even) > td {
+    background-color: var(--psd-surface-sunken);
+}
+
+.psd-table--striped tbody tr:hover > td {
+    background-color: var(--psd-surface-hover);
+}
+
+.psd-table--striped tbody tr.table-active > td {
+    background-color: var(--bs-table-active-bg);
+}
