@@ -21,6 +21,9 @@ class Plugin extends Model
     /** Lifecycle state after a verified package is installed without activation (LT-02). */
     public const STATE_INSTALLED_INACTIVE = 'installed_inactive';
 
+    /** Uninstalled with data retained (LT-10). The registry identity and history stay. */
+    public const STATE_UNINSTALLED_RETAINED = 'uninstalled_retained';
+
     /** Applicability placeholder until licensing is authorized; see PLUGIN_LICENSING_AND_ENTITLEMENTS. */
     public const APPLICABILITY_NOT_REQUIRED = 'not_required';
 

@@ -44,6 +44,9 @@ Route::middleware(['auth', EnforcePasswordChange::class, HandleInertiaRequests::
         ->middleware('can:plugins.manage')->name('admin.plugins.packages.verify');
     Route::post('/admin/plugins/packages/install', [PluginController::class, 'installPackage'])
         ->middleware('can:plugins.manage')->name('admin.plugins.packages.install');
+    Route::delete('/admin/plugins/{pluginKey}/install', [PluginController::class, 'uninstall'])
+        ->where('pluginKey', '[a-z][a-z0-9-]{2,63}')
+        ->middleware('can:plugins.manage')->name('admin.plugins.uninstall');
     Route::patch('/admin/plugins/{pluginKey}/intent', [PluginController::class, 'updateIntent'])
         ->where('pluginKey', '[a-z][a-z0-9-]{2,63}')
         ->middleware('can:plugins.manage')->name('admin.plugins.intent.update');
