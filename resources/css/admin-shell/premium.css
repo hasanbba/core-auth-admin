@@ -484,3 +484,50 @@
         display: flex;
     }
 }
+
+/* Sign-in polish: accent focus, a fine top rule on the card and tighter type. */
+.psd-login__card {
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--psd-elevation-3), 0 0 0 1px color-mix(in srgb, var(--psd-accent) 6%, transparent);
+}
+
+.psd-login__card::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 0;
+    block-size: 3px;
+    background: linear-gradient(90deg, var(--psd-accent), color-mix(in srgb, var(--psd-accent) 40%, transparent));
+}
+
+.psd-login__card .psd-auth__title {
+    font-weight: var(--psd-font-weight-bold);
+}
+
+.psd-login__card .form-control:focus,
+.psd-login__card .form-control:focus-visible {
+    border-color: var(--psd-accent);
+    box-shadow: 0 0 0 var(--psd-focus-width) var(--psd-accent-subtle);
+}
+
+.psd-login__card .input-group:focus-within .input-group-text {
+    border-color: var(--psd-accent);
+    color: var(--psd-accent);
+}
+
+.psd-login__card .psd-btn {
+    min-block-size: 2.75rem;
+    font-weight: var(--psd-font-weight-semibold);
+    letter-spacing: 0.01em;
+}
+
+.psd-login__card a {
+    color: var(--psd-accent);
+    text-decoration: none;
+    font-weight: var(--psd-font-weight-medium);
+}
+
+.psd-login__card a:hover {
+    text-decoration: underline;
+}
