@@ -13,13 +13,6 @@ class HandleInertiaRequests extends Middleware
     {
         $navigation = [];
 
-        // Preview pages are listed only where the routes can answer, and only to users who may open them.
-        if (RequirePrivateFrontendPreview::available($request) && $request->user()?->can('roles.manage')) {
-            $navigation[] = ['label' => 'Overview', 'href' => route('foundation.overview', absolute: false)];
-            $navigation[] = ['label' => 'Details', 'href' => route('foundation.details', absolute: false)];
-            $navigation[] = ['label' => 'Design system', 'href' => route('foundation.design-system', absolute: false)];
-        }
-
         // Only list the admin link to users who may open it; the route is still guarded.
         if ($request->user()?->can('users.view')) {
             $navigation[] = ['label' => 'Users', 'href' => route('admin.users.index', absolute: false)];
