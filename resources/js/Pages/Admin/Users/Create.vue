@@ -35,33 +35,42 @@ function submit() {
         </div>
     </header>
 
-    <div class="psd-panel col-lg-7 px-4 py-4 psd-form">
+    <div class="psd-panel px-4 py-4 psd-form">
         <form novalidate @submit.prevent="submit">
-            <h2 class="psd-panel__title">Profile</h2>
-            <PsdField id="display_name" label="Display name" :error="form.errors.display_name" required>
-                <template #default="slotProps">
-                    <PsdInput v-bind="slotProps" v-model="form.display_name" :required="true" :disabled="form.processing" />
-                </template>
-            </PsdField>
+            <h2 class="psd-panel__title">Account details</h2>
 
-            <h2 class="psd-panel__title mt-4">Sign-in</h2>
-            <PsdField id="username" label="Username" :error="form.errors.username" help="3–64 characters: letters, digits, dot, dash, underscore." required>
-                <template #default="slotProps">
-                    <PsdInput v-bind="slotProps" v-model="form.username" :required="true" :disabled="form.processing" autocomplete="off" />
-                </template>
-            </PsdField>
-            <PsdField id="email" label="Email (optional)" :error="form.errors.email">
-                <template #default="slotProps">
-                    <PsdInput v-bind="slotProps" v-model="form.email" type="email" :disabled="form.processing" autocomplete="off" />
-                </template>
-            </PsdField>
-            <PsdField id="password" label="Initial password" :error="form.errors.password" help="The user can change it later." required>
-                <template #default="slotProps">
-                    <PsdPasswordInput :minimum="minimumPassword" v-bind="slotProps" v-model="form.password" :required="true" :disabled="form.processing" autocomplete="new-password" />
-                </template>
-            </PsdField>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <PsdField id="display_name" label="Display name" :error="form.errors.display_name" required>
+                        <template #default="slotProps">
+                            <PsdInput v-bind="slotProps" v-model="form.display_name" :required="true" :disabled="form.processing" />
+                        </template>
+                    </PsdField>
+                </div>
+                <div class="col-md-6">
+                    <PsdField id="username" label="Username" :error="form.errors.username" help="3–64 characters: letters, digits, dot, dash, underscore." required>
+                        <template #default="slotProps">
+                            <PsdInput v-bind="slotProps" v-model="form.username" :required="true" :disabled="form.processing" autocomplete="off" />
+                        </template>
+                    </PsdField>
+                </div>
+                <div class="col-md-6">
+                    <PsdField id="email" label="Email (optional)" :error="form.errors.email">
+                        <template #default="slotProps">
+                            <PsdInput v-bind="slotProps" v-model="form.email" type="email" :disabled="form.processing" autocomplete="off" />
+                        </template>
+                    </PsdField>
+                </div>
+                <div class="col-md-6">
+                    <PsdField id="password" label="Initial password" :error="form.errors.password" help="The user can change it later." required>
+                        <template #default="slotProps">
+                            <PsdPasswordInput :minimum="minimumPassword" v-bind="slotProps" v-model="form.password" :required="true" :disabled="form.processing" autocomplete="new-password" />
+                        </template>
+                    </PsdField>
+                </div>
+            </div>
 
-            <div class="d-flex gap-2 pt-2">
+            <div class="d-flex gap-2 pt-3">
                 <PsdButton type="submit" :loading="form.processing" loading-label="Saving">Create user</PsdButton>
                 <Link href="/admin/users" class="btn btn-outline-secondary">Cancel</Link>
             </div>
