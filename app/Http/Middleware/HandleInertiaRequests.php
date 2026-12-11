@@ -37,13 +37,14 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'navigation' => $navigation,
-            // Only the fields the header needs. Never password or identifier material.
-            'auth' => [
-                'user' => $request->user() ? [
+            // Identity is shared only for signed-in users, so guests receive no auth key.
+            // Only the fields the header needs; never password or identifier material.
+            ...($request->user() ? ['auth' => [
+                'user' => [
                     'id' => $request->user()->id,
                     'display_name' => $request->user()->display_name,
-                ] : null,
-            ],
+                ],
+            ]] : []),
             // Lazy: the setting is read only when the prop is rendered, so the
             // navigation stays free of database access (see PrivateAdministrationShellTest).
             'site' => fn () => [

@@ -14,9 +14,17 @@ use App\Http\Middleware\RequirePrivateFrontendPreview;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-// Public home page. The Laravel welcome view (resources/views/welcome.blade.php) is kept, not routed.
+// Public home page. An active plugin that provides provides.home replaces the core welcome page
+// (see HomePageResolver). Plugin problems always fall back to welcome.
 Route::get('/', function () {
-    return view('home');
+    $verifier = new \App\Plugins\PluginPackageVerifier(
+        (array) config('psd.plugin_publishers', []),
+        config('psd.plugin_package'),
+    );
+
+    $resolver = new \App\Plugins\HomePageResolver($verifier, (string) config('psd.plugins_path'));
+
+    return view($resolver->view());
 });
 
 Route::middleware(['guest', HandleInertiaRequests::class])->group(function (): void {

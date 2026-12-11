@@ -140,4 +140,45 @@ class PluginDiscoveryTest extends TestCase
         $this->assertFalse($entry['valid']);
         $this->assertSame(['The manifest is larger than 64 KB.'], $entry['errors']);
     }
+
+    public function test_provided_home_view_inside_views_folder_is_accepted(): void
+    {
+        $errors = PluginDiscovery::validate('demo-plugin', $this->manifest([
+            'provides' => ['home' => 'views/home.blade.php'],
+        ]));
+
+        $this->assertSame([], $errors);
+    }
+
+    public function test_provided_home_view_outside_views_folder_is_rejected(): void
+    {
+        $errors = PluginDiscovery::validate('demo-plugin', $this->manifest([
+            'provides' => ['home' => '../home.blade.php'],
+        ]));
+
+        $this->assertSame(['The home view must be views/<name>.blade.php.'], $errors);
+    }
+
+    public function test_unknown_provided_contract_and_non_object_provides_are_rejected(): void
+    {
+        $unknown = PluginDiscovery::validate('demo-plugin', $this->manifest([
+            'provides' => ['footer' => 'views/footer.blade.php'],
+        ]));
+        $this->assertSame(['Unknown provided contract: footer.'], $unknown);
+
+        $notObject = PluginDiscovery::validate('demo-plugin', $this->manifest([
+            'provides' => ['views/home.blade.php'],
+        ]));
+        $this->assertSame(['The provides field must be an object.'], $notObject);
+    }
+
+    /** @param  array<string, mixed>  $extra */
+    private function manifest(array $extra): array
+    {
+        return array_merge([
+            'key' => 'demo-plugin',
+            'name' => 'Demo plugin',
+            'version' => '1.0.0',
+        ], $extra);
+    }
 }

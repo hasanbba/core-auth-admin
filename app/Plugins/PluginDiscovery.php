@@ -27,7 +27,13 @@ final class PluginDiscovery
 
     private const DESCRIPTION_MAX_LENGTH = 500;
 
-    private const ALLOWED_FIELDS = ['key', 'name', 'version', 'description', 'backend_entry', 'frontend_assets'];
+    private const ALLOWED_FIELDS = ['key', 'name', 'version', 'description', 'backend_entry', 'frontend_assets', 'provides'];
+
+    /** Contracts a plugin may provide. Only 'home' exists: the public home page view. */
+    private const PROVIDABLE = ['home'];
+
+    /** A provided view must be a Blade file in the plugin's views folder, for example views/home.blade.php. */
+    public const HOME_VIEW_PATTERN = '/^views\/([a-z][a-z0-9_-]{0,63})\.blade\.php$/';
 
     private const ASSET_PATTERN = '/^frontend\/([A-Za-z0-9][A-Za-z0-9._-]{0,80}\.js)$/';
 
@@ -191,6 +197,22 @@ final class PluginDiscovery
                     }
 
                     $names[$match[1]] = true;
+                }
+            }
+        }
+
+        // Optional. Contracts the plugin supplies to Core. Only views a verified package provides are used.
+        if (array_key_exists('provides', $data)) {
+            $provides = $data['provides'];
+            if (! is_array($provides) || array_is_list($provides)) {
+                $errors[] = 'The provides field must be an object.';
+            } else {
+                foreach ($provides as $contract => $path) {
+                    if (! in_array((string) $contract, self::PROVIDABLE, true)) {
+                        $errors[] = 'Unknown provided contract: '.(string) $contract.'.';
+                    } elseif ($contract === 'home' && (! is_string($path) || preg_match(self::HOME_VIEW_PATTERN, $path) !== 1)) {
+                        $errors[] = 'The home view must be views/<name>.blade.php.';
+                    }
                 }
             }
         }
