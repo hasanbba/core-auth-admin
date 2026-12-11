@@ -297,3 +297,104 @@
     font-size: var(--psd-font-size-sm);
     color: var(--psd-text-muted);
 }
+
+/* Sign-in page: brand panel beside the form on wide screens, stacked on small ones. */
+.psd-login {
+    min-block-size: 100vh;
+    display: grid;
+    grid-template-columns: 1fr;
+    background: var(--psd-surface-sunken);
+}
+
+.psd-login__brand {
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--psd-space-6);
+    padding: var(--psd-space-7, var(--psd-space-6));
+    background:
+        radial-gradient(40rem 24rem at 100% 0%, color-mix(in srgb, var(--psd-accent-contrast) 14%, transparent), transparent 70%),
+        var(--psd-accent);
+    color: var(--psd-accent-contrast);
+}
+
+.psd-login__brand-name {
+    display: flex;
+    align-items: center;
+    gap: var(--psd-space-2);
+    font-weight: var(--psd-font-weight-semibold);
+    font-size: var(--psd-font-size-lg);
+}
+
+.psd-login__brand-title {
+    margin: 0 0 var(--psd-space-3);
+    font-size: var(--psd-font-size-2xl, var(--psd-font-size-xl));
+    font-weight: var(--psd-font-weight-bold);
+    line-height: 1.2;
+}
+
+.psd-login__brand-lead {
+    margin: 0;
+    max-inline-size: 28rem;
+    opacity: 0.88;
+}
+
+.psd-login__points {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--psd-space-3);
+}
+
+.psd-login__points li {
+    display: flex;
+    gap: var(--psd-space-2);
+    align-items: flex-start;
+}
+
+.psd-login__points li::before {
+    content: "\2713";
+    flex: none;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--psd-accent-contrast) 18%, transparent);
+    display: inline-grid;
+    place-items: center;
+    font-size: var(--psd-font-size-sm);
+    font-weight: var(--psd-font-weight-bold);
+}
+
+.psd-login__main {
+    display: grid;
+    place-items: center;
+    padding: var(--psd-space-5);
+}
+
+.psd-login__card {
+    inline-size: 100%;
+    max-inline-size: 26rem;
+}
+
+.psd-login__caps {
+    display: flex;
+    align-items: center;
+    gap: var(--psd-space-2);
+    margin-block: calc(var(--psd-space-2) * -1) var(--psd-space-3);
+    padding: var(--psd-space-2) var(--psd-space-3);
+    border-radius: var(--psd-radius-sm);
+    background: var(--psd-warning-subtle);
+    color: var(--psd-warning);
+    font-size: var(--psd-font-size-sm);
+}
+
+@media (min-width: 992px) {
+    .psd-login {
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    }
+
+    .psd-login__brand {
+        display: flex;
+    }
+}
