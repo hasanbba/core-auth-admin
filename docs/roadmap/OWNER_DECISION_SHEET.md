@@ -77,7 +77,7 @@ Question: approve the Core schema proposal as the baseline, or list the tables, 
 
 Recommendation: approve the tables that are already in migrations. Review the remaining proposals one group at a time, starting with keys and constraints.
 
-Owner answer: ______________________________
+Owner answer (2026-12-12): Accept the migration-backed tables as the baseline. Review the remaining proposals one group at a time, starting with keys and constraints.
 
 ---
 
@@ -87,12 +87,12 @@ Related: DES-02, OD-003, OD-004, OD-028.
 
 | Topic | Recommendation | Owner answer |
 |---|---|---|
-| Login identifiers | Username or email with password (OD-003 approved) | ______ |
+| Login identifiers | Username or email with password (OD-003 approved) | Confirmed (owner, 2026-12-12) |
 | Email and username uniqueness | Normalize before the uniqueness check; trim and lowercase (OD-028) | Accepted as recommended (owner, 2026-12-12) |
 | Public self-registration | Disabled. Accounts are created by an administrator or by invitation (OD-004) | Disabled (owner, 2026-12-12) |
 | Login lockout | 5 failed attempts per identity and 20 per IP in 15 minutes | Keep the current code: 5 failed attempts per account and 30 per IP in 15 minutes (owner, 2026-12-12). This differs from the recommendation. |
 | Password length | 15 to 128 characters (the proposal). The current code uses a 12-character minimum; this must be aligned | Role-based minimums: 15 Super Admin, 12 administrator-level, 8 others; maximum 128 (owner, 2026-12-12). Implemented in commit 3c14d10. |
-| Forgot-password link lifetime | 60 minutes, single use | ______ |
+| Forgot-password link lifetime | 60 minutes, single use | Confirmed (owner, 2026-12-12) |
 | Session lifetime | To be set by owner | 2 hours (owner, 2026-12-12). Confirm whether this is an idle timeout or an absolute limit. |
 | Remember-me | Off | Off (owner, 2026-12-12) |
 | Multi-factor authentication | Not in the first release; plan for later | Later release (owner, 2026-12-12) |
@@ -106,8 +106,8 @@ Related: DES-03, OD-001, OD-002, OD-006.
 | Topic | Recommendation | Owner answer |
 |---|---|---|
 | Super Admin boundary (OD-001) | Protected framework role. No break-glass access until approved | Accepted as proposed (owner, 2026-12-12) |
-| Client administrator boundary (OD-002) | Configurable capabilities within the installation, never framework privileges | ______ |
-| Role disabled or removed (OD-006) | Immediate revocation, as already approved (PSD-003-R2) | ______ |
+| Client administrator boundary (OD-002) | Configurable capabilities within the installation, never framework privileges | Confirmed (owner, 2026-12-12) |
+| Role disabled or removed (OD-006) | Immediate revocation, as already approved (PSD-003-R2) | Accepted as proposed (owner, 2026-12-12) |
 | Last Super Admin | Cannot be removed or disabled | Accepted as proposed (owner, 2026-12-12) |
 | Hidden developer access | Not allowed by default | Accepted as proposed (owner, 2026-12-12) |
 
