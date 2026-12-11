@@ -637,3 +637,18 @@
     color: var(--psd-accent);
     box-shadow: var(--psd-elevation-1);
 }
+
+/* Icon-only table action buttons keep a fixed square so rows align. */
+.psd-icon-btn {
+    inline-size: 2.1rem;
+    block-size: 2.1rem;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.psd-icon-btn svg {
+    inline-size: 1rem;
+    block-size: 1rem;
+}

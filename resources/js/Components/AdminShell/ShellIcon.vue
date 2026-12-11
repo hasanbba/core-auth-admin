@@ -17,6 +17,10 @@ const paths = new Map([
     ['settings', 'M4 7h16 M4 17h16 M9 5v4 M15 15v4'],
     ['plugins', 'M9 2v6 M15 2v6 M6 8h12v4a6 6 0 0 1-12 0z M12 18v4'],
     ['password', 'M7.5 15.5a3.5 3.5 0 1 1 0-.1 M10 13l8-8 M16 7l3 3 M14 9l2 2'],
+    ['eye', 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'],
+    ['edit', 'M4 20h4L19 9l-4-4L4 16z M14 6l4 4'],
+    ['ban', 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M5.6 5.6l12.8 12.8'],
+    ['check', 'M4 12l5 5L20 6'],
     ['lock', 'M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4'],
 ]);
 const path = computed(() => paths.get(props.name) ?? 'M6 6h12v12H6z');

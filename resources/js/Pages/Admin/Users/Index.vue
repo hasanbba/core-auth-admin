@@ -1,5 +1,6 @@
 <script setup>
 import { Head, Link, router } from '@inertiajs/vue3';
+import ShellIcon from '../../../Components/AdminShell/ShellIcon.vue';
 
 const props = defineProps({
     title: { type: String, required: true },
@@ -68,20 +69,35 @@ function pillClass(status) {
                     <td class="text-end text-body-secondary">#{{ user.id }}</td>
                     <td class="text-end text-nowrap">
                         <div class="d-inline-flex gap-2">
-                            <Link class="btn btn-sm btn-outline-secondary" :href="`/admin/users/${user.id}`">View</Link>
-                            <Link v-if="canManage" class="btn btn-sm btn-outline-primary" :href="`/admin/users/${user.id}#profile`">Edit</Link>
+                            <Link
+                                class="btn btn-sm btn-outline-secondary psd-icon-btn"
+                                :href="`/admin/users/${user.id}`"
+                                :title="`View ${user.display_name}`"
+                                :aria-label="`View ${user.display_name}`"
+                            ><ShellIcon name="eye" /></Link>
+                            <Link
+                                v-if="canManage"
+                                class="btn btn-sm btn-outline-primary psd-icon-btn"
+                                :href="`/admin/users/${user.id}#profile`"
+                                :title="`Edit ${user.display_name}`"
+                                :aria-label="`Edit ${user.display_name}`"
+                            ><ShellIcon name="edit" /></Link>
                             <button
                                 v-if="canManage && canChangeStatus(user) && user.status === 'active'"
                                 type="button"
-                                class="btn btn-sm btn-outline-danger"
+                                class="btn btn-sm btn-outline-danger psd-icon-btn"
+                                title="Disable account"
+                                :aria-label="`Disable ${user.display_name}`"
                                 @click="setStatus(user, 'disabled')"
-                            >Disable</button>
+                            ><ShellIcon name="ban" /></button>
                             <button
                                 v-if="canManage && canChangeStatus(user) && user.status !== 'active'"
                                 type="button"
-                                class="btn btn-sm btn-outline-success"
+                                class="btn btn-sm btn-outline-success psd-icon-btn"
+                                title="Enable account"
+                                :aria-label="`Enable ${user.display_name}`"
                                 @click="setStatus(user, 'active')"
-                            >Enable</button>
+                            ><ShellIcon name="check" /></button>
                         </div>
                     </td>
                 </tr>
