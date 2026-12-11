@@ -137,6 +137,7 @@ onUnmounted(() => {
                         <option value="dark">Dark</option>
                     </select>
                 </label>
+                <Link href="/logout" method="post" as="button" class="btn btn-outline-secondary btn-sm">Sign out</Link>
             </div>
         </header>
 
