@@ -213,6 +213,31 @@ class AdminFeatureTest extends TestCase
         $this->assertTrue($target->fresh()->mustChangePassword());
     }
 
+    public function test_dashboard_reports_user_counts_and_hides_activity_without_audit_permission(): void
+    {
+        $admin = $this->userWithRole('boss', Role::SUPER_ADMIN);
+        $this->userWithRole('second', null);
+        $disabled = $this->userWithRole('gone', null);
+        $disabled->update(['status' => 'disabled']);
+
+        $this->actingAs($admin)->get('/dashboard')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Admin/Dashboard')
+                ->where('stats.total', 3)
+                ->where('stats.active', 2)
+                ->where('stats.disabled', 1)
+                ->where('canViewAudit', true));
+
+        $plain = $this->userWithRole('plainuser', null);
+
+        $this->actingAs($plain)->get('/dashboard')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->where('canViewAudit', false)
+                ->where('recent', []));
+    }
+
     public function test_audit_filter_returns_only_matching_events(): void
     {
         $admin = $this->userWithRole('boss', Role::SUPER_ADMIN);

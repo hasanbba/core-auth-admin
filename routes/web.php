@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Account\PasswordController;
 use App\Http\Controllers\Admin\AuditController;
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Middleware\EnforcePasswordChange;
@@ -20,9 +21,7 @@ Route::middleware(['guest', HandleInertiaRequests::class])->group(function (): v
 });
 
 Route::middleware(['auth', EnforcePasswordChange::class, HandleInertiaRequests::class])->group(function (): void {
-    Route::get('/dashboard', fn () => Inertia::render('Admin/Dashboard', [
-        'title' => 'Dashboard',
-    ]))->name('dashboard');
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
