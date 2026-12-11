@@ -1,0 +1,61 @@
+<script setup>
+import { Head, Link } from '@inertiajs/vue3';
+
+defineProps({
+    title: { type: String, required: true },
+    users: { type: Array, required: true },
+    canManage: { type: Boolean, default: false },
+});
+
+function initials(name) {
+    return name.split(' ').filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join('');
+}
+
+function pillClass(status) {
+    return {
+        active: 'psd-pill--success',
+        disabled: 'psd-pill--danger',
+        suspended: 'psd-pill--warning',
+    }[status] ?? '';
+}
+</script>
+
+<template>
+    <Head :title="title" />
+
+    <header class="psd-page-header">
+        <div>
+            <div class="psd-breadcrumb">Administration</div>
+            <h1 class="psd-page-header__title">{{ title }}</h1>
+            <p class="psd-page-header__description">Accounts that can sign in to this panel.</p>
+        </div>
+        <Link v-if="canManage" href="/admin/users/create" class="btn btn-primary">New user</Link>
+    </header>
+
+    <div class="psd-table-wrap">
+        <table class="table psd-table">
+            <thead>
+                <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col">Username</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="text-end">ID</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-for="user in users" :key="user.id">
+                    <td>
+                        <span class="psd-avatar" aria-hidden="true">{{ initials(user.display_name) }}</span>
+                        <Link :href="`/admin/users/${user.id}`">{{ user.display_name }}</Link>
+                    </td>
+                    <td class="text-body-secondary">{{ user.username ?? '—' }}</td>
+                    <td><span class="psd-pill" :class="pillClass(user.status)">{{ user.status }}</span></td>
+                    <td class="text-end text-body-secondary">#{{ user.id }}</td>
+                </tr>
+                <tr v-if="users.length === 0">
+                    <td colspan="4" class="psd-empty">No users yet.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</template>

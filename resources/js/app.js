@@ -5,12 +5,29 @@ import AdminLayout from './Layouts/AdminLayout.vue';
 import Details from './Pages/Foundation/Details.vue';
 import DesignSystem from './Pages/Foundation/DesignSystem.vue';
 import Overview from './Pages/Foundation/Overview.vue';
+import Login from './Pages/Auth/Login.vue';
+import Dashboard from './Pages/Admin/Dashboard.vue';
+import UsersIndex from './Pages/Admin/Users/Index.vue';
+import UsersCreate from './Pages/Admin/Users/Create.vue';
+import UsersShow from './Pages/Admin/Users/Show.vue';
+import AuditIndex from './Pages/Admin/Audit/Index.vue';
+import AccountPassword from './Pages/Account/Password.vue';
 
 const pages = new Map([
     ['Foundation/Overview', Overview],
     ['Foundation/Details', Details],
     ['Foundation/DesignSystem', DesignSystem],
+    ['Auth/Login', Login],
+    ['Admin/Dashboard', Dashboard],
+    ['Admin/Users/Index', UsersIndex],
+    ['Admin/Users/Create', UsersCreate],
+    ['Admin/Users/Show', UsersShow],
+    ['Admin/Audit/Index', AuditIndex],
+    ['Account/Password', AccountPassword],
 ]);
+
+// Pages that render without the administration shell (no sidebar).
+const standalonePages = new Set(['Auth/Login']);
 
 if (document.querySelector('script[data-page="app"]')) {
     createInertiaApp({
@@ -21,7 +38,9 @@ if (document.querySelector('script[data-page="app"]')) {
                 throw new Error(`Unknown Core page: ${name}`);
             }
 
-            page.layout = AdminLayout;
+            if (!standalonePages.has(name)) {
+                page.layout = AdminLayout;
+            }
             return page;
         },
         setup({ el, App, props, plugin }) {

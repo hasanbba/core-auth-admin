@@ -1,7 +1,8 @@
 <script setup>
 import { Link, router, usePage } from '@inertiajs/vue3';
-import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import PsdButton from '../Components/Actions/PsdButton.vue';
+import PsdAlert from '../Components/Feedback/PsdAlert.vue';
 import PsdBadge from '../Components/Feedback/PsdBadge.vue';
 import ShellIcon from '../Components/AdminShell/ShellIcon.vue';
 import ShellNavigation from '../Components/AdminShell/ShellNavigation.vue';
@@ -25,6 +26,11 @@ const theme = computed(() => preferences.appearance === 'system'
 const navigation = computed(() => privatePreviewNavigation(page.props.navigation));
 const current = computed(() => page.url.split(/[?#]/, 1)[0].replace(/\/$/, '') || '/');
 const title = computed(() => page.props.title || 'Core');
+const flashStatus = computed(() => page.props.flash?.status ?? null);
+const flashDismissed = ref(false);
+
+// A new flash message should show again even if the previous one was dismissed.
+watch(flashStatus, () => { flashDismissed.value = false; });
 const overview = computed(() => navigation.value.home);
 
 function closeDrawer() {
@@ -143,6 +149,15 @@ onUnmounted(() => {
 
             <main id="foundation-main" ref="main" class="shell-main" tabindex="-1">
                 <div class="foundation-content">
+                    <PsdAlert
+                        v-if="flashStatus && !flashDismissed"
+                        variant="success"
+                        dismissible
+                        class="mb-3"
+                        @dismissed="flashDismissed = true"
+                    >
+                        {{ flashStatus }}
+                    </PsdAlert>
                     <slot />
                 </div>
             </main>
