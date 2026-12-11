@@ -697,4 +697,33 @@ flowchart TD
 - **Related requirements and decisions:** FR-SEC-001–004, FR-SPA-006, NFR-DEPLOY-001; DEC-014, DEC-030.
 - **Execution stage/status:** Separately authorized DEC-014 evaluation; **NOT EXECUTED**.
 
+## Development-server PoC results (not decision evidence)
+
+This section records what the first slice (POC-01 to POC-14) showed on the local development server. It is not the DEC-014 decision evidence. Section D-23 and the status line above still apply: the gate remains open and **no scenario is PASS** under this specification, because the required production-like Apache/PHP environment, separate execution authorization, and CSP, security and deployment evidence were not used.
+
+**Environment (dev only):** `php artisan serve` on 127.0.0.1:8000, PHP 8.4.27, MariaDB 10.11, Chrome with the Claude in Chrome extension, Vue 3.5.47, Inertia 3.11, Vite 8. Synthetic plugins A and B were built independently under `poc/frontend-plugin-a|b` and installed through `poc/tools/install-synthetic.php`. Evidence files: `poc/evidence/core-inventory-*.txt`.
+
+**Status legend:** *Dev pass* = observed on the dev server; *Partial* = a required part is missing; *Open* = not run.
+
+| Scenario | Status | What was observed | What is missing |
+|---|---|---|---|
+| POC-01 Initial Core load | Partial | Authenticated Core loads with shell and sidebar. | Console error check on a fresh load; the console tool only records messages after it starts. |
+| POC-02 Core navigation without reload | Dev pass | Plugins page, plugin page and Core pages change through Inertia links; a `window` marker survives each visit. | Production-like run. |
+| POC-03 Persistent layout | Dev pass | The sidebar DOM node is the same before and after visits (Plugins → plugin page → Plugins). | Production-like run. |
+| POC-04 Direct Core URL | Dev pass | `/admin/settings` loads directly; title and fields render. | Production-like run. |
+| POC-05 Back and forward | Dev pass | History back and forward restore the correct page, and the marker survives. | Production-like run. |
+| POC-06 Refresh | Dev pass | Fresh load of `/admin/plugin-pages/poc-synthetic-a/page-a` renders the page. | Production-like run. |
+| POC-07 Install compatible plugin | Partial | Installed with the install script. | Installed through the upload UI; the browser file tool only accepts user-shared files. |
+| POC-08 Core build unchanged | Dev pass | Four `public/build` files have identical SHA-256 hashes before and after an uninstall, reinstall and activation of plugin B (`poc/evidence/core-inventory-cycle-b-*.txt`). | Plugin artifact hashes not recorded; production build not checked. |
+| POC-09 Dynamic page resolution | Dev pass | Each page resolves from the declared frontend asset, served from `/plugin-assets/<key>/<version>/<name>.js`. | Production-like run. |
+| POC-10 Core ↔ plugin navigation | Dev pass | Core → plugin → Core through Inertia links; no reload. | Production-like run. |
+| POC-11 Direct plugin entry | Dev pass | Direct load of pages for A and B. | Production-like run. |
+| POC-12 Second plugin | Dev pass | A and B are installed and render in the same session. | Overlapping names not tested. |
+| POC-13 Plugin ↔ plugin navigation | Dev pass | A → Core Plugins page → B through Inertia links, no reload. | Direct link between plugin pages not used. |
+| POC-14 Owner-qualified identity | Partial | Cross-key requests return 404 (`page-b` under A's key, `page-a` under B's key, and A's asset at a wrong version). `data-plugin-page` carries the owner key. | Two plugins with the same page name were not installed, so a true collision check was not run. |
+
+**Not run:** POC-15 to POC-52, including the shared Vue runtime and duplicate-runtime checks (POC-15 to POC-19), update and stale-cache cases (POC-21 to POC-28), security and license cases (POC-29 to POC-35), lifecycle cases (POC-36 to POC-42) and production serving and CSP cases (POC-43 to POC-52).
+
+**Note on the shared Vue runtime:** Plugin pages use `/plugin-runtime/vue.js`, a shim over `window.PsdRuntime`. This is the mechanism used in the dev slice. It has not been checked for duplicate instances (POC-16).
+
 Related: [architecture alternatives](DYNAMIC_PLUGIN_FRONTEND_ARCHITECTURE.md), [security](FRONTEND_SECURITY_ARCHITECTURE.md), [deployment](FRONTEND_DEVELOPMENT_AND_DEPLOYMENT.md).
