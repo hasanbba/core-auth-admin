@@ -85,7 +85,7 @@ final class PluginInstaller
                     $this->checkReinstall($plugin, $report['version'], $digest);
                 }
 
-                if (! rename($work, $target)) {
+                if (! PluginFilesystem::renameFolder($work, $target)) {
                     throw new RuntimeException('The plugin could not be published.');
                 }
                 $published = true;
