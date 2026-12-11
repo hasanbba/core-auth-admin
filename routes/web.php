@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\PluginController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Middleware\EnforcePasswordChange;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RequirePrivateFrontendPreview;
@@ -20,6 +21,13 @@ Route::get('/', function () {
 Route::middleware(['guest', HandleInertiaRequests::class])->group(function (): void {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
     Route::post('/login', [LoginController::class, 'store'])->name('login.store');
+
+    Route::get('/forgot-password', [PasswordResetController::class, 'requestForm'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetController::class, 'sendLink'])->name('password.email');
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'show'])
+        ->where('token', '[a-f0-9]{64}')
+        ->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'update'])->name('password.update');
 });
 
 Route::middleware(['auth', EnforcePasswordChange::class, HandleInertiaRequests::class])->group(function (): void {

@@ -1,5 +1,5 @@
 <script setup>
-import { Head, useForm, usePage } from '@inertiajs/vue3';
+import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import PsdAlert from '../../Components/Feedback/PsdAlert.vue';
 import PsdButton from '../../Components/Actions/PsdButton.vue';
 import PsdField from '../../Components/Forms/PsdField.vue';
@@ -82,6 +82,10 @@ function submit() {
                 Sign in
             </PsdButton>
         </form>
+
+        <p class="psd-auth__subtitle mt-3 mb-0">
+            <Link href="/forgot-password">Forgot password?</Link>
+        </p>
       </div>
     </main>
 </template>
