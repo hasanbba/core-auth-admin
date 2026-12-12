@@ -4,10 +4,12 @@ import { computed, ref } from 'vue';
 import PsdBadge from '../../../Components/Feedback/PsdBadge.vue';
 import PsdButton from '../../../Components/Actions/PsdButton.vue';
 import PsdField from '../../../Components/Forms/PsdField.vue';
+import PsdStatCard from '../../../Components/Admin/PsdStatCard.vue';
 
 const props = defineProps({
     title: { type: String, required: true },
     plugins: { type: Array, required: true },
+    stats: { type: Object, required: true },
     canManage: { type: Boolean, default: false },
 });
 
@@ -188,6 +190,13 @@ function uninstall(plugin) {
             </p>
         </div>
     </header>
+
+    <section class="psd-kpi-grid" aria-label="Plugin totals">
+        <PsdStatCard label="Total plugins" :value="stats.total ?? 0" hint="Manifests and retained records" icon="plugins" tone="blue" />
+        <PsdStatCard label="Valid" :value="stats.valid ?? 0" hint="Pass manifest and file checks" icon="check" tone="amber" />
+        <PsdStatCard label="Active" :value="stats.active ?? 0" hint="Technically active right now" icon="dashboard" tone="green" />
+        <PsdStatCard label="Data kept" :value="stats.retained ?? 0" hint="Uninstalled, history retained" icon="restore" tone="violet" />
+    </section>
 
     <section v-if="canManage" class="psd-panel mb-4" aria-labelledby="package-heading">
         <h2 id="package-heading" class="psd-panel__title">Verify a plugin package</h2>

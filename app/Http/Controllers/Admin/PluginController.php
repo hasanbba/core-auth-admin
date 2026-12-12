@@ -83,8 +83,25 @@ class PluginController extends Controller
         return Inertia::render('Admin/Plugins/Index', [
             'title' => 'Plugins',
             'plugins' => $plugins,
+            'stats' => $this->pluginStats($plugins),
             'canManage' => $request->user()->can('plugins.manage'),
         ]);
+    }
+
+    /**
+     * Counts for the summary cards, taken from the same list the table shows.
+     *
+     * @param  array<int, array<string, mixed>>  $plugins
+     * @return array{total: int, valid: int, active: int, retained: int}
+     */
+    private function pluginStats(array $plugins): array
+    {
+        return [
+            'total' => count($plugins),
+            'valid' => count(array_filter($plugins, fn (array $plugin): bool => $plugin['valid'])),
+            'active' => count(array_filter($plugins, fn (array $plugin): bool => $plugin['state'] === Plugin::STATE_ACTIVE)),
+            'retained' => count(array_filter($plugins, fn (array $plugin): bool => $plugin['state'] === Plugin::STATE_UNINSTALLED_RETAINED)),
+        ];
     }
 
     public function updateIntent(Request $request, string $pluginKey): RedirectResponse
