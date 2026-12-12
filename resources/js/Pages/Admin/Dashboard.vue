@@ -1,5 +1,7 @@
 <script setup>
 import { Head, Link } from '@inertiajs/vue3';
+import PsdStatCard from '../../Components/Admin/PsdStatCard.vue';
+import ShellIcon from '../../Components/AdminShell/ShellIcon.vue';
 
 defineProps({
     title: { type: String, required: true },
@@ -36,62 +38,77 @@ function outcomeClass(outcome) {
 
     <div class="row g-3 mb-4">
         <div class="col-6 col-xl-3">
-            <div class="psd-panel h-100 mb-0">
-                <div class="text-body-secondary small">Total users</div>
-                <div class="fs-2 fw-semibold">{{ stats.total }}</div>
-            </div>
+            <PsdStatCard label="Total users" :value="stats.total" hint="Registered accounts" icon="users" tone="blue" />
         </div>
         <div class="col-6 col-xl-3">
-            <div class="psd-panel h-100 mb-0">
-                <div class="text-body-secondary small">Active</div>
-                <div class="fs-2 fw-semibold">{{ stats.active }}</div>
-            </div>
+            <PsdStatCard label="Active users" :value="stats.active" hint="Accounts enabled to sign in" icon="check" tone="green" />
         </div>
         <div class="col-6 col-xl-3">
-            <div class="psd-panel h-100 mb-0">
-                <div class="text-body-secondary small">Disabled</div>
-                <div class="fs-2 fw-semibold">{{ stats.disabled }}</div>
-            </div>
+            <PsdStatCard label="Disabled users" :value="stats.disabled" hint="Accounts currently disabled" icon="ban" tone="amber" />
         </div>
         <div class="col-6 col-xl-3">
-            <div class="psd-panel h-100 mb-0">
-                <div class="text-body-secondary small">Must change password</div>
-                <div class="fs-2 fw-semibold">{{ stats.must_change }}</div>
-            </div>
+            <PsdStatCard label="Must change password" :value="stats.must_change" hint="Awaiting a new password" icon="lock" tone="violet" />
         </div>
     </div>
 
-    <section v-if="canViewAudit">
-        <div class="d-flex justify-content-between align-items-center mb-2">
-            <h2 class="psd-panel__title mb-0">Recent activity</h2>
-            <Link href="/admin/audit" class="small">View all →</Link>
+    <div class="row g-3">
+        <div class="col-12 col-xl-8">
+            <section v-if="canViewAudit" class="psd-panel h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h2 class="psd-panel__title mb-0">Recent activity</h2>
+                        <p class="small text-body-secondary mb-0">Latest recorded audit events</p>
+                    </div>
+                    <Link href="/admin/audit" class="small">View all →</Link>
+                </div>
+                <div class="psd-table-wrap">
+                    <table class="table psd-table psd-table--striped">
+                        <thead>
+                            <tr>
+                                <th scope="col">When</th>
+                                <th scope="col">Actor</th>
+                                <th scope="col">Event</th>
+                                <th scope="col">Outcome</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="e in recent" :key="e.id">
+                                <td class="text-nowrap text-body-secondary">{{ e.occurred_at }}</td>
+                                <td>{{ e.actor }}</td>
+                                <td><code>{{ e.event_key }}</code></td>
+                                <td><span class="psd-pill" :class="outcomeClass(e.outcome)">{{ e.outcome }}</span></td>
+                            </tr>
+                            <tr v-if="recent.length === 0">
+                                <td colspan="4" class="psd-empty">No activity yet.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
         </div>
-        <div class="psd-table-wrap">
-            <table class="table psd-table">
-                <thead>
-                    <tr>
-                        <th scope="col">When</th>
-                        <th scope="col">Actor</th>
-                        <th scope="col">Event</th>
-                        <th scope="col">Outcome</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr v-for="e in recent" :key="e.id">
-                        <td class="text-nowrap text-body-secondary">{{ e.occurred_at }}</td>
-                        <td>{{ e.actor }}</td>
-                        <td><code>{{ e.event_key }}</code></td>
-                        <td><span class="psd-pill" :class="outcomeClass(e.outcome)">{{ e.outcome }}</span></td>
-                    </tr>
-                    <tr v-if="recent.length === 0">
-                        <td colspan="4" class="psd-empty">No activity yet.</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </section>
 
-    <div class="d-flex justify-content-end mt-4">
-        <Link href="/logout" method="post" as="button" class="btn btn-outline-secondary">Sign out</Link>
+        <div class="col-12 col-xl-4">
+            <section class="psd-panel h-100">
+                <h2 class="psd-panel__title">Quick links</h2>
+                <p class="small text-body-secondary">Common administration tasks.</p>
+                <div class="d-grid gap-2">
+                    <Link v-if="canViewUsers" href="/admin/users" class="psd-quick-link">
+                        <ShellIcon name="users" /> <span>Manage users</span>
+                    </Link>
+                    <Link href="/admin/roles" class="psd-quick-link">
+                        <ShellIcon name="lock" /> <span>Roles and access</span>
+                    </Link>
+                    <Link v-if="canViewAudit" href="/admin/audit" class="psd-quick-link">
+                        <ShellIcon name="audit" /> <span>Audit log</span>
+                    </Link>
+                    <Link href="/admin/plugins" class="psd-quick-link">
+                        <ShellIcon name="plugins" /> <span>Plugins</span>
+                    </Link>
+                    <Link href="/admin/settings" class="psd-quick-link">
+                        <ShellIcon name="settings" /> <span>Settings</span>
+                    </Link>
+                </div>
+            </section>
+        </div>
     </div>
 </template>

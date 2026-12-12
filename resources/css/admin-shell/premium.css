@@ -946,3 +946,74 @@
     block-size: 1rem;
     color: var(--psd-text-muted);
 }
+
+/* ---- Stat cards: KPI tiles with a coloured top rule and an icon tile. ---- */
+.psd-stat {
+    --psd-stat: var(--psd-accent);
+    --psd-stat-soft: var(--psd-accent-subtle);
+    position: relative;
+    height: 100%;
+    padding: var(--psd-space-4) var(--psd-space-5);
+    background: var(--psd-surface);
+    border: var(--psd-border-width) solid var(--psd-border);
+    border-top: 3px solid var(--psd-stat);
+    border-radius: var(--psd-radius-md);
+    box-shadow: var(--psd-elevation-1);
+}
+
+.psd-stat--blue { --psd-stat: #2563eb; --psd-stat-soft: #eff6ff; }
+.psd-stat--green { --psd-stat: #15803d; --psd-stat-soft: #f0fdf4; }
+.psd-stat--amber { --psd-stat: #b45309; --psd-stat-soft: #fffbeb; }
+.psd-stat--violet { --psd-stat: #6d28d9; --psd-stat-soft: #f5f3ff; }
+
+.psd-stat__icon {
+    position: absolute;
+    inset-block-start: var(--psd-space-4);
+    inset-inline-end: var(--psd-space-4);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    border-radius: var(--psd-radius-sm);
+    background: var(--psd-stat-soft);
+    color: var(--psd-stat);
+}
+
+.psd-stat__label {
+    font-size: var(--psd-font-size-sm);
+    font-weight: var(--psd-font-weight-medium);
+    color: var(--psd-text-muted);
+}
+
+.psd-stat__value {
+    margin-block: var(--psd-space-2) 0;
+    font-size: clamp(1.75rem, 2vw, 2.25rem);
+    font-weight: var(--psd-font-weight-bold);
+    line-height: var(--psd-line-height-tight);
+    color: var(--psd-text);
+}
+
+.psd-stat__hint {
+    margin-block-start: var(--psd-space-1);
+    font-size: var(--psd-font-size-xs);
+    color: var(--psd-text-muted);
+}
+
+/* Quick-link rows on the dashboard. */
+.psd-quick-link {
+    display: flex;
+    align-items: center;
+    gap: var(--psd-space-3);
+    padding: var(--psd-space-3);
+    border: var(--psd-border-width) solid var(--psd-border);
+    border-radius: var(--psd-radius-sm);
+    color: var(--psd-text);
+    text-decoration: none;
+    font-weight: var(--psd-font-weight-medium);
+}
+
+.psd-quick-link:hover {
+    background: var(--psd-surface-hover);
+    color: var(--psd-accent);
+}
