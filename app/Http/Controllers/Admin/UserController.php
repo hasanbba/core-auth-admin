@@ -48,6 +48,7 @@ class UserController extends Controller
 
         return Inertia::render('Admin/Users/Index', [
             'title' => 'Users',
+            'stats' => $this->userStats(),
             'users' => collect($page->items())->map(fn (User $user) => $this->presentUser($user))->values(),
             'pagination' => [
                 'current' => $page->currentPage(),
@@ -178,6 +179,29 @@ class UserController extends Controller
         }
 
         return $query->orderBy(self::SORTABLE[$filters['sort']], $filters['dir'])->orderBy('id');
+    }
+
+    /**
+     * Account counts for the overview cards, independent of the current filters.
+     * "total" excludes accounts in the trash, matching the "All" filter.
+     *
+     * @return array{total: int, active: int, disabled: int, trash: int}
+     */
+    private function userStats(): array
+    {
+        $counts = User::query()
+            ->selectRaw("SUM(status != ?) AS total", [User::STATUS_DEACTIVATED])
+            ->selectRaw("SUM(status = ?) AS active", [User::STATUS_ACTIVE])
+            ->selectRaw("SUM(status = 'disabled') AS disabled")
+            ->selectRaw("SUM(status = ?) AS trash", [User::STATUS_DEACTIVATED])
+            ->first();
+
+        return [
+            'total' => (int) ($counts->total ?? 0),
+            'active' => (int) ($counts->active ?? 0),
+            'disabled' => (int) ($counts->disabled ?? 0),
+            'trash' => (int) ($counts->trash ?? 0),
+        ];
     }
 
     /** @return array{id: int, display_name: string, status: string, username: ?string, email: ?string} */

@@ -1,8 +1,10 @@
 <script setup>
 import { Head, Link } from '@inertiajs/vue3';
+import PsdStatCard from '../../../Components/Admin/PsdStatCard.vue';
 
 defineProps({
     title: { type: String, required: true },
+    stats: { type: Object, default: () => ({}) },
     roles: { type: Array, required: true },
 });
 
@@ -24,6 +26,21 @@ function statusClass(status) {
         </div>
         <Link href="/admin/roles/create" class="btn btn-primary">New role</Link>
     </header>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3">
+            <PsdStatCard label="Total roles" :value="stats.total ?? 0" hint="Roles defined in the panel" icon="lock" tone="blue" />
+        </div>
+        <div class="col-6 col-xl-3">
+            <PsdStatCard label="Active roles" :value="stats.active ?? 0" hint="Roles that can be granted" icon="check" tone="green" />
+        </div>
+        <div class="col-6 col-xl-3">
+            <PsdStatCard label="Protected roles" :value="stats.protected ?? 0" hint="System roles that cannot be disabled" icon="warning" tone="amber" />
+        </div>
+        <div class="col-6 col-xl-3">
+            <PsdStatCard label="Permissions" :value="stats.permissions ?? 0" hint="Available to role grants" icon="settings" tone="violet" />
+        </div>
+    </div>
 
     <div class="psd-table-wrap">
         <table class="table psd-table psd-table--striped">

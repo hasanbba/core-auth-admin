@@ -52,6 +52,12 @@ class RoleController extends Controller
 
         return Inertia::render('Admin/Roles/Index', [
             'title' => 'Roles',
+            'stats' => [
+                'total' => $roles->count(),
+                'active' => $roles->where('status', Role::STATUS_ACTIVE)->count(),
+                'protected' => $roles->where('protected', true)->count(),
+                'permissions' => Permission::query()->count(),
+            ],
             'roles' => $roles,
         ]);
     }

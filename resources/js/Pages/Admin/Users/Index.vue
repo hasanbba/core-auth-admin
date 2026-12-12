@@ -1,11 +1,13 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue';
 import { Head, Link, router } from '@inertiajs/vue3';
+import PsdStatCard from '../../../Components/Admin/PsdStatCard.vue';
 import ShellIcon from '../../../Components/AdminShell/ShellIcon.vue';
 import PsdConfirm from '../../../Components/Feedback/PsdConfirm.vue';
 
 const props = defineProps({
     title: { type: String, required: true },
+    stats: { type: Object, default: () => ({}) },
     users: { type: Array, required: true },
     pagination: { type: Object, required: true },
     filters: { type: Object, required: true },
@@ -221,6 +223,21 @@ const columnList = [
             <Link v-if="canManage" href="/admin/users/create" class="btn btn-primary">New user</Link>
         </div>
     </header>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3">
+            <PsdStatCard label="Total users" :value="stats.total ?? 0" hint="Registered accounts" icon="users" tone="blue" />
+        </div>
+        <div class="col-6 col-xl-3">
+            <PsdStatCard label="Active users" :value="stats.active ?? 0" hint="Accounts enabled to sign in" icon="check" tone="green" />
+        </div>
+        <div class="col-6 col-xl-3">
+            <PsdStatCard label="Disabled users" :value="stats.disabled ?? 0" hint="Accounts currently disabled" icon="ban" tone="amber" />
+        </div>
+        <div class="col-6 col-xl-3">
+            <PsdStatCard label="Trash" :value="stats.trash ?? 0" hint="Deactivated, restorable" icon="trash" tone="violet" />
+        </div>
+    </div>
 
     <div class="psd-toolbar">
         <div class="psd-search">
