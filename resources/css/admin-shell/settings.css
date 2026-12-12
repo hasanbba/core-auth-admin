@@ -1,0 +1,38 @@
+/*
+ * Settings module presentation.
+ *
+ * Loaded after audit.css. Each setting is a card with an accent edge; the
+ * footer holds the save action. Colours are design tokens, so light and dark
+ * appearance both resolve from tokens.css.
+ */
+
+.psd-setting-list {
+    display: grid;
+    gap: var(--psd-space-3);
+}
+
+.psd-setting {
+    padding: var(--psd-space-4);
+    border: var(--psd-border-width) solid var(--psd-border);
+    border-inline-start: 3px solid var(--psd-accent);
+    border-radius: var(--psd-radius-sm);
+    background: var(--psd-surface);
+    transition: border-color var(--psd-motion-fast) var(--psd-motion-easing);
+}
+
+.psd-setting:focus-within {
+    border-color: var(--psd-accent);
+}
+
+.psd-setting .form-label {
+    font-weight: var(--psd-font-weight-semibold);
+}
+
+/* Save action sits in a footer separated from the settings list. */
+.psd-settings-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-block-start: var(--psd-space-5);
+    padding-block-start: var(--psd-space-4);
+    border-block-start: var(--psd-border-width) solid var(--psd-border);
+}
