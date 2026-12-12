@@ -235,3 +235,83 @@
         align-items: flex-start;
     }
 }
+
+
+
+/*
+ * Fuller KPI cards. Overrides the base card in premium.css: a tinted gradient
+ * surface, a solid icon tile and a full-width accent rule along the bottom edge.
+ * Tones come from the psd-stat--* classes, so light and dark appearance both resolve.
+ */
+.psd-stat {
+    display: flex;
+    flex-direction: column;
+    padding: var(--psd-space-5);
+    overflow: hidden;
+    border-top: 0;
+    background: linear-gradient(
+        160deg,
+        color-mix(in srgb, var(--psd-stat) 14%, var(--psd-surface)) 0%,
+        var(--psd-surface) 65%
+    );
+    transition: transform var(--psd-motion-base) var(--psd-motion-easing),
+        box-shadow var(--psd-motion-base) var(--psd-motion-easing);
+}
+
+.psd-stat::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    block-size: 4px;
+    background: var(--psd-stat);
+}
+
+.psd-stat:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--psd-elevation-2);
+}
+
+.psd-stat__icon {
+    inset-block-start: var(--psd-space-5);
+    inset-inline-end: var(--psd-space-5);
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border-radius: var(--psd-radius-md);
+    background: var(--psd-stat);
+    color: #ffffff;
+    box-shadow: 0 6px 14px color-mix(in srgb, var(--psd-stat) 35%, transparent);
+}
+
+.psd-stat__icon svg {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+}
+
+.psd-stat__label {
+    padding-inline-end: 3.5rem;
+    font-size: var(--psd-font-size-sm);
+    font-weight: var(--psd-font-weight-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.psd-stat__value {
+    margin-block: var(--psd-space-3) 0;
+    font-size: clamp(2rem, 2.6vw, 2.6rem);
+    font-variant-numeric: tabular-nums;
+}
+
+.psd-stat__hint {
+    margin-block-start: auto;
+    padding-block-start: var(--psd-space-3);
+    font-size: var(--psd-font-size-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .psd-stat,
+    .psd-stat:hover {
+        transform: none;
+        transition: none;
+    }
+}

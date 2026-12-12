@@ -3,6 +3,7 @@ import { Link, router, usePage } from '@inertiajs/vue3';
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import PsdButton from '../Components/Actions/PsdButton.vue';
 import PsdAlert from '../Components/Feedback/PsdAlert.vue';
+import PsdPageSkeleton from '../Components/Feedback/PsdPageSkeleton.vue';
 import ShellIcon from '../Components/AdminShell/ShellIcon.vue';
 import ShellNavigation from '../Components/AdminShell/ShellNavigation.vue';
 import { useShellPreferences } from '../Composables/AdminShell/useShellPreferences';
@@ -27,6 +28,34 @@ const current = computed(() => page.url.split(/[?#]/, 1)[0].replace(/\/$/, '') |
 const title = computed(() => page.props.title || 'Core');
 const flashStatus = computed(() => page.props.flash?.status ?? null);
 const flashDismissed = ref(false);
+
+/* True while an Inertia visit is in flight. The current page dims and a skeleton
+   shows at the top, so the user sees the navigation has started. */
+const loading = ref(false);
+
+/* Shape of the skeleton for a full visit, matched by destination path. Routes not
+   listed fall back to a generic panel. */
+const SKELETON_ROUTES = [
+    [/^\/dashboard$/, 'dashboard'],
+    [/^\/admin\/(users|roles|plugins)$/, 'list'],
+    [/^\/admin\/audit$/, 'table'],
+    [/^\/admin\/(users|roles)\/(create|\d+)$|^\/admin\/settings$|^\/admin\/plugins\/home$|^\/account\/password$/, 'form'],
+];
+
+/* Visits that keep the current page (preserved state, such as a filter change) get no
+   skeleton: the content only dims, so the page does not jump. */
+const skeleton = ref(null);
+
+function skeletonFor(visit) {
+    if (visit?.preserveState || visit?.options?.preserveState) {
+        return null;
+    }
+
+    const path = new URL(String(visit?.url ?? window.location.href), window.location.origin)
+        .pathname.replace(/\/$/, '') || '/';
+
+    return SKELETON_ROUTES.find(([pattern]) => pattern.test(path))?.[1] ?? 'panel';
+}
 
 // A new flash message should show again even if the previous one was dismissed.
 watch(flashStatus, () => { flashDismissed.value = false; });
@@ -101,11 +130,21 @@ function updateTheme(event) {
 }
 
 let stopVisitListener;
+let stopStartListener;
+let stopFinishListener;
 onMounted(() => {
     desktop.addEventListener('change', updateViewport);
     colorScheme.addEventListener('change', updateTheme);
     document.addEventListener('pointerdown', onDocumentPointerDown);
     document.addEventListener('keydown', onDocumentKeydown);
+    stopStartListener = router.on('start', (event) => {
+        skeleton.value = skeletonFor(event.detail.visit);
+        loading.value = true;
+    });
+    stopFinishListener = router.on('finish', () => {
+        loading.value = false;
+        skeleton.value = null;
+    });
     stopVisitListener = router.on('navigate', async (event) => {
         if (event.detail.type === 'initial') {
             return;
@@ -123,6 +162,8 @@ onUnmounted(() => {
     document.removeEventListener('keydown', onDocumentKeydown);
     colorScheme.removeEventListener('change', updateTheme);
     stopVisitListener?.();
+    stopStartListener?.();
+    stopFinishListener?.();
 });
 </script>
 
@@ -185,7 +226,8 @@ onUnmounted(() => {
                     @toggle-group="preferences.foundationOpen = !preferences.foundationOpen" />
             </aside>
 
-            <main id="foundation-main" ref="main" class="shell-main" tabindex="-1">
+            <main id="foundation-main" ref="main" class="shell-main" :class="{ 'shell-main--loading': loading && !skeleton }"
+                :aria-busy="loading ? 'true' : 'false'" tabindex="-1">
                 <div class="foundation-content">
                     <PsdAlert
                         v-if="flashStatus && !flashDismissed"
@@ -196,7 +238,10 @@ onUnmounted(() => {
                     >
                         {{ flashStatus }}
                     </PsdAlert>
-                    <slot />
+                    <PsdPageSkeleton v-if="skeleton" :variant="skeleton" />
+                    <div v-show="!skeleton">
+                        <slot />
+                    </div>
                 </div>
             </main>
         </div>

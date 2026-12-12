@@ -1,0 +1,112 @@
+/*
+ * Page loading feedback for admin navigation.
+ *
+ * A full visit shows a page-shaped skeleton (PsdPageSkeleton). A visit that keeps
+ * the current page (preserved state, such as a filter change) dims the content
+ * instead. The top progress bar comes from Inertia (configured in app.js).
+ * Colours come from tokens, so light and dark appearance both resolve.
+ */
+
+.shell-main--loading .foundation-content {
+    opacity: 0.45;
+    transition: opacity var(--psd-motion-fast) var(--psd-motion-easing);
+    pointer-events: none;
+}
+
+/* Shapes */
+.psd-page-skeleton__header {
+    display: grid;
+    gap: var(--psd-space-2);
+    margin-block-end: var(--psd-space-5);
+    padding-block-end: var(--psd-space-4);
+    border-block-end: var(--psd-border-width) solid var(--psd-border);
+}
+
+.psd-skel-card,
+.psd-skel-panel {
+    display: grid;
+    gap: var(--psd-space-3);
+    padding: var(--psd-space-4) var(--psd-space-5);
+    border: var(--psd-border-width) solid var(--psd-border);
+    border-radius: var(--psd-radius-md);
+    background: var(--psd-surface);
+    box-shadow: var(--psd-elevation-1);
+}
+
+.psd-skel-card {
+    border-block-start: 3px solid var(--psd-border);
+}
+
+.psd-skel-panel {
+    margin-block-end: var(--psd-space-5);
+}
+
+.psd-skel-panel--flush {
+    padding: 0;
+    overflow: hidden;
+}
+
+.psd-skel-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--psd-space-2);
+    padding: var(--psd-space-4);
+    border-block-end: var(--psd-border-width) solid var(--psd-border);
+}
+
+.psd-skel-table {
+    display: grid;
+    gap: var(--psd-space-3);
+    padding: var(--psd-space-4);
+}
+
+/* Bars. Each one is a shimmering pill; the modifiers set its size. */
+.psd-skel {
+    display: block;
+    inline-size: 100%;
+    block-size: 0.875rem;
+    border-radius: var(--psd-radius-pill);
+    background: linear-gradient(
+        90deg,
+        var(--psd-surface-sunken) 25%,
+        var(--psd-surface-hover) 50%,
+        var(--psd-surface-sunken) 75%
+    );
+    background-size: 200% 100%;
+    animation: psd-skel-shimmer 1.2s ease-in-out infinite;
+}
+
+.psd-skel--crumb { inline-size: 7rem; block-size: 0.6rem; }
+.psd-skel--title { inline-size: 16rem; max-inline-size: 70%; block-size: 1.5rem; }
+.psd-skel--line { inline-size: 26rem; max-inline-size: 70%; }
+.psd-skel--short { inline-size: 40%; }
+.psd-skel--label { inline-size: 40%; block-size: 0.6rem; }
+.psd-skel--value { inline-size: 5rem; block-size: 1.75rem; }
+.psd-skel--heading { inline-size: 11rem; block-size: 1rem; margin-block-end: var(--psd-space-1); }
+.psd-skel--row { block-size: 2.25rem; border-radius: var(--psd-radius-sm); }
+.psd-skel--row-head { block-size: 1.5rem; border-radius: var(--psd-radius-sm); }
+.psd-skel--tile { block-size: 2.75rem; border-radius: var(--psd-radius-sm); }
+.psd-skel--input { block-size: 2.25rem; border-radius: var(--psd-radius-sm); }
+.psd-skel--pill { inline-size: 4.5rem; block-size: 1.75rem; flex: 0 0 auto; }
+.psd-skel--button { inline-size: 8rem; block-size: 2.25rem; border-radius: var(--psd-radius-sm); }
+
+@keyframes psd-skel-shimmer {
+    from {
+        background-position: 200% 0;
+    }
+
+    to {
+        background-position: -200% 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .psd-skel {
+        animation: none;
+    }
+
+    .shell-main--loading .foundation-content {
+        transition: none;
+    }
+}

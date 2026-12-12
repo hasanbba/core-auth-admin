@@ -89,6 +89,7 @@ if (document.querySelector('script[data-page="app"]')) {
 
             createApp({ render: () => h(App, props) }).use(plugin).mount(el);
         },
-        progress: { color: '#25857a', showSpinner: false },
+        // Short delay so the top bar appears at once on quick navigations, as on video sites.
+        progress: { color: '#25857a', showSpinner: false, delay: 80 },
     });
 }
