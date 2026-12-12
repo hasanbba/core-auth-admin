@@ -8,6 +8,7 @@
  * the server reports the account cannot manage settings.
  */
 import { Head, useForm } from '@inertiajs/vue3';
+import { computed, ref, watch } from 'vue';
 import PsdButton from '../../../Components/Actions/PsdButton.vue';
 import PsdField from '../../../Components/Forms/PsdField.vue';
 import PsdInput from '../../../Components/Forms/PsdInput.vue';
@@ -19,14 +20,47 @@ const props = defineProps({
     canManage: { type: Boolean, default: false },
 });
 
+/*
+ * Tab grouping is a presentation choice made here. A setting key missing from
+ * every group falls back to General, so a new server-defined setting still appears.
+ */
+const TABS = [
+    { id: 'general', label: 'General', keys: ['site.name'] },
+    { id: 'regional', label: 'Regional', keys: ['site.timezone', 'site.date_format'] },
+];
+
+function tabFor(key) {
+    return TABS.find((tab) => tab.keys.includes(key))?.id ?? 'general';
+}
+
 const form = useForm({
     settings: Object.fromEntries(props.settings.map((s) => [s.key, s.value])),
 });
+
+const activeTab = ref(TABS[0].id);
+
+// Only tabs that hold at least one setting are shown.
+const visibleTabs = computed(() => TABS.filter((tab) => props.settings.some((s) => tabFor(s.key) === tab.id)));
+
+const visibleSettings = computed(() => props.settings.filter((s) => tabFor(s.key) === activeTab.value));
 
 // Laravel reports errors under the "__" field names used by SettingsController.
 function errorFor(key) {
     return form.errors[key.replace(/\./g, '__')] ?? null;
 }
+
+// The save covers every tab, so a failed save switches to the tab holding the first error.
+watch(
+    () => form.errors,
+    (errors) => {
+        const first = Object.keys(errors)[0];
+        const setting = props.settings.find((s) => s.key.replace(/\./g, '__') === first);
+
+        if (setting) {
+            activeTab.value = tabFor(setting.key);
+        }
+    },
+);
 
 function fieldId(key) {
     return key.replace(/\./g, '-');
@@ -62,8 +96,29 @@ function save() {
                     </div>
                 </div>
 
-                <div class="psd-setting-list">
-                    <div v-for="setting in settings" :key="setting.key" class="psd-setting">
+                <ul v-if="visibleTabs.length > 1" class="nav nav-tabs psd-settings-tabs" role="tablist" aria-label="Setting groups">
+                    <li v-for="tab in visibleTabs" :key="tab.id" class="nav-item" role="presentation">
+                        <button
+                            :id="`settings-tab-${tab.id}`"
+                            type="button"
+                            role="tab"
+                            class="nav-link"
+                            :class="{ active: activeTab === tab.id }"
+                            :aria-selected="activeTab === tab.id ? 'true' : 'false'"
+                            :aria-controls="`settings-panel-${tab.id}`"
+                            :tabindex="activeTab === tab.id ? 0 : -1"
+                            @click="activeTab = tab.id"
+                        >{{ tab.label }}</button>
+                    </li>
+                </ul>
+
+                <div
+                    :id="`settings-panel-${activeTab}`"
+                    :role="visibleTabs.length > 1 ? 'tabpanel' : null"
+                    :aria-labelledby="visibleTabs.length > 1 ? `settings-tab-${activeTab}` : null"
+                    class="psd-setting-list"
+                >
+                    <div v-for="setting in visibleSettings" :key="setting.key" class="psd-setting">
                         <PsdField
                             :id="fieldId(setting.key)"
                             :label="setting.rules.label ?? setting.key"
