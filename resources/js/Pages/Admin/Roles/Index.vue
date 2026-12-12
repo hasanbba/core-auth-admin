@@ -22,6 +22,7 @@ function statusClass(status) {
                 Roles grant permissions to users. Open a role to change its status or permissions.
             </p>
         </div>
+        <Link href="/admin/roles/create" class="btn btn-primary">New role</Link>
     </header>
 
     <div class="psd-table-wrap">

@@ -56,6 +56,63 @@ class RoleController extends Controller
         ]);
     }
 
+    /** Form for a new, unprotected role. */
+    public function create(): Response
+    {
+        return Inertia::render('Admin/Roles/Create', [
+            'title' => 'New role',
+            'permissions' => $this->permissionList(),
+        ]);
+    }
+
+    /** Creates an unprotected role with the chosen permissions. Protection is never set from the form. */
+    public function store(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'role_key' => ['required', 'string', 'regex:/^[a-z][a-z0-9_-]{2,63}$/', 'unique:roles,role_key'],
+            'status' => ['required', 'in:'.Role::STATUS_ACTIVE.','.Role::STATUS_DISABLED],
+            'permissions' => ['present', 'array'],
+            'permissions.*' => ['integer', 'distinct', 'exists:permissions,id'],
+        ], [
+            'role_key.regex' => 'Use 3–64 lowercase letters, digits, dashes or underscores, starting with a letter.',
+        ]);
+
+        $selected = array_map('intval', $data['permissions']);
+
+        $role = DB::transaction(function () use ($data, $selected): Role {
+            $role = Role::query()->create([
+                'role_key' => $data['role_key'],
+                'status' => $data['status'],
+                'protected_flag' => false,
+            ]);
+            $role->permissions()->sync($selected);
+
+            return $role;
+        });
+
+        $this->audit->record($request->user(), 'role.created', 'role:'.$role->role_key, context: [
+            'status' => $data['status'],
+            'permissions' => $selected,
+        ]);
+
+        return redirect('/admin/roles/'.$role->id)->with('status', 'Role created.');
+    }
+
+    /** @return list<array{id: int, capability_key: string, protected: bool}> */
+    private function permissionList(): array
+    {
+        return Permission::query()
+            ->orderBy('capability_key')
+            ->get(['id', 'capability_key', 'protected_flag'])
+            ->map(fn (Permission $permission) => [
+                'id' => $permission->id,
+                'capability_key' => $permission->capability_key,
+                'protected' => (bool) $permission->protected_flag,
+            ])
+            ->values()
+            ->all();
+    }
+
     public function edit(Role $role): Response
     {
         $permissions = Permission::query()

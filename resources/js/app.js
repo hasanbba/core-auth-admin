@@ -21,6 +21,7 @@ import PluginsIndex from './Pages/Admin/Plugins/Index.vue';
 import PluginHomeName from './Pages/Admin/Plugins/HomeName.vue';
 import RolesIndex from './Pages/Admin/Roles/Index.vue';
 import RolesEdit from './Pages/Admin/Roles/Edit.vue';
+import RolesCreate from './Pages/Admin/Roles/Create.vue';
 
 const pages = new Map([
     ['Foundation/Overview', Overview],
@@ -40,6 +41,7 @@ const pages = new Map([
     ['Admin/Plugins/HomeName', PluginHomeName],
     ['Admin/Roles/Index', RolesIndex],
     ['Admin/Roles/Edit', RolesEdit],
+    ['Admin/Roles/Create', RolesCreate],
 ]);
 
 // Pages that render without the administration shell (no sidebar).
