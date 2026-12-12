@@ -16,20 +16,12 @@ const administrationGroup = {
     ],
 };
 
-const accountGroup = {
-    id: 'account',
-    label: 'Account',
-    children: [
-        { id: 'password', label: 'Change password', href: '/account/password', icon: 'password' },
-    ],
-};
-
 // The shell renderer consumes presentation metadata. The private preview routes
 // remain guarded on the server independently of this model.
 export function privatePreviewNavigation(discovery) {
     const destinations = new Set(Array.isArray(discovery) ? discovery.map((item) => item?.href) : []);
 
-    const groups = [administrationGroup, accountGroup]
+    const groups = [administrationGroup]
         .map((group) => ({
             ...group,
             children: group.children.filter(({ href }) => destinations.has(href)),

@@ -18,10 +18,6 @@ class HandleInertiaRequests extends Middleware
             $navigation[] = ['label' => 'Users', 'href' => route('admin.users.index', absolute: false)];
         }
 
-        if ($request->user()) {
-            $navigation[] = ['label' => 'Change password', 'href' => route('account.password.edit', absolute: false)];
-        }
-
         if ($request->user()?->can('roles.manage')) {
             $navigation[] = ['label' => 'Roles', 'href' => route('admin.roles.index', absolute: false)];
         }
