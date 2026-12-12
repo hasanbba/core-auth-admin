@@ -141,6 +141,11 @@
     transition: background-color var(--psd-motion-fast) var(--psd-motion-easing);
 }
 
+/* Hover applies to body rows only; the header row never changes on hover. */
+.psd-table tbody tr:hover {
+    background: var(--psd-surface-hover);
+}
+
 .psd-table a {
     font-weight: var(--psd-font-weight-medium);
     color: var(--psd-text);
@@ -850,6 +855,10 @@
 /* Zebra rows. Styles apply to the cells because Bootstrap paints cell backgrounds above the row. */
 .psd-table--striped tbody tr:nth-child(even) > td {
     background-color: var(--psd-surface-sunken);
+}
+
+.psd-table--striped tbody tr:hover > td {
+    background-color: var(--psd-surface-hover);
 }
 
 .psd-table--striped tbody tr.table-active > td {
