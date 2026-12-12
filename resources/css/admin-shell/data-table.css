@@ -1,0 +1,76 @@
+/*
+ * Users table colour system.
+ *
+ * Loaded last among the admin layers. Scoped to .psd-table--users so other
+ * tables keep their current presentation. Every colour is a design token or a
+ * color-mix() of a token, so light and dark appearance both resolve.
+ *
+ * Text tones are mixed toward the theme text colour, which keeps the avatar
+ * initials legible on both light and dark surfaces.
+ */
+
+/* Avatar palette. Tones are assigned per account in Users/Index.vue. */
+.psd-avatar--tone-1 { --psd-tone: #2563eb; }
+.psd-avatar--tone-2 { --psd-tone: #15803d; }
+.psd-avatar--tone-3 { --psd-tone: #6d28d9; }
+.psd-avatar--tone-4 { --psd-tone: #b45309; }
+.psd-avatar--tone-5 { --psd-tone: #be123c; }
+.psd-avatar--tone-6 { --psd-tone: #0f766e; }
+
+.psd-avatar[class*='psd-avatar--tone-'] {
+    color: color-mix(in srgb, var(--psd-tone) 80%, var(--psd-text));
+    background: color-mix(in srgb, var(--psd-tone) 18%, var(--psd-surface));
+    border-color: color-mix(in srgb, var(--psd-tone) 35%, var(--psd-surface));
+}
+
+/* Header: dark band with a vivid accent rule underneath. */
+.psd-table--users thead th {
+    box-shadow: inset 0 -3px 0 var(--psd-accent);
+}
+
+/* Name column: avatar and link sit on one line with comfortable spacing. */
+.psd-table--users tbody td:nth-child(2) {
+    white-space: nowrap;
+}
+
+.psd-table--users tbody td:nth-child(2) .psd-avatar {
+    margin-inline-end: var(--psd-space-2);
+    vertical-align: middle;
+}
+
+.psd-table--users tbody td:nth-child(2) a {
+    font-weight: var(--psd-font-weight-semibold);
+}
+
+/* Row hover and selection: tinted surface plus a left accent bar. */
+.psd-table--users tbody tr:hover,
+.psd-table--users tbody tr.table-active {
+    background: color-mix(in srgb, var(--psd-accent) 7%, var(--psd-surface));
+}
+
+.psd-table--users tbody tr:hover > td:first-child,
+.psd-table--users tbody tr.table-active > td:first-child {
+    box-shadow: inset 3px 0 0 var(--psd-accent);
+}
+
+/* Zebra rows: a very light tint, which stays subtle in dark mode. */
+.psd-table--users tbody tr:nth-child(even) > td {
+    background: color-mix(in srgb, var(--psd-text) 2.5%, var(--psd-surface));
+}
+
+.psd-table--users tbody tr:hover > td,
+.psd-table--users tbody tr.table-active > td {
+    background: transparent;
+}
+
+/* ID column: monospaced, muted, so it reads as a reference. */
+.psd-table--users tbody td.text-end.text-body-secondary {
+    font-family: var(--psd-font-family-monospace);
+    font-size: var(--psd-font-size-xs);
+    letter-spacing: 0.02em;
+}
+
+/* Muted secondary text (username, email) gets a little more contrast. */
+.psd-table--users tbody td.text-body-secondary {
+    color: color-mix(in srgb, var(--psd-text-muted) 90%, var(--psd-text));
+}

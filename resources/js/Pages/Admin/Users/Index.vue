@@ -182,6 +182,11 @@ function initials(name) {
     return name.split(' ').filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join('');
 }
 
+/* Avatar colour is stable per account, so the same user always gets the same tone. */
+function avatarTone(id) {
+    return `psd-avatar--tone-${(Math.abs(Number(id)) % 6) + 1}`;
+}
+
 function pillClass(status) {
     return {
         active: 'psd-pill--success',
@@ -322,7 +327,7 @@ const columnList = [
                             :disabled="!canActOn(user)" :aria-label="`Select ${user.display_name}`">
                     </td>
                     <td>
-                        <span class="psd-avatar" aria-hidden="true">{{ initials(user.display_name) }}</span>
+                        <span class="psd-avatar" :class="avatarTone(user.id)" aria-hidden="true">{{ initials(user.display_name) }}</span>
                         <Link :href="`/admin/users/${user.id}`">{{ user.display_name }}</Link>
                     </td>
                     <td v-if="columns.username" class="text-body-secondary">{{ user.username ?? '—' }}</td>
