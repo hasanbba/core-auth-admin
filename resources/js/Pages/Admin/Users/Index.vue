@@ -230,10 +230,10 @@ const columnList = [
     </header>
 
     <section class="psd-kpi-grid" aria-label="Account totals">
-        <PsdStatCard label="Total users" :value="stats.total ?? 0" hint="Registered accounts" icon="users" tone="blue" />
-        <PsdStatCard label="Active users" :value="stats.active ?? 0" hint="Enabled to sign in" icon="check" tone="green" />
-        <PsdStatCard label="Disabled users" :value="stats.disabled ?? 0" hint="Currently disabled" icon="ban" tone="amber" />
-        <PsdStatCard label="Trash" :value="stats.trash ?? 0" hint="Deactivated, restorable" icon="trash" tone="violet" />
+        <PsdStatCard label="Total users" :value="stats.total ?? 0" hint="Registered accounts" icon="users" tone="green" />
+        <PsdStatCard label="Active users" :value="stats.active ?? 0" hint="Enabled to sign in" icon="check" tone="amber" />
+        <PsdStatCard label="Disabled users" :value="stats.disabled ?? 0" hint="Currently disabled" icon="ban" tone="violet" />
+        <PsdStatCard label="Trash" :value="stats.trash ?? 0" hint="Deactivated, restorable" icon="trash" tone="blue" />
     </section>
 
     <section class="psd-data-card" aria-label="User list">

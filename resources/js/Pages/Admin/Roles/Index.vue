@@ -29,10 +29,10 @@ function statusClass(status) {
     </header>
 
     <section class="psd-kpi-grid" aria-label="Role totals">
-        <PsdStatCard label="Total roles" :value="stats.total ?? 0" hint="Roles defined in the panel" icon="lock" tone="blue" />
-        <PsdStatCard label="Active roles" :value="stats.active ?? 0" hint="Roles that can be granted" icon="check" tone="green" />
-        <PsdStatCard label="Protected roles" :value="stats.protected ?? 0" hint="System roles that cannot be disabled" icon="warning" tone="amber" />
-        <PsdStatCard label="Permissions" :value="stats.permissions ?? 0" hint="Available to role grants" icon="settings" tone="violet" />
+        <PsdStatCard label="Total roles" :value="stats.total ?? 0" hint="Roles defined in the panel" icon="lock" tone="amber" />
+        <PsdStatCard label="Active roles" :value="stats.active ?? 0" hint="Roles that can be granted" icon="check" tone="violet" />
+        <PsdStatCard label="Protected roles" :value="stats.protected ?? 0" hint="System roles that cannot be disabled" icon="warning" tone="blue" />
+        <PsdStatCard label="Permissions" :value="stats.permissions ?? 0" hint="Available to role grants" icon="settings" tone="green" />
     </section>
 
     <section class="psd-data-card" aria-label="Role list">
