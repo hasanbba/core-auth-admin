@@ -13,6 +13,7 @@ import PsdButton from '../../../Components/Actions/PsdButton.vue';
 import PsdField from '../../../Components/Forms/PsdField.vue';
 import PsdInput from '../../../Components/Forms/PsdInput.vue';
 import PsdSelect from '../../../Components/Forms/PsdSelect.vue';
+import PsdStatCard from '../../../Components/Admin/PsdStatCard.vue';
 
 const props = defineProps({
     title: { type: String, required: true },
@@ -43,6 +44,10 @@ const activeTab = ref(TABS[0].id);
 const visibleTabs = computed(() => TABS.filter((tab) => props.settings.some((s) => tabFor(s.key) === tab.id)));
 
 const visibleSettings = computed(() => props.settings.filter((s) => tabFor(s.key) === activeTab.value));
+
+function countIn(tabId) {
+    return props.settings.filter((s) => tabFor(s.key) === tabId).length;
+}
 
 // Laravel reports errors under the "__" field names used by SettingsController.
 function errorFor(key) {
@@ -85,6 +90,13 @@ function save() {
             <p class="psd-page-header__description">Global settings for this installation.</p>
         </div>
     </header>
+
+    <section class="psd-kpi-grid" aria-label="Settings totals">
+        <PsdStatCard label="Total settings" :value="settings.length" hint="Defined for this installation" icon="settings" tone="blue" />
+        <PsdStatCard label="General" :value="countIn('general')" hint="Site identity" icon="overview" tone="violet" />
+        <PsdStatCard label="Regional" :value="countIn('regional')" hint="Time zone and date display" icon="design" tone="green" />
+        <PsdStatCard label="Editable" :value="canManage ? settings.length : 0" hint="Changeable by your account" icon="lock" tone="amber" />
+    </section>
 
     <div class="row g-4">
         <div class="col-lg-8">
