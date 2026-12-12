@@ -119,13 +119,13 @@
 }
 
 .psd-table thead th {
-    background: var(--psd-surface-sunken);
-    border-block-end: var(--psd-border-width) solid var(--psd-border);
+    background: var(--psd-table-head);
+    border-block-end: var(--psd-border-width) solid var(--psd-table-head);
     font-size: var(--psd-font-size-xs);
     font-weight: var(--psd-font-weight-semibold);
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--psd-text-muted);
+    color: var(--psd-table-head-text);
     padding-block: var(--psd-space-3);
     vertical-align: middle;
 }

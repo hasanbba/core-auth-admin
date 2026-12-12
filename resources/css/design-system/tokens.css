@@ -78,6 +78,8 @@
     --psd-text: #212529;
     --psd-text-muted: #5c636a;
     --psd-text-inverted: #ffffff;
+    --psd-table-head: #1f2a28;
+    --psd-table-head-text: #ffffff;
     --psd-border: #dee2e6;
     --psd-border-strong: #adb5bd;
     --psd-focus-ring: #075d53;
@@ -101,6 +103,8 @@
     --psd-text: #e9ecef;
     --psd-text-muted: #adb5bd;
     --psd-text-inverted: #101214;
+    --psd-table-head: #0b0d0f;
+    --psd-table-head-text: #e9ecef;
     --psd-border: #3a3f44;
     --psd-border-strong: #565d64;
     --psd-focus-ring: #82dace;
