@@ -1,0 +1,74 @@
+/*
+ * Data table row actions and the users table presentation.
+ *
+ * Loaded after modules.css. Action tones come from the Bootstrap
+ * btn-outline-* class the markup already uses, so no template logic changes.
+ * Colours resolve from design tokens, so light and dark appearance both work.
+ */
+
+/* Users table: horizontal row rules only, no vertical cell grid. */
+.psd-table--users {
+    --bs-table-border-color: var(--psd-border);
+}
+
+.psd-table--users > :not(caption) > * > * {
+    border-width: 0 0 var(--psd-border-width);
+}
+
+/* Action group: a compact pill holding tone-coloured icon buttons. */
+.psd-row-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--psd-space-1);
+    padding: 2px;
+    border: var(--psd-border-width) solid var(--psd-border);
+    border-radius: var(--psd-radius-pill);
+    background: var(--psd-surface-sunken);
+}
+
+.psd-row-actions > .btn {
+    --psd-action: var(--psd-text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--psd-action);
+    box-shadow: none;
+    transition: background-color var(--psd-motion-fast) var(--psd-motion-easing),
+        color var(--psd-motion-fast) var(--psd-motion-easing);
+}
+
+.psd-row-actions > .btn svg {
+    inline-size: 1rem;
+    block-size: 1rem;
+}
+
+.psd-row-actions > .btn-outline-secondary { --psd-action: var(--psd-text-muted); }
+.psd-row-actions > .btn-outline-primary { --psd-action: var(--psd-accent); }
+.psd-row-actions > .btn-outline-success { --psd-action: var(--psd-success); }
+.psd-row-actions > .btn-outline-warning { --psd-action: var(--psd-warning); }
+.psd-row-actions > .btn-outline-danger { --psd-action: var(--psd-danger); }
+
+.psd-row-actions > .btn:hover,
+.psd-row-actions > .btn:active {
+    background: color-mix(in srgb, var(--psd-action) 16%, var(--psd-surface));
+    color: var(--psd-action);
+}
+
+.psd-row-actions > .btn:focus-visible {
+    background: color-mix(in srgb, var(--psd-action) 16%, var(--psd-surface));
+    color: var(--psd-action);
+    outline: var(--psd-focus-width) solid var(--psd-focus-ring);
+    outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .psd-row-actions > .btn {
+        transition: none;
+    }
+}

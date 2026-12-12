@@ -288,7 +288,7 @@ const columnList = [
     </div>
 
     <div class="psd-table-wrap">
-        <table class="table table-bordered psd-table psd-table--striped">
+        <table class="table psd-table psd-table--striped psd-table--users">
             <thead>
                 <tr>
                     <th scope="col" class="psd-check">
@@ -332,7 +332,7 @@ const columnList = [
                     </td>
                     <td v-if="columns.id" class="text-end text-body-secondary">#{{ user.id }}</td>
                     <td class="text-end text-nowrap">
-                        <div class="d-inline-flex gap-2">
+                        <div class="psd-row-actions" role="group" :aria-label="`Actions for ${user.display_name}`">
                             <button type="button" class="btn btn-sm btn-outline-secondary psd-icon-btn"
                                 :title="`Preview ${user.display_name}`" :aria-label="`Preview ${user.display_name}`"
                                 @click="preview = user"><ShellIcon name="eye" /></button>
