@@ -93,6 +93,22 @@ const exportUrl = computed(() => {
     return `/admin/users/export?${params.toString()}`;
 });
 
+/* SL numbers run across pages: the first row of page 2 at 10 per page is 11. */
+const slOffset = computed(() => (props.pagination.current - 1) * Number(props.filters.per_page));
+
+/* ---- Header actions: reload keeps the current filters, back returns to the previous page. ---- */
+function refresh() {
+    router.reload({ preserveScroll: true });
+}
+
+function goBack() {
+    if (window.history.length > 1) {
+        window.history.back();
+    } else {
+        router.visit('/admin/users');
+    }
+}
+
 /* ---- Selection. Selection is cleared whenever the list reloads. ---- */
 const selected = ref([]);
 const selectableCount = computed(() => props.users.filter(canActOn).length);
@@ -221,10 +237,13 @@ const columnList = [
             <h1 class="psd-page-header__title">{{ title }}</h1>
             <p class="psd-page-header__description">Accounts that can sign in to this panel.</p>
         </div>
-        <div class="d-flex gap-2 flex-wrap">
-            <a class="btn btn-outline-secondary" :href="exportUrl" title="Download the current list as CSV">
-                <ShellIcon name="download" /> <span>Export CSV</span>
-            </a>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-outline-secondary" title="Go back" aria-label="Go back" @click="goBack">
+                <ShellIcon name="back" /> <span>Back</span>
+            </button>
+            <button type="button" class="btn btn-outline-secondary" title="Refresh the list" aria-label="Refresh the list" @click="refresh">
+                <ShellIcon name="refresh" /> <span>Refresh</span>
+            </button>
             <Link v-if="canManage" href="/admin/users/create" class="btn btn-primary">New user</Link>
         </div>
     </header>
@@ -272,6 +291,10 @@ const columnList = [
                 </label>
             </div>
         </div>
+
+        <a class="btn btn-sm btn-outline-secondary" :href="exportUrl" title="Download the current list as CSV">
+            <ShellIcon name="download" /> <span>Export CSV</span>
+        </a>
     </div>
 
     <div v-if="selected.length" class="psd-bulkbar" role="region" aria-label="Selected accounts">
@@ -300,6 +323,7 @@ const columnList = [
                         <input type="checkbox" class="form-check-input" :checked="allOnPageSelected"
                             :disabled="selectableCount === 0" aria-label="Select all on this page" @change="toggleAll">
                     </th>
+                    <th scope="col" class="text-center">SL</th>
                     <th scope="col" :aria-sort="ariaSort('name')">
                         <button type="button" class="psd-sort" @click="sortBy('name')">
                             Name <span class="psd-sort__mark" aria-hidden="true">{{ filters.sort === 'name' ? (filters.dir === 'asc' ? '▲' : '▼') : '↕' }}</span>
@@ -321,11 +345,12 @@ const columnList = [
                 </tr>
             </thead>
             <tbody>
-                <tr v-for="user in users" :key="user.id" :class="{ 'table-active': selected.includes(user.id) }">
+                <tr v-for="(user, index) in users" :key="user.id" :class="{ 'table-active': selected.includes(user.id) }">
                     <td class="psd-check">
                         <input v-model="selected" type="checkbox" class="form-check-input" :value="user.id"
                             :disabled="!canActOn(user)" :aria-label="`Select ${user.display_name}`">
                     </td>
+                    <td class="text-center text-body-secondary">{{ slOffset + index + 1 }}</td>
                     <td>
                         <span class="psd-avatar" :class="avatarTone(user.id)" aria-hidden="true">{{ initials(user.display_name) }}</span>
                         <Link :href="`/admin/users/${user.id}`">{{ user.display_name }}</Link>
@@ -370,7 +395,7 @@ const columnList = [
                     </td>
                 </tr>
                 <tr v-if="users.length === 0">
-                    <td :colspan="7" class="psd-empty">
+                    <td :colspan="8" class="psd-empty">
                         {{ filters.q ? 'No accounts match this search.' : (inTrash ? 'Trash is empty.' : 'No users yet.') }}
                     </td>
                 </tr>
