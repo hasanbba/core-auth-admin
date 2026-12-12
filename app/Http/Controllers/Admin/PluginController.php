@@ -15,6 +15,7 @@ use App\Plugins\PluginRuntime;
 use App\Plugins\PluginUninstaller;
 use App\Plugins\PluginPackageException;
 use App\Plugins\PluginPackageVerifier;
+use App\Plugins\PluginPurger;
 use App\Plugins\PluginStaging;
 use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -421,6 +422,27 @@ class PluginController extends Controller
     private function pluginAssets(): PluginAssets
     {
         return new PluginAssets((string) config('psd.plugin_assets_path'));
+    }
+
+    /**
+     * Permanently deletes an uninstalled plugin and its version history. The request must
+     * repeat the plugin key, so a stray click cannot delete it.
+     */
+    public function purge(Request $request, string $pluginKey): RedirectResponse
+    {
+        $request->validate([
+            'confirm' => ['required', 'string', 'in:'.$pluginKey],
+        ], [
+            'confirm.in' => 'Type the plugin key exactly to confirm.',
+        ]);
+
+        try {
+            $result = (new PluginPurger($this->audit))->purge($request->user(), $pluginKey);
+        } catch (PluginPackageException $exception) {
+            return back()->withErrors(['purge' => $exception->getMessage()]);
+        }
+
+        return back()->with('status', 'Deleted '.$result['key'].' permanently with '.$result['versions'].' version record(s). Audit records are kept.');
     }
 
     /**

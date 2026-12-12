@@ -110,6 +110,45 @@ function stateLabel(state) {
     }[state] ?? null;
 }
 
+/* Permanent delete: only for uninstalled plugins, and only after the key is typed exactly. */
+const purgeTarget = ref(null);
+const purgeConfirm = ref('');
+const purgeBusy = ref(false);
+const purgeError = computed(() => page.props.errors?.purge ?? page.props.errors?.confirm ?? null);
+
+function canPurge(plugin) {
+    return plugin.state === 'uninstalled_retained';
+}
+
+function openPurge(plugin) {
+    purgeTarget.value = plugin;
+    purgeConfirm.value = '';
+}
+
+function closePurge() {
+    if (!purgeBusy.value) {
+        purgeTarget.value = null;
+    }
+}
+
+function submitPurge() {
+    if (!purgeTarget.value || purgeBusy.value || purgeConfirm.value !== purgeTarget.value.key) {
+        return;
+    }
+
+    purgeBusy.value = true;
+    router.delete(`/admin/plugins/${purgeTarget.value.key}/data`, {
+        data: { confirm: purgeConfirm.value },
+        preserveScroll: true,
+        onSuccess: () => {
+            purgeTarget.value = null;
+        },
+        onFinish: () => {
+            purgeBusy.value = false;
+        },
+    });
+}
+
 function uninstall(plugin) {
     if (pending.value.has(plugin.key)) {
         return;
@@ -274,7 +313,17 @@ function uninstall(plugin) {
                                 Uninstall
                             </PsdButton>
                         </template>
-                        <span v-else class="text-body-secondary">Not available</span>
+                        <template v-else>
+                            <PsdButton
+                                v-if="canManage && canPurge(plugin)"
+                                size="sm"
+                                variant="outline-danger"
+                                @click="openPurge(plugin)"
+                            >
+                                Delete permanently
+                            </PsdButton>
+                            <span v-else class="text-body-secondary">Not available</span>
+                        </template>
                     </td>
                     <td>
                         <ul v-if="plugin.errors.length > 0" class="mb-0 ps-3">
@@ -294,5 +343,23 @@ function uninstall(plugin) {
                 </tr>
             </tbody>
         </table>
+    </div>
+
+    <div v-if="purgeTarget" class="psd-overlay" @click.self="closePurge">
+        <div class="psd-dialog" role="dialog" aria-modal="true" aria-labelledby="purge-title">
+            <h2 id="purge-title" class="psd-dialog__title">Delete {{ purgeTarget.key }} permanently?</h2>
+            <p class="psd-dialog__message">
+                This removes the plugin record and its version history. It cannot be undone. Audit records are kept.
+                Type <code>{{ purgeTarget.key }}</code> to confirm.
+            </p>
+            <input v-model="purgeConfirm" type="text" class="form-control mb-3" autocomplete="off"
+                :placeholder="purgeTarget.key" :aria-label="`Type ${purgeTarget.key} to confirm`">
+            <p v-if="purgeError" class="text-danger small mb-3">{{ purgeError }}</p>
+            <div class="psd-dialog__actions">
+                <button type="button" class="btn btn-outline-secondary" :disabled="purgeBusy" @click="closePurge">Cancel</button>
+                <button type="button" class="btn btn-danger" :disabled="purgeBusy || purgeConfirm !== purgeTarget.key"
+                    @click="submitPurge">Delete permanently</button>
+            </div>
+        </div>
     </div>
 </template>

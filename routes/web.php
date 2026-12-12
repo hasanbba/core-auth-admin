@@ -58,6 +58,8 @@ Route::middleware(['auth', EnforcePasswordChange::class, HandleInertiaRequests::
 
     Route::get('/admin/plugins', [PluginController::class, 'index'])
         ->middleware('can:plugins.view')->name('admin.plugins.index');
+    Route::delete('/admin/plugins/{pluginKey}/data', [PluginController::class, 'purge'])
+        ->middleware('can:plugins.manage')->name('admin.plugins.purge');
     Route::get('/admin/plugins/home', [PluginController::class, 'homeName'])
         ->middleware('can:plugins.view')->name('admin.plugins.home.edit');
     Route::patch('/admin/plugins/home', [PluginController::class, 'updateHomeName'])
