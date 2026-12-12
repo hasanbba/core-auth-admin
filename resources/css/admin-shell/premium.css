@@ -624,19 +624,18 @@
     padding: 0.42rem;
     box-sizing: border-box;
     border-radius: var(--psd-radius-sm);
-    background: var(--psd-surface-sunken);
-    color: var(--psd-text-muted);
+    background: rgb(255 255 255 / 8%);
+    color: var(--psd-sidebar-muted);
     transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .shell-nav-item:hover svg {
-    color: var(--psd-accent);
+    color: var(--psd-sidebar-text);
 }
 
 .shell-nav-item[aria-current='page'] svg {
-    background: var(--psd-surface);
-    color: var(--psd-accent);
-    box-shadow: var(--psd-elevation-1);
+    background: var(--psd-accent);
+    color: var(--psd-accent-contrast);
 }
 
 /* Icon-only table action buttons keep a fixed square so rows align. */
