@@ -33,27 +33,37 @@ function submit() {
         </div>
     </header>
 
-    <div class="psd-panel col-lg-7 px-4 py-4 psd-form">
+    <div class="psd-panel psd-form">
         <form novalidate @submit.prevent="submit">
-            <PsdField id="current_password" label="Current password" :error="form.errors.current_password" required>
-                <template #default="slotProps">
-                    <PsdPasswordInput v-bind="slotProps" v-model="form.current_password" :required="true" :disabled="form.processing" autocomplete="current-password" />
-                </template>
-            </PsdField>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <PsdField id="current_password" label="Current password" :error="form.errors.current_password" required>
+                        <template #default="slotProps">
+                            <PsdPasswordInput v-bind="slotProps" v-model="form.current_password" :required="true" :disabled="form.processing" autocomplete="current-password" />
+                        </template>
+                    </PsdField>
+                </div>
 
-            <PsdField id="password" label="New password" :error="form.errors.password" required>
-                <template #default="slotProps">
-                    <PsdPasswordInput :minimum="minimumPassword" v-bind="slotProps" v-model="form.password" :required="true" :disabled="form.processing" autocomplete="new-password" />
-                </template>
-            </PsdField>
+                <div class="col-md-4">
+                    <PsdField id="password" label="New password" :error="form.errors.password" required>
+                        <template #default="slotProps">
+                            <PsdPasswordInput :minimum="minimumPassword" v-bind="slotProps" v-model="form.password" :required="true" :disabled="form.processing" autocomplete="new-password" />
+                        </template>
+                    </PsdField>
+                </div>
 
-            <PsdField id="password_confirmation" label="Confirm new password" :error="form.errors.password_confirmation" required>
-                <template #default="slotProps">
-                    <PsdPasswordInput v-bind="slotProps" v-model="form.password_confirmation" :required="true" :disabled="form.processing" autocomplete="new-password" />
-                </template>
-            </PsdField>
+                <div class="col-md-4">
+                    <PsdField id="password_confirmation" label="Confirm new password" :error="form.errors.password_confirmation" required>
+                        <template #default="slotProps">
+                            <PsdPasswordInput v-bind="slotProps" v-model="form.password_confirmation" :required="true" :disabled="form.processing" autocomplete="new-password" />
+                        </template>
+                    </PsdField>
+                </div>
+            </div>
 
-            <PsdButton type="submit" :loading="form.processing" loading-label="Saving">Change password</PsdButton>
+            <div class="d-flex pt-3">
+                <PsdButton type="submit" :loading="form.processing" loading-label="Saving">Change password</PsdButton>
+            </div>
         </form>
     </div>
 </template>
