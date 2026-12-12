@@ -1,0 +1,237 @@
+/*
+ * Administration overview layer.
+ *
+ * Loaded after premium.css. Uses only design tokens and color-mix() tints
+ * derived from the surface, so light and dark appearance both resolve from
+ * tokens.css. Tone colours are presentation only.
+ */
+
+/* Page heading actions keep their order on narrow screens. */
+.psd-dashboard-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--psd-space-2);
+}
+
+.psd-dashboard-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--psd-space-2);
+}
+
+/* Four KPI cards: two columns on small screens, four on wide screens. */
+.psd-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--psd-space-4);
+    margin-block-end: var(--psd-space-5);
+}
+
+@media (min-width: 1200px) {
+    .psd-kpi-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 575.98px) {
+    .psd-kpi-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Panel heading row: title and subtitle on the left, a link on the right. */
+.psd-panel__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--psd-space-3);
+    margin-block-end: var(--psd-space-4);
+}
+
+.psd-panel__head .psd-panel__title {
+    margin-block-end: 0;
+}
+
+.psd-panel__subtitle {
+    margin: var(--psd-space-1) 0 0;
+    font-size: var(--psd-font-size-sm);
+    color: var(--psd-text-muted);
+}
+
+.psd-link-arrow {
+    font-size: var(--psd-font-size-sm);
+    font-weight: var(--psd-font-weight-medium);
+    color: var(--psd-accent);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.psd-link-arrow::after {
+    content: ' \2192';
+}
+
+.psd-link-arrow:hover,
+.psd-link-arrow:focus-visible {
+    text-decoration: underline;
+}
+
+/* Table inside a panel: the panel supplies the border and radius. */
+.psd-table-wrap--flat {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+/* Status distribution bar. Segments are sized by inline-size percentages. */
+.psd-status-bar {
+    display: flex;
+    block-size: 0.75rem;
+    overflow: hidden;
+    border-radius: var(--psd-radius-pill);
+    background: var(--psd-surface-sunken);
+    border: var(--psd-border-width) solid var(--psd-border);
+}
+
+.psd-status-bar__segment {
+    display: block;
+    block-size: 100%;
+    transition: inline-size var(--psd-motion-slow) var(--psd-motion-easing);
+}
+
+.psd-status-bar__segment--active {
+    background: #15803d;
+}
+
+.psd-status-bar__segment--disabled {
+    background: #b45309;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .psd-status-bar__segment {
+        transition: none;
+    }
+}
+
+.psd-status-legend {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: var(--psd-space-3) var(--psd-space-5);
+    margin: var(--psd-space-4) 0 0;
+}
+
+.psd-status-legend__item {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    align-items: center;
+    gap: var(--psd-space-2);
+    font-size: var(--psd-font-size-sm);
+    color: var(--psd-text);
+}
+
+.psd-status-legend__dot {
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    border-radius: 50%;
+}
+
+.psd-status-legend__dot--active {
+    background: #15803d;
+}
+
+.psd-status-legend__dot--disabled {
+    background: #b45309;
+}
+
+.psd-status-legend__dot--pending {
+    background: #6d28d9;
+}
+
+.psd-status-legend__label {
+    color: var(--psd-text-muted);
+}
+
+.psd-status-legend__value {
+    font-weight: var(--psd-font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+}
+
+.psd-status-legend__percent {
+    min-inline-size: 3ch;
+    text-align: end;
+    font-size: var(--psd-font-size-xs);
+    color: var(--psd-text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Quick actions: a two-column tile grid that collapses to one column when narrow. */
+.psd-quick-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--psd-space-2);
+}
+
+@media (min-width: 576px) and (max-width: 1199.98px) {
+    .psd-quick-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.psd-quick-tile {
+    --psd-tile: var(--psd-accent);
+    display: flex;
+    align-items: center;
+    gap: var(--psd-space-3);
+    min-block-size: 3.25rem;
+    padding: var(--psd-space-3);
+    border: var(--psd-border-width) solid var(--psd-border);
+    border-radius: var(--psd-radius-sm);
+    background: var(--psd-surface);
+    color: var(--psd-text);
+    text-decoration: none;
+    font-weight: var(--psd-font-weight-medium);
+    transition: border-color var(--psd-motion-fast) var(--psd-motion-easing),
+        background-color var(--psd-motion-fast) var(--psd-motion-easing);
+}
+
+.psd-quick-tile:hover,
+.psd-quick-tile:focus-visible {
+    border-color: var(--psd-tile);
+    background: var(--psd-surface-hover);
+    color: var(--psd-text);
+}
+
+.psd-quick-tile:focus-visible {
+    outline: var(--psd-focus-width) solid var(--psd-focus-ring);
+    outline-offset: var(--psd-focus-offset);
+}
+
+.psd-quick-tile__icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    border-radius: var(--psd-radius-sm);
+    color: var(--psd-tile);
+    background: color-mix(in srgb, var(--psd-tile) 14%, var(--psd-surface));
+}
+
+.psd-quick-tile__icon--blue { --psd-tile: #2563eb; }
+.psd-quick-tile__icon--violet { --psd-tile: #6d28d9; }
+.psd-quick-tile__icon--amber { --psd-tile: #b45309; }
+.psd-quick-tile__icon--green { --psd-tile: #15803d; }
+.psd-quick-tile__icon--neutral { --psd-tile: var(--psd-text-muted); }
+
+.psd-quick-tile__label {
+    font-size: var(--psd-font-size-sm);
+    line-height: var(--psd-line-height-tight);
+}
+
+/* On narrow screens the heading actions wrap under the title. */
+@media (max-width: 575.98px) {
+    .psd-dashboard-header {
+        align-items: flex-start;
+    }
+}
