@@ -62,6 +62,15 @@
     --psd-breakpoint-lg: 992px;
     --psd-breakpoint-xl: 1200px;
 
+    /* Categorical tones for avatars, permission groups and similar grouping.
+     * Presentation only: a tone never carries business or permission meaning. */
+    --psd-tone-1: #2563eb;
+    --psd-tone-2: #15803d;
+    --psd-tone-3: #6d28d9;
+    --psd-tone-4: #b45309;
+    --psd-tone-5: #be123c;
+    --psd-tone-6: #0f766e;
+
 }
 
 :root,

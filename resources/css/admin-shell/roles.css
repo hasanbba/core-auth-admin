@@ -1,0 +1,94 @@
+/*
+ * Roles module: permission groups and permission cards.
+ *
+ * Group colour comes from the --psd-group-tone custom property set inline by
+ * the page (a design-system tone). Colours are tokens or color-mix() tints, so
+ * light and dark appearance both resolve from tokens.css.
+ */
+
+.psd-role-key {
+    font-weight: var(--psd-font-weight-semibold);
+}
+
+.psd-aside__text {
+    font-size: var(--psd-font-size-sm);
+    color: var(--psd-text-muted);
+}
+
+/* One block per module. The coloured rule and title identify the group. */
+.psd-perm-group {
+    --psd-group-tone: var(--psd-accent);
+    margin-block-end: var(--psd-space-4);
+    padding-inline-start: var(--psd-space-3);
+    border-inline-start: 3px solid var(--psd-group-tone);
+}
+
+.psd-perm-group__title {
+    margin: 0 0 var(--psd-space-2);
+    font-size: var(--psd-font-size-sm);
+    font-weight: var(--psd-font-weight-semibold);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--psd-group-tone) 80%, var(--psd-text));
+}
+
+.psd-perm-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: var(--psd-space-2);
+}
+
+/* Permission card: the whole card is the hit target. */
+.psd-perm {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--psd-space-2);
+    margin: 0;
+    padding: var(--psd-space-2) var(--psd-space-3);
+    border: var(--psd-border-width) solid var(--psd-border);
+    border-radius: var(--psd-radius-sm);
+    background: var(--psd-surface);
+    cursor: pointer;
+    transition: border-color var(--psd-motion-fast) var(--psd-motion-easing),
+        background-color var(--psd-motion-fast) var(--psd-motion-easing);
+}
+
+.psd-perm:hover {
+    border-color: color-mix(in srgb, var(--psd-group-tone) 55%, var(--psd-border));
+}
+
+.psd-perm:has(.psd-perm__input:checked) {
+    border-color: var(--psd-group-tone);
+    background: color-mix(in srgb, var(--psd-group-tone) 12%, var(--psd-surface));
+}
+
+.psd-perm:has(.psd-perm__input:focus-visible) {
+    outline: var(--psd-focus-width) solid var(--psd-focus-ring);
+    outline-offset: var(--psd-focus-offset);
+}
+
+.psd-perm:has(.psd-perm__input:disabled) {
+    cursor: not-allowed;
+    opacity: 0.75;
+}
+
+.psd-perm__input {
+    flex: 0 0 auto;
+    margin: 0.2rem 0 0;
+    float: none;
+}
+
+.psd-perm__body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--psd-space-1);
+    min-inline-size: 0;
+    font-size: var(--psd-font-size-sm);
+    overflow-wrap: anywhere;
+}
+
+.psd-perm--protected .psd-perm__body code {
+    color: var(--psd-text-muted);
+}

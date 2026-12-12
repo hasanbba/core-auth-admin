@@ -293,7 +293,7 @@ const columnList = [
     </div>
 
     <div class="psd-table-wrap">
-        <table class="table psd-table psd-table--striped psd-table--users">
+        <table class="table psd-table psd-table--striped psd-table--colour">
             <thead>
                 <tr>
                     <th scope="col" class="psd-check">

@@ -7,11 +7,11 @@
  */
 
 /* Users table: horizontal row rules only, no vertical cell grid. */
-.psd-table--users {
+.psd-table--colour {
     --bs-table-border-color: var(--psd-border);
 }
 
-.psd-table--users > :not(caption) > * > * {
+.psd-table--colour > :not(caption) > * > * {
     border-width: 0 0 var(--psd-border-width);
 }
 

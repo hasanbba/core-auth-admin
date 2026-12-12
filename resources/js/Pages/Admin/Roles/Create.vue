@@ -29,6 +29,11 @@ const groups = computed(() => {
     return [...map.entries()].map(([module, items]) => ({ module, items }));
 });
 
+// Group colours are presentation only, assigned by position in the list.
+function groupTone(index) {
+    return `var(--psd-tone-${(index % 6) + 1})`;
+}
+
 function submit() {
     form.post('/admin/roles');
 }
@@ -48,48 +53,62 @@ function submit() {
     </header>
 
     <form novalidate @submit.prevent="submit">
-        <div class="psd-panel px-4 py-4 psd-form mb-3">
-            <h2 class="psd-panel__title">Role</h2>
-            <div class="row g-3">
-                <div class="col-md-6">
-                    <PsdField id="role_key" label="Role key" :error="form.errors.role_key" required
-                        help="3–64 characters: lowercase letters, digits, dash or underscore. Starts with a letter.">
-                        <template #default="slotProps">
-                            <PsdInput v-bind="slotProps" v-model="form.role_key" :required="true" :disabled="form.processing" maxlength="64" />
-                        </template>
-                    </PsdField>
-                </div>
-                <div class="col-md-6">
-                    <label for="role-status" class="form-label">Status</label>
-                    <select id="role-status" v-model="form.status" class="form-select" :disabled="form.processing">
-                        <option value="active">Active</option>
-                        <option value="disabled">Disabled</option>
-                    </select>
-                    <div v-if="form.errors.status" class="text-danger small mt-1">{{ form.errors.status }}</div>
-                </div>
-            </div>
-        </div>
-
-        <div class="psd-panel px-4 py-4 psd-form">
-            <h2 class="psd-panel__title">Permissions</h2>
-            <div v-if="form.errors.permissions" class="text-danger small mb-3">{{ form.errors.permissions }}</div>
-
-            <div v-for="group in groups" :key="group.module" class="mb-4">
-                <h3 class="h6 text-uppercase text-body-secondary mb-2">{{ group.module }}</h3>
-                <div class="row g-2">
-                    <div v-for="permission in group.items" :key="permission.id" class="col-md-6 col-lg-4">
-                        <label class="form-check">
-                            <input v-model="form.permissions" class="form-check-input" type="checkbox"
-                                :value="permission.id" :disabled="form.processing">
-                            <span class="form-check-label"><code>{{ permission.capability_key }}</code></span>
-                        </label>
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <section class="psd-panel psd-form">
+                    <h2 class="psd-panel__title">Role details</h2>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <PsdField id="role_key" label="Role key" :error="form.errors.role_key" required
+                                help="3–64 characters: lowercase letters, digits, dash or underscore. Starts with a letter.">
+                                <template #default="slotProps">
+                                    <PsdInput v-bind="slotProps" v-model="form.role_key" :required="true" :disabled="form.processing" maxlength="64" />
+                                </template>
+                            </PsdField>
+                        </div>
+                        <div class="col-12">
+                            <label for="role-status" class="form-label">Status</label>
+                            <select id="role-status" v-model="form.status" class="form-select" :disabled="form.processing">
+                                <option value="active">Active</option>
+                                <option value="disabled">Disabled</option>
+                            </select>
+                            <div v-if="form.errors.status" class="text-danger small mt-1">{{ form.errors.status }}</div>
+                        </div>
                     </div>
-                </div>
+                </section>
+
+                <section class="psd-panel psd-aside" aria-labelledby="role-rules-heading">
+                    <h2 id="role-rules-heading" class="psd-panel__title">How roles work</h2>
+                    <ul class="psd-aside__list">
+                        <li>A role groups permissions that can be granted to users.</li>
+                        <li>Changing a role's permissions applies to every user who holds it.</li>
+                        <li>A new role is never protected. Its permissions can be changed later.</li>
+                    </ul>
+                </section>
             </div>
 
-            <div class="d-flex gap-2 pt-2">
-                <PsdButton type="submit" :loading="form.processing" loading-label="Creating">Create role</PsdButton>
-                <Link href="/admin/roles" class="btn btn-outline-secondary">Cancel</Link>
+            <div class="col-lg-8">
+                <section class="psd-panel psd-form">
+                    <h2 class="psd-panel__title">Permissions</h2>
+                    <div v-if="form.errors.permissions" class="text-danger small mb-3">{{ form.errors.permissions }}</div>
+
+                    <div v-for="(group, index) in groups" :key="group.module" class="psd-perm-group"
+                        :style="{ '--psd-group-tone': groupTone(index) }">
+                        <h3 class="psd-perm-group__title">{{ group.module }}</h3>
+                        <div class="psd-perm-grid">
+                            <label v-for="permission in group.items" :key="permission.id" class="psd-perm">
+                                <input v-model="form.permissions" class="form-check-input psd-perm__input" type="checkbox"
+                                    :value="permission.id" :disabled="form.processing">
+                                <span class="psd-perm__body"><code>{{ permission.capability_key }}</code></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 pt-2">
+                        <PsdButton type="submit" :loading="form.processing" loading-label="Creating">Create role</PsdButton>
+                        <Link href="/admin/roles" class="btn btn-outline-secondary">Cancel</Link>
+                    </div>
+                </section>
             </div>
         </div>
     </form>
