@@ -67,22 +67,27 @@
 :root,
 [data-bs-theme='light'] {
     /* Reset semantic accents inside explicit light scopes, including inside dark parents. */
-    --psd-accent: #075d53;
-    --psd-accent-hover: #064b43;
+    --psd-accent: #2563eb;
+    --psd-accent-hover: #1d4ed8;
     --psd-accent-contrast: #ffffff;
-    --psd-accent-subtle: #e0f0eb;
+    --psd-accent-subtle: #eff6ff;
     --psd-surface: #ffffff;
     --psd-surface-raised: #ffffff;
-    --psd-surface-sunken: #f4f6f5;
-    --psd-surface-hover: #eef2f0;
-    --psd-text: #212529;
-    --psd-text-muted: #5c636a;
+    --psd-surface-sunken: #f4f6fa;
+    --psd-surface-hover: #f7f7fc;
+    --psd-text: #17233b;
+    --psd-text-muted: #526175;
+    --psd-sidebar: #14243d;
+    --psd-sidebar-hover: #203653;
+    --psd-sidebar-active: #29466d;
+    --psd-sidebar-text: #e6edf6;
+    --psd-sidebar-muted: #b8c6d8;
     --psd-text-inverted: #ffffff;
-    --psd-table-head: #1f2a28;
+    --psd-table-head: #14243d;
     --psd-table-head-text: #ffffff;
-    --psd-border: #dee2e6;
+    --psd-border: #dce3ec;
     --psd-border-strong: #adb5bd;
-    --psd-focus-ring: #075d53;
+    --psd-focus-ring: #2563eb;
     --psd-success: #146c43;
     --psd-success-subtle: #d1e7dd;
     --psd-warning: #997404;
@@ -107,7 +112,7 @@
     --psd-table-head-text: #e9ecef;
     --psd-border: #3a3f44;
     --psd-border-strong: #565d64;
-    --psd-focus-ring: #82dace;
+    --psd-focus-ring: #60a5fa;
     --psd-success: #75b798;
     --psd-success-subtle: #0f2e21;
     --psd-warning: #ffda6a;
@@ -118,8 +123,8 @@
     --psd-info-subtle: #032830;
     --psd-neutral: #ced4da;
     --psd-neutral-subtle: #2b3035;
-    --psd-accent: #82dace;
-    --psd-accent-hover: #a4e5dc;
-    --psd-accent-contrast: #101214;
-    --psd-accent-subtle: #203f3d;
+    --psd-accent: #60a5fa;
+    --psd-accent-hover: #93c5fd;
+    --psd-accent-contrast: #0b1220;
+    --psd-accent-subtle: #1e3a5f;
 }

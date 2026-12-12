@@ -68,10 +68,11 @@
     max-block-size: 100vh;
     overflow: auto;
     padding: var(--psd-space-4) var(--psd-space-3);
+    color: var(--psd-sidebar-text);
 }
 
 .shell-body:has(.shell-sidebar) {
-    background: var(--psd-surface);
+    background: var(--psd-sidebar);
 }
 
 .shell-main {
@@ -107,7 +108,7 @@
     padding: var(--psd-space-2) var(--psd-space-3);
     border: 0;
     border-radius: var(--psd-radius-sm);
-    color: var(--psd-text);
+    color: var(--psd-sidebar-text);
     background: transparent;
     text-align: start;
     text-decoration: none;
@@ -120,28 +121,28 @@
 
 .shell-nav-item:hover,
 .shell-nav-heading:hover {
-    background: var(--psd-surface-hover);
+    background: var(--psd-sidebar-hover);
 }
 
 .shell-nav-item[aria-current='page'],
 .shell-nav-heading.shell-nav-ancestor {
-    color: var(--psd-accent);
+    color: var(--psd-sidebar-text);
     font-weight: var(--psd-font-weight-semibold);
 }
 
 .shell-nav-item[aria-current='page'] {
-    background: var(--psd-accent-subtle);
+    background: var(--psd-sidebar-active);
 }
 
 .shell-nav-group {
     margin-block-start: var(--psd-space-3);
     padding-block-start: var(--psd-space-2);
-    border-block-start: 1px solid var(--psd-border);
+    border-block-start: 1px solid rgb(255 255 255 / 14%);
 }
 
 .shell-nav-heading {
     justify-content: space-between;
-    color: var(--psd-text-muted);
+    color: var(--psd-sidebar-muted);
     font-weight: var(--psd-font-weight-semibold);
 }
 
@@ -151,7 +152,7 @@
 
 .shell-nav-note {
     margin: var(--psd-space-3);
-    color: var(--psd-text-muted);
+    color: var(--psd-sidebar-muted);
     font-size: var(--psd-font-size-sm);
 }
 
