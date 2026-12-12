@@ -7,12 +7,14 @@ use App\Http\Controllers\Controller;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\RoleAssignment;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Lists roles and edits a role's status and permission set. Every action requires
@@ -21,45 +23,158 @@ use Inertia\Response;
  * Guards: the protected Super Admin role must stay active and keep every permission;
  * protected permissions cannot be removed from any role; and at least one active role
  * must keep roles.manage, so the panel cannot lock itself out.
+ *
+ * Trash: "trash" soft-deletes a role. A trashed role grants nothing and cannot be
+ * trashed while users still hold it. Permanent deletion is allowed only from the
+ * Trash, requires the role key to be typed, and only when the role has no assignment
+ * records (the assignment foreign keys restrict deletion, and history is kept).
  */
 class RoleController extends Controller
 {
     private const MANAGE_CAPABILITY = 'roles.manage';
 
+    /** List columns the client may sort by, mapped to database columns. */
+    private const SORTABLE = [
+        'id' => 'id',
+        'role_key' => 'role_key',
+        'status' => 'status',
+    ];
+
+    private const PER_PAGE_OPTIONS = [5, 10, 25, 50];
+
+    private const BULK_ACTIONS = ['disable', 'enable', 'trash', 'restore'];
+
     public function __construct(private readonly AuditRecorder $audit)
     {
     }
 
-    public function index(): Response
+    /**
+     * Filters the Roles list. "trash" shows soft-deleted roles; "all" shows every role
+     * except those in the Trash, matching the Users page.
+     */
+    public function index(Request $request): Response
     {
-        $roles = Role::query()
-            ->withCount('permissions')
-            ->orderBy('id')
-            ->get()
-            ->map(fn (Role $role) => [
-                'id' => $role->id,
-                'role_key' => $role->role_key,
-                'status' => $role->status,
-                'protected' => (bool) $role->protected_flag,
-                'permission_count' => $role->permissions_count,
-                'user_count' => RoleAssignment::query()
-                    ->where('role_id', $role->id)
-                    ->where('status', RoleAssignment::STATUS_ACTIVE)
-                    ->distinct()
-                    ->count('user_id'),
-            ])
-            ->values();
+        $filters = $this->listFilters($request);
+        $page = $this->filteredRoles($filters)->paginate($filters['per_page'])->withQueryString();
 
         return Inertia::render('Admin/Roles/Index', [
             'title' => 'Roles',
-            'stats' => [
-                'total' => $roles->count(),
-                'active' => $roles->where('status', Role::STATUS_ACTIVE)->count(),
-                'protected' => $roles->where('protected', true)->count(),
-                'permissions' => Permission::query()->count(),
+            'stats' => $this->roleStats(),
+            'roles' => collect($page->items())->map(fn (Role $role) => $this->presentRole($role))->values(),
+            'pagination' => [
+                'current' => $page->currentPage(),
+                'last' => $page->lastPage(),
+                'total' => $page->total(),
+                'from' => $page->firstItem() ?? 0,
+                'to' => $page->lastItem() ?? 0,
             ],
-            'roles' => $roles,
+            'filters' => $filters,
         ]);
+    }
+
+    /** @return array{q: string, status: string, sort: string, dir: string, per_page: int} */
+    private function listFilters(Request $request): array
+    {
+        $status = (string) $request->query('status', 'all');
+        $sort = (string) $request->query('sort', 'id');
+        $perPage = (int) $request->query('per_page', 10);
+
+        return [
+            'q' => mb_substr(trim((string) $request->query('q', '')), 0, 120),
+            'status' => in_array($status, ['all', 'active', 'disabled', 'trash'], true) ? $status : 'all',
+            'sort' => array_key_exists($sort, self::SORTABLE) ? $sort : 'id',
+            'dir' => $request->query('dir') === 'asc' ? 'asc' : 'desc',
+            'per_page' => in_array($perPage, self::PER_PAGE_OPTIONS, true) ? $perPage : 10,
+        ];
+    }
+
+    /** @param array{q: string, status: string, sort: string, dir: string, per_page: int} $filters */
+    private function filteredRoles(array $filters): Builder
+    {
+        $query = Role::query()->withCount('permissions');
+
+        match ($filters['status']) {
+            'all' => null,
+            'trash' => $query->onlyTrashed(),
+            default => $query->where('status', $filters['status']),
+        };
+
+        if ($filters['q'] !== '') {
+            $like = '%'.addcslashes($filters['q'], '%_\\').'%';
+            $query->where('role_key', 'like', $like);
+        }
+
+        return $query->orderBy(self::SORTABLE[$filters['sort']], $filters['dir'])->orderBy('id');
+    }
+
+    /**
+     * Role counts for the overview cards, independent of the current filters.
+     * "total" excludes roles in the Trash, matching the "All" filter.
+     *
+     * @return array{total: int, active: int, protected: int, permissions: int, trash: int}
+     */
+    private function roleStats(): array
+    {
+        return [
+            'total' => Role::query()->count(),
+            'active' => Role::query()->where('status', Role::STATUS_ACTIVE)->count(),
+            'protected' => Role::query()->where('protected_flag', true)->count(),
+            'permissions' => Permission::query()->count(),
+            'trash' => Role::onlyTrashed()->count(),
+        ];
+    }
+
+    /** @return array{id: int, role_key: string, status: string, protected: bool, trashed: bool, permission_count: int, user_count: int} */
+    private function presentRole(Role $role): array
+    {
+        return [
+            'id' => $role->id,
+            'role_key' => $role->role_key,
+            'status' => $role->status,
+            'protected' => (bool) $role->protected_flag,
+            'trashed' => $role->trashed(),
+            'permission_count' => $role->permissions_count,
+            'user_count' => RoleAssignment::query()
+                ->where('role_id', $role->id)
+                ->where('status', RoleAssignment::STATUS_ACTIVE)
+                ->distinct()
+                ->count('user_id'),
+        ];
+    }
+
+    /**
+     * Downloads the roles matching the current list filters as CSV. The export is audited,
+     * and spreadsheet formulas in text cells are neutralised by csvSafe().
+     */
+    public function export(Request $request): StreamedResponse
+    {
+        $filters = $this->listFilters($request);
+        $rows = $this->filteredRoles($filters)->get()->map(fn (Role $role) => $this->presentRole($role));
+
+        $this->audit->record($request->user(), 'role.exported', 'roles', context: ['rows' => $rows->count()]);
+
+        return response()->streamDownload(function () use ($rows): void {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, ['id', 'role_key', 'status', 'protected', 'trashed', 'permissions', 'users']);
+            foreach ($rows as $row) {
+                fputcsv($out, [
+                    (string) $row['id'],
+                    self::csvSafe($row['role_key']),
+                    $row['status'],
+                    $row['protected'] ? 'yes' : 'no',
+                    $row['trashed'] ? 'yes' : 'no',
+                    (string) $row['permission_count'],
+                    (string) $row['user_count'],
+                ]);
+            }
+            fclose($out);
+        }, 'roles.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /** Prefixes values that spreadsheet programs would read as formulas. */
+    private static function csvSafe(string $value): string
+    {
+        return preg_match('/^[=+\\-@\\t\\r]/', $value) === 1 ? "'".$value : $value;
     }
 
     /** Form for a new, unprotected role. */
@@ -181,6 +296,117 @@ class RoleController extends Controller
         return back()->with('status', 'Role saved.');
     }
 
+    /**
+     * Disables, enables, trashes or restores several roles at once. Protected roles are
+     * never changed here. Trashing is refused while users still hold the role, and every
+     * disable or trash must leave an active role that keeps roles.manage.
+     */
+    public function bulkStatus(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1', 'max:100'],
+            'ids.*' => ['integer', 'distinct', 'exists:roles,id'],
+            'action' => ['required', 'in:'.implode(',', self::BULK_ACTIONS)],
+        ]);
+
+        $action = $data['action'];
+        $roles = Role::withTrashed()->whereIn('id', $data['ids'])->get();
+
+        if ($roles->contains(fn (Role $role) => (bool) $role->protected_flag)) {
+            throw ValidationException::withMessages(['ids' => 'The protected Super Admin role cannot be changed here.']);
+        }
+
+        $eligible = $roles->filter(fn (Role $role) => match ($action) {
+            'disable' => ! $role->trashed() && $role->status === Role::STATUS_ACTIVE,
+            'enable' => ! $role->trashed() && $role->status === Role::STATUS_DISABLED,
+            'trash' => ! $role->trashed(),
+            'restore' => $role->trashed(),
+        })->values();
+
+        if ($eligible->isEmpty()) {
+            return back()->with('status', '0 role(s) updated.');
+        }
+
+        if ($action === 'trash') {
+            $assigned = RoleAssignment::query()
+                ->whereIn('role_id', $eligible->pluck('id'))
+                ->where('status', RoleAssignment::STATUS_ACTIVE)
+                ->distinct()
+                ->pluck('role_id');
+
+            if ($assigned->isNotEmpty()) {
+                throw ValidationException::withMessages([
+                    'ids' => 'Remove users from these roles before moving them to Trash.',
+                ]);
+            }
+        }
+
+        if (in_array($action, ['disable', 'trash'], true)) {
+            $this->assertManageCapabilityRemainsWithout($eligible);
+        }
+
+        $actor = $request->user();
+
+        DB::transaction(function () use ($eligible, $action, $actor): void {
+            foreach ($eligible as $role) {
+                $before = ['status' => $role->status, 'trashed' => $role->trashed()];
+
+                match ($action) {
+                    'disable' => $role->update(['status' => Role::STATUS_DISABLED]),
+                    'enable' => $role->update(['status' => Role::STATUS_ACTIVE]),
+                    'trash' => $role->delete(),
+                    'restore' => $role->restore(),
+                };
+
+                $event = ['disable' => 'disabled', 'enable' => 'enabled', 'trash' => 'trashed', 'restore' => 'restored'][$action];
+                $this->audit->record($actor, 'role.'.$event, 'role:'.$role->role_key, context: [
+                    'status_before' => $before['status'],
+                    'status_after' => $role->status,
+                    'trashed_before' => $before['trashed'],
+                    'trashed_after' => $role->trashed(),
+                ]);
+            }
+        });
+
+        return back()->with('status', $eligible->count().' role(s) updated.');
+    }
+
+    /**
+     * Permanently deletes a trashed role. The role key must be typed exactly. Permission
+     * links are removed first; a role with any assignment record is kept.
+     */
+    public function purge(Request $request, Role $role): RedirectResponse
+    {
+        $data = $request->validate([
+            'confirm' => ['required', 'string'],
+        ]);
+
+        if (! $role->trashed()) {
+            throw ValidationException::withMessages(['role' => 'Move the role to Trash before deleting it permanently.']);
+        }
+
+        if ($data['confirm'] !== $role->role_key) {
+            throw ValidationException::withMessages(['confirm' => 'Type the role key exactly to confirm.']);
+        }
+
+        if (RoleAssignment::query()->where('role_id', $role->id)->exists()) {
+            throw ValidationException::withMessages([
+                'role' => 'This role has assignment records, so it cannot be deleted permanently.',
+            ]);
+        }
+
+        $key = $role->role_key;
+
+        DB::transaction(function () use ($role): void {
+            $role->permissions()->detach();
+            $role->forceDelete();
+        });
+
+        $this->audit->record($request->user(), 'role.purged', 'role:'.$key);
+
+        return redirect('/admin/roles')->with('status', 'Role deleted permanently.');
+    }
+
     /** @param  list<int>  $selected */
     private function assertProtectedRoleRules(Role $role, string $status, array $selected): void
     {
@@ -214,6 +440,39 @@ class RoleController extends Controller
         if (! $otherRoleKeepsIt && ! $thisRoleKeepsIt) {
             throw ValidationException::withMessages([
                 'permissions' => 'At least one active role must keep the roles.manage permission.',
+            ]);
+        }
+    }
+
+    /**
+     * Bulk variant: checks the whole batch at once, so two roles that are the only
+     * remaining holders cannot be removed together. Only roles that hold roles.manage
+     * matter here.
+     *
+     * @param  \Illuminate\Support\Collection<int, Role>  $leaving
+     */
+    private function assertManageCapabilityRemainsWithout($leaving): void
+    {
+        $leavingIds = $leaving->pluck('id')->all();
+
+        $leavingHoldsIt = Role::withTrashed()
+            ->whereIn('id', $leavingIds)
+            ->whereHas('permissions', fn ($query) => $query->where('capability_key', self::MANAGE_CAPABILITY))
+            ->exists();
+
+        if (! $leavingHoldsIt) {
+            return;
+        }
+
+        $remainingKeepsIt = Role::query()
+            ->whereNotIn('id', $leavingIds)
+            ->where('status', Role::STATUS_ACTIVE)
+            ->whereHas('permissions', fn ($query) => $query->where('capability_key', self::MANAGE_CAPABILITY))
+            ->exists();
+
+        if (! $remainingKeepsIt) {
+            throw ValidationException::withMessages([
+                'ids' => 'At least one active role must keep the roles.manage permission.',
             ]);
         }
     }

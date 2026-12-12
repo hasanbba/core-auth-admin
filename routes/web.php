@@ -62,8 +62,14 @@ Route::middleware(['auth', EnforcePasswordChange::class, HandleInertiaRequests::
         Route::get('/', [\App\Http\Controllers\Admin\RoleController::class, 'index'])->name('index');
         Route::get('/create', [\App\Http\Controllers\Admin\RoleController::class, 'create'])->name('create');
         Route::post('/', [\App\Http\Controllers\Admin\RoleController::class, 'store'])->name('store');
+        // Declared before {role} so "export" is not read as a role id.
+        Route::get('/export', [\App\Http\Controllers\Admin\RoleController::class, 'export'])->name('export');
         Route::get('/{role}',[\App\Http\Controllers\Admin\RoleController::class, 'edit'])->name('edit');
         Route::patch('/{role}', [\App\Http\Controllers\Admin\RoleController::class, 'update'])->name('update');
+        Route::post('/bulk-status', [\App\Http\Controllers\Admin\RoleController::class, 'bulkStatus'])->name('bulk-status');
+        // Purge targets trashed roles, which implicit binding would otherwise hide.
+        Route::delete('/{role}/purge', [\App\Http\Controllers\Admin\RoleController::class, 'purge'])
+            ->withTrashed()->name('purge');
     });
 
     Route::delete('/admin/plugins/{pluginKey}/data', [PluginController::class, 'purge'])

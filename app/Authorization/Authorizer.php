@@ -26,6 +26,7 @@ class Authorizer
             ->where('ra.user_id', $user->getKey())
             ->where('ra.status', RoleAssignment::STATUS_ACTIVE)
             ->where('r.status', Role::STATUS_ACTIVE)
+            ->whereNull('r.deleted_at')
             ->where('s.status', ResourceScope::STATUS_ACTIVE)
             ->where('p.status', Permission::STATUS_ACTIVE)
             ->where('p.capability_key', $capability)

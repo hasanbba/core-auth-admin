@@ -96,6 +96,7 @@ final class PasswordPolicy
             ->where('role_assignments.user_id', $user->getKey())
             ->where('role_assignments.status', RoleAssignment::STATUS_ACTIVE)
             ->where('roles.status', Role::STATUS_ACTIVE)
+            ->whereNull('roles.deleted_at')
             ->where('roles.role_key', Role::SUPER_ADMIN)
             ->exists();
     }

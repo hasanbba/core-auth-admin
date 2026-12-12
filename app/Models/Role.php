@@ -5,9 +5,16 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * A role. Soft-deleted roles are in the Trash: ordinary queries exclude them, and
+ * they grant no capability. Raw joins on the roles table must add whereNull('deleted_at').
+ */
 class Role extends Model
 {
+    use SoftDeletes;
+
     public const STATUS_ACTIVE = 'active';
     public const STATUS_DISABLED = 'disabled';
 
