@@ -1,0 +1,75 @@
+/*
+ * Audit log presentation.
+ *
+ * Loaded after roles.css. The shared data card, toolbar, colour table and pager
+ * come from modules.css and data-table.css; this file adds only the audit
+ * filter, cell emphasis and context chips. Colours are tokens or color-mix()
+ * tints, so light and dark appearance both resolve from tokens.css.
+ */
+
+.psd-audit-filter__label {
+    margin: 0;
+    font-size: var(--psd-font-size-sm);
+    font-weight: var(--psd-font-weight-medium);
+    color: var(--psd-text-muted);
+}
+
+.psd-audit-filter__select {
+    inline-size: auto;
+    min-inline-size: 14rem;
+}
+
+.psd-audit-time {
+    font-size: var(--psd-font-size-xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--psd-text-muted);
+}
+
+.psd-audit-actor {
+    font-weight: var(--psd-font-weight-semibold);
+}
+
+.psd-audit-event {
+    font-size: var(--psd-font-size-xs);
+    padding: 0.15rem 0.4rem;
+    border-radius: var(--psd-radius-sm);
+    background: color-mix(in srgb, var(--psd-accent) 10%, var(--psd-surface));
+    color: var(--psd-accent);
+}
+
+.psd-audit-subject {
+    font-family: var(--psd-font-family-monospace);
+    font-size: var(--psd-font-size-xs);
+    color: var(--psd-text-muted);
+    overflow-wrap: anywhere;
+}
+
+/* Context key/value chips. Values are plain text, never HTML. */
+.psd-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--psd-space-1);
+}
+
+.psd-chip {
+    display: inline-flex;
+    align-items: stretch;
+    overflow: hidden;
+    border: var(--psd-border-width) solid var(--psd-border);
+    border-radius: var(--psd-radius-pill);
+    font-size: var(--psd-font-size-xs);
+    background: var(--psd-surface-sunken);
+}
+
+.psd-chip__key {
+    padding: 0.15rem 0.5rem;
+    background: color-mix(in srgb, var(--psd-accent) 14%, var(--psd-surface));
+    color: var(--psd-accent);
+    font-weight: var(--psd-font-weight-semibold);
+}
+
+.psd-chip__value {
+    padding: 0.15rem 0.5rem;
+    color: var(--psd-text);
+    overflow-wrap: anywhere;
+}
