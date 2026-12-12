@@ -224,21 +224,14 @@ const columnList = [
         </div>
     </header>
 
-    <div class="row g-3 mb-4">
-        <div class="col-6 col-xl-3">
-            <PsdStatCard label="Total users" :value="stats.total ?? 0" hint="Registered accounts" icon="users" tone="blue" />
-        </div>
-        <div class="col-6 col-xl-3">
-            <PsdStatCard label="Active users" :value="stats.active ?? 0" hint="Accounts enabled to sign in" icon="check" tone="green" />
-        </div>
-        <div class="col-6 col-xl-3">
-            <PsdStatCard label="Disabled users" :value="stats.disabled ?? 0" hint="Accounts currently disabled" icon="ban" tone="amber" />
-        </div>
-        <div class="col-6 col-xl-3">
-            <PsdStatCard label="Trash" :value="stats.trash ?? 0" hint="Deactivated, restorable" icon="trash" tone="violet" />
-        </div>
-    </div>
+    <section class="psd-kpi-grid" aria-label="Account totals">
+        <PsdStatCard label="Total users" :value="stats.total ?? 0" hint="Registered accounts" icon="users" tone="blue" />
+        <PsdStatCard label="Active users" :value="stats.active ?? 0" hint="Enabled to sign in" icon="check" tone="green" />
+        <PsdStatCard label="Disabled users" :value="stats.disabled ?? 0" hint="Currently disabled" icon="ban" tone="amber" />
+        <PsdStatCard label="Trash" :value="stats.trash ?? 0" hint="Deactivated, restorable" icon="trash" tone="violet" />
+    </section>
 
+    <section class="psd-data-card" aria-label="User list">
     <div class="psd-toolbar">
         <div class="psd-search">
             <ShellIcon name="search" />
@@ -392,6 +385,7 @@ const columnList = [
                 @click="go({ page: pagination.current + 1 })">Next</button>
         </div>
     </nav>
+    </section>
 
     <div v-if="preview" class="psd-overlay" @click.self="preview = null">
         <div class="psd-dialog psd-dialog--wide" role="dialog" aria-modal="true" aria-labelledby="psd-preview-title">

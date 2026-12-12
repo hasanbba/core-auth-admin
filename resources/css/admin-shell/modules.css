@@ -1,0 +1,88 @@
+/*
+ * Administration module layer (Users and similar list/detail modules).
+ *
+ * Loaded after dashboard.css. Built only from design tokens so light and dark
+ * appearance resolve from tokens.css. Behaviour (sorting, selection, dialogs)
+ * is owned by the page components; this file only presents it.
+ */
+
+/* Data card: one surface holding the toolbar, bulk bar, table and pager. */
+.psd-data-card {
+    background: var(--psd-surface);
+    border: var(--psd-border-width) solid var(--psd-border);
+    border-radius: var(--psd-radius-md);
+    box-shadow: var(--psd-elevation-1);
+    overflow: hidden;
+}
+
+.psd-data-card > .psd-toolbar {
+    margin: 0;
+    padding: var(--psd-space-4);
+    border-block-end: var(--psd-border-width) solid var(--psd-border);
+}
+
+.psd-data-card > .psd-bulkbar {
+    margin: 0;
+    border-radius: 0;
+    border-inline: 0;
+}
+
+.psd-data-card .psd-table-wrap {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.psd-data-card > .psd-pager {
+    margin: 0;
+    padding: var(--psd-space-3) var(--psd-space-4);
+    border-block-start: var(--psd-border-width) solid var(--psd-border);
+}
+
+/* Status filter rendered as a segmented control. */
+.psd-data-card .btn-group .btn {
+    font-weight: var(--psd-font-weight-medium);
+}
+
+/* Larger avatar for the account detail header. */
+.psd-avatar--xl {
+    inline-size: 3.25rem;
+    block-size: 3.25rem;
+    font-size: var(--psd-font-size-lg);
+}
+
+/* Roles list on the account detail page. */
+.psd-role-list__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--psd-space-3);
+    padding-block: var(--psd-space-2);
+    border-block-end: var(--psd-border-width) solid var(--psd-border);
+}
+
+.psd-role-list__item:last-child {
+    border-block-end: 0;
+}
+
+.psd-role-list__empty {
+    padding-block: var(--psd-space-2);
+    color: var(--psd-text-muted);
+}
+
+/* Side panel with guidance beside a form. */
+.psd-aside {
+    background: var(--psd-accent-subtle);
+    border-color: color-mix(in srgb, var(--psd-accent) 25%, var(--psd-border));
+}
+
+.psd-aside__list {
+    margin: 0;
+    padding-inline-start: var(--psd-space-4);
+    color: var(--psd-text-muted);
+    font-size: var(--psd-font-size-sm);
+}
+
+.psd-aside__list li + li {
+    margin-block-start: var(--psd-space-2);
+}

@@ -35,7 +35,9 @@ function submit() {
         </div>
     </header>
 
-    <div class="psd-panel px-4 py-4 psd-form">
+    <div class="row g-4">
+    <div class="col-lg-8">
+    <div class="psd-panel psd-form">
         <form novalidate @submit.prevent="submit">
             <h2 class="psd-panel__title">Account details</h2>
 
@@ -75,5 +77,19 @@ function submit() {
                 <Link href="/admin/users" class="btn btn-outline-secondary">Cancel</Link>
             </div>
         </form>
+    </div>
+    </div>
+
+    <aside class="col-lg-4" aria-labelledby="account-rules-heading">
+        <section class="psd-panel psd-aside">
+            <h2 id="account-rules-heading" class="psd-panel__title">Before you create</h2>
+            <ul class="psd-aside__list">
+                <li>The username is the sign-in name and must be unique.</li>
+                <li>The email is optional and is used for password recovery.</li>
+                <li>The initial password should be shared securely; the user can change it after signing in.</li>
+                <li>New accounts start active, and you can disable or move them to Trash later.</li>
+            </ul>
+        </section>
+    </aside>
     </div>
 </template>

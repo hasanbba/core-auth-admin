@@ -66,7 +66,7 @@ function revokeRole(roleId) {
 
     <header class="psd-page-header">
         <div class="d-flex align-items-center gap-3">
-            <span class="psd-avatar" style="inline-size: 3rem; block-size: 3rem; font-size: 1rem;" aria-hidden="true">{{ initials }}</span>
+            <span class="psd-avatar psd-avatar--xl" aria-hidden="true">{{ initials }}</span>
             <div>
                 <div class="psd-breadcrumb"><Link href="/admin/users">Users</Link> / Profile</div>
                 <h1 class="psd-page-header__title">{{ user.display_name }}</h1>
@@ -132,12 +132,12 @@ function revokeRole(roleId) {
                 <h2 class="psd-panel__title">Roles</h2>
                 <PsdAlert v-if="pageErrors.role" variant="danger" class="mb-3">{{ pageErrors.role }}</PsdAlert>
 
-                <ul class="list-unstyled mb-3">
-                    <li v-for="a in assignments" :key="a.role_id" class="d-flex align-items-center justify-content-between py-2 border-bottom">
+                <ul class="psd-role-list list-unstyled mb-3">
+                    <li v-for="a in assignments" :key="a.role_id" class="psd-role-list__item">
                         <span class="psd-pill psd-pill--success">{{ a.role_key }}</span>
                         <button v-if="canManageRoles" type="button" class="btn btn-sm btn-outline-danger" @click="revokeRole(a.role_id)">Revoke</button>
                     </li>
-                    <li v-if="assignments.length === 0" class="text-body-secondary py-2">No roles assigned.</li>
+                    <li v-if="assignments.length === 0" class="psd-role-list__empty">No roles assigned.</li>
                 </ul>
 
                 <div v-if="canManageRoles && grantable.length" class="d-flex gap-2">
