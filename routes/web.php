@@ -58,6 +58,12 @@ Route::middleware(['auth', EnforcePasswordChange::class, HandleInertiaRequests::
 
     Route::get('/admin/plugins', [PluginController::class, 'index'])
         ->middleware('can:plugins.view')->name('admin.plugins.index');
+    Route::middleware('can:roles.manage')->prefix('/admin/roles')->name('admin.roles.')->group(function (): void {
+        Route::get('/', [\App\Http\Controllers\Admin\RoleController::class, 'index'])->name('index');
+        Route::get('/{role}', [\App\Http\Controllers\Admin\RoleController::class, 'edit'])->name('edit');
+        Route::patch('/{role}', [\App\Http\Controllers\Admin\RoleController::class, 'update'])->name('update');
+    });
+
     Route::delete('/admin/plugins/{pluginKey}/data', [PluginController::class, 'purge'])
         ->middleware('can:plugins.manage')->name('admin.plugins.purge');
     Route::get('/admin/plugins/home', [PluginController::class, 'homeName'])

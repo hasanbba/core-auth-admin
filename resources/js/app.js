@@ -19,6 +19,8 @@ import AccountPassword from './Pages/Account/Password.vue';
 import SettingsIndex from './Pages/Admin/Settings/Index.vue';
 import PluginsIndex from './Pages/Admin/Plugins/Index.vue';
 import PluginHomeName from './Pages/Admin/Plugins/HomeName.vue';
+import RolesIndex from './Pages/Admin/Roles/Index.vue';
+import RolesEdit from './Pages/Admin/Roles/Edit.vue';
 
 const pages = new Map([
     ['Foundation/Overview', Overview],
@@ -36,6 +38,8 @@ const pages = new Map([
     ['Admin/Settings/Index', SettingsIndex],
     ['Admin/Plugins/Index', PluginsIndex],
     ['Admin/Plugins/HomeName', PluginHomeName],
+    ['Admin/Roles/Index', RolesIndex],
+    ['Admin/Roles/Edit', RolesEdit],
 ]);
 
 // Pages that render without the administration shell (no sidebar).

@@ -8,6 +8,7 @@ const administrationGroup = {
     label: 'Administration',
     children: [
         { id: 'users', label: 'Users', href: '/admin/users', icon: 'users' },
+        { id: 'roles', label: 'Roles', href: '/admin/roles', icon: 'users' },
         { id: 'audit', label: 'Audit log', href: '/admin/audit', icon: 'audit' },
         { id: 'settings', label: 'Settings', href: '/admin/settings', icon: 'settings' },
         { id: 'plugins', label: 'Plugins', href: '/admin/plugins', icon: 'plugins' },
