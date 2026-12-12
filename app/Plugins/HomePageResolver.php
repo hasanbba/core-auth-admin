@@ -15,6 +15,9 @@ use Throwable;
  * falls back to the core welcome page. The plugin's backend code is not executed here.
  * Any failure, including an unreachable database, also falls back to the welcome page,
  * so the public site never fails because of a plugin.
+ *
+ * The plugin view receives $homeName: the administrator's display name when one is set,
+ * otherwise the manifest name.
  */
 final class HomePageResolver
 {
@@ -27,31 +30,54 @@ final class HomePageResolver
     ) {
     }
 
-    /** Name of the Blade view to render for the home page. */
-    public function view(): string
+    /** @return array{view: string, data: array<string, mixed>} */
+    public function resolve(): array
+    {
+        $home = $this->activeHome();
+
+        if ($home === null) {
+            return ['view' => self::DEFAULT_VIEW, 'data' => []];
+        }
+
+        return [
+            'view' => $home['view'],
+            'data' => ['homeName' => $home['display_name'] ?? $home['name']],
+        ];
+    }
+
+    /**
+     * The active plugin that provides the home page, or null.
+     *
+     * @return array{key: string, view: string, name: string, display_name: ?string}|null
+     */
+    public function activeHome(): ?array
     {
         try {
-            $keys = Plugin::query()
+            $plugins = Plugin::query()
                 ->where('technical_state', Plugin::STATE_ACTIVE)
                 ->orderBy('plugin_key')
-                ->pluck('plugin_key');
+                ->get(['plugin_key', 'display_name']);
 
-            foreach ($keys as $key) {
-                $view = $this->homeViewFor((string) $key);
+            foreach ($plugins as $plugin) {
+                $home = $this->homeViewFor((string) $plugin->plugin_key);
 
-                if ($view !== null) {
-                    return $view;
+                if ($home !== null) {
+                    return [...$home, 'display_name' => $plugin->display_name];
                 }
             }
         } catch (Throwable) {
             Log::warning('Home page plugin lookup failed; the core page is shown.');
         }
 
-        return self::DEFAULT_VIEW;
+        return null;
     }
 
-    /** Registers the plugin's views namespace and returns the view name, or null when unusable. */
-    private function homeViewFor(string $key): ?string
+    /**
+     * Registers the plugin's views namespace.
+     *
+     * @return array{key: string, view: string, name: string}|null null when the plugin cannot provide a view
+     */
+    private function homeViewFor(string $key): ?array
     {
         $folder = $this->pluginsRoot.DIRECTORY_SEPARATOR.$key;
 
@@ -75,7 +101,15 @@ final class HomePageResolver
             View::addNamespace($namespace, dirname($file));
             $name = $namespace.'::'.$match[1];
 
-            return View::exists($name) ? $name : null;
+            if (! View::exists($name)) {
+                return null;
+            }
+
+            return [
+                'key' => $key,
+                'view' => $name,
+                'name' => (string) ($manifest['name'] ?? $key),
+            ];
         } catch (Throwable) {
             Log::warning('A plugin home page was skipped because its package could not be verified.', ['plugin' => $key]);
 

@@ -8,6 +8,7 @@ use App\Models\Plugin;
 use App\Models\PluginVersion;
 use App\Plugins\PluginActivator;
 use App\Plugins\PluginAssets;
+use App\Plugins\HomePageResolver;
 use App\Plugins\PluginDiscovery;
 use App\Plugins\PluginInstaller;
 use App\Plugins\PluginRuntime;
@@ -420,6 +421,60 @@ class PluginController extends Controller
     private function pluginAssets(): PluginAssets
     {
         return new PluginAssets((string) config('psd.plugin_assets_path'));
+    }
+
+    /**
+     * Form for the display name of the plugin that provides the home page. Only the name
+     * is editable here; the plugin package and its files are not changed.
+     */
+    public function homeName(): Response
+    {
+        $home = $this->homeResolver()->activeHome();
+
+        return Inertia::render('Admin/Plugins/HomeName', [
+            'title' => 'Home page name',
+            'home' => $home === null ? null : [
+                'key' => $home['key'],
+                'manifest_name' => $home['name'],
+                'display_name' => $home['display_name'],
+            ],
+        ]);
+    }
+
+    /** Saves the home page display name for the active home-providing plugin. */
+    public function updateHomeName(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'display_name' => ['required', 'string', 'max:120'],
+        ]);
+
+        $home = $this->homeResolver()->activeHome();
+
+        if ($home === null) {
+            return back()->withErrors(['display_name' => 'No active plugin provides a home page.']);
+        }
+
+        $name = trim($data['display_name']);
+
+        if ($name === '') {
+            return back()->withErrors(['display_name' => 'Enter a name.']);
+        }
+
+        Plugin::query()->where('plugin_key', $home['key'])->update(['display_name' => $name]);
+
+        $this->audit->record($request->user(), 'plugin.home_name_changed', 'plugin:'.$home['key'], context: [
+            'display_name' => $name,
+        ]);
+
+        return back()->with('status', 'Home page name saved.');
+    }
+
+    private function homeResolver(): HomePageResolver
+    {
+        return new HomePageResolver(
+            new PluginPackageVerifier((array) config('psd.plugin_publishers', []), (array) config('psd.plugin_package')),
+            (string) config('psd.plugins_path', base_path('plugins')),
+        );
     }
 
     private function pluginRuntime(): PluginRuntime

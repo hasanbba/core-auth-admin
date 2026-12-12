@@ -23,8 +23,9 @@ Route::get('/', function () {
     );
 
     $resolver = new \App\Plugins\HomePageResolver($verifier, (string) config('psd.plugins_path'));
+    $home = $resolver->resolve();
 
-    return view($resolver->view());
+    return view($home['view'], $home['data']);
 });
 
 Route::middleware(['guest', HandleInertiaRequests::class])->group(function (): void {
@@ -57,6 +58,10 @@ Route::middleware(['auth', EnforcePasswordChange::class, HandleInertiaRequests::
 
     Route::get('/admin/plugins', [PluginController::class, 'index'])
         ->middleware('can:plugins.view')->name('admin.plugins.index');
+    Route::get('/admin/plugins/home', [PluginController::class, 'homeName'])
+        ->middleware('can:plugins.view')->name('admin.plugins.home.edit');
+    Route::patch('/admin/plugins/home', [PluginController::class, 'updateHomeName'])
+        ->middleware('can:plugins.manage')->name('admin.plugins.home.update');
     Route::post('/admin/plugins/packages/verify', [PluginController::class, 'verifyPackage'])
         ->middleware('can:plugins.manage')->name('admin.plugins.packages.verify');
     Route::post('/admin/plugins/packages/install', [PluginController::class, 'installPackage'])

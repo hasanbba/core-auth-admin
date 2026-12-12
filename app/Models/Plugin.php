@@ -37,5 +37,5 @@ class Plugin extends Model
 
     public $timestamps = false;
 
-    protected $fillable = ['plugin_key', 'technical_state', 'applicability', 'administrative_intent'];
+    protected $fillable = ['plugin_key', 'display_name', 'technical_state', 'applicability', 'administrative_intent'];
 }

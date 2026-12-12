@@ -28,6 +28,7 @@ class HandleInertiaRequests extends Middleware
 
         if ($request->user()?->can('plugins.view')) {
             $navigation[] = ['label' => 'Plugins', 'href' => route('admin.plugins.index', absolute: false)];
+            $navigation[] = ['label' => 'Home page name', 'href' => route('admin.plugins.home.edit', absolute: false)];
         }
 
         if ($request->user()?->can('audit.view')) {
