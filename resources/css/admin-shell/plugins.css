@@ -1,0 +1,24 @@
+/*
+ * Plugins module presentation.
+ *
+ * Loaded after settings.css. The page's lifecycle controls keep their existing
+ * components and guards; this file only groups them and styles the name cell.
+ * Colours come from the shared avatar tones and design tokens, so light and
+ * dark appearance both resolve from tokens.css.
+ */
+
+.psd-plugin-name {
+    display: flex;
+    align-items: center;
+    gap: var(--psd-space-2);
+    white-space: nowrap;
+    font-weight: var(--psd-font-weight-semibold);
+}
+
+/* Intent badge and lifecycle buttons share one wrapping row. */
+.psd-plugin-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--psd-space-2);
+}

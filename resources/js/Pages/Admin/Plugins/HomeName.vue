@@ -32,7 +32,9 @@ function submit() {
         </div>
     </header>
 
-    <div class="psd-panel px-4 py-4 psd-form">
+    <div class="row g-4">
+    <div class="col-lg-8">
+    <div class="psd-panel psd-form">
         <p v-if="!home" class="mb-0">
             No active plugin provides a home page. Activate one on the <Link href="/admin/plugins">Plugins</Link> page.
         </p>
@@ -59,5 +61,17 @@ function submit() {
                 <Link href="/admin/plugins" class="btn btn-outline-secondary">Back to plugins</Link>
             </div>
         </form>
+    </div>
+    </div>
+
+    <aside class="col-lg-4" aria-labelledby="home-name-aside-heading">
+        <section class="psd-panel psd-aside">
+            <h2 id="home-name-aside-heading" class="psd-panel__title">About this name</h2>
+            <ul class="psd-aside__list">
+                <li>It is shown as plain text on the public home page.</li>
+                <li>It applies only while the home-page plugin is active.</li>
+            </ul>
+        </section>
+    </aside>
     </div>
 </template>

@@ -110,6 +110,15 @@ function stateLabel(state) {
     }[state] ?? null;
 }
 
+/* Avatar tone is derived from the folder name, so a plugin keeps its colour across visits. */
+function pluginTone(folder) {
+    let hash = 0;
+    for (const char of folder) {
+        hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+    }
+    return `psd-avatar--tone-${(hash % 6) + 1}`;
+}
+
 /* Permanent delete: only for uninstalled plugins, and only after the key is typed exactly. */
 const purgeTarget = ref(null);
 const purgeConfirm = ref('');
@@ -180,7 +189,7 @@ function uninstall(plugin) {
         </div>
     </header>
 
-    <section v-if="canManage" class="psd-panel col-lg-7 px-4 py-4 mb-4" aria-labelledby="package-heading">
+    <section v-if="canManage" class="psd-panel mb-4" aria-labelledby="package-heading">
         <h2 id="package-heading" class="psd-panel__title">Verify a plugin package</h2>
         <p class="text-body-secondary">
             Checks the signature, manifest and file hashes. Nothing is extracted to the plugins folder, installed or run.
@@ -239,8 +248,9 @@ function uninstall(plugin) {
         <p class="mb-0">No plugin manifests were found.</p>
     </div>
 
-    <div v-else class="psd-table-wrap">
-        <table class="table psd-table">
+    <section v-else class="psd-data-card" aria-label="Plugin list">
+        <div class="psd-table-wrap psd-table-wrap--flat">
+        <table class="table psd-table psd-table--colour">
             <thead>
                 <tr>
                     <th scope="col">Name</th>
@@ -253,7 +263,10 @@ function uninstall(plugin) {
             </thead>
             <tbody>
                 <tr v-for="plugin in plugins" :key="plugin.folder">
-                    <td>{{ plugin.name ?? plugin.folder }}</td>
+                    <td class="psd-plugin-name">
+                        <span class="psd-avatar" :class="pluginTone(plugin.folder)" aria-hidden="true">{{ (plugin.name ?? plugin.folder).charAt(0).toUpperCase() }}</span>
+                        <span>{{ plugin.name ?? plugin.folder }}</span>
+                    </td>
                     <td><code>{{ plugin.key ?? plugin.folder }}</code></td>
                     <td>{{ plugin.version ?? '—' }}</td>
                     <td>
@@ -265,12 +278,12 @@ function uninstall(plugin) {
                     </td>
                     <td>
                         <template v-if="plugin.valid">
+                        <div class="psd-plugin-actions">
                             <PsdBadge :variant="plugin.intent === 'enabled' ? 'primary' : 'secondary'" label="Intent">
                                 {{ plugin.intent === 'enabled' ? 'Enabled' : 'Disabled' }}
                             </PsdBadge>
                             <PsdButton
                                 v-if="canManage"
-                                class="ms-2"
                                 size="sm"
                                 variant="outline-secondary"
                                 :loading="pending.has(plugin.key)"
@@ -281,7 +294,6 @@ function uninstall(plugin) {
                             </PsdButton>
                             <PsdButton
                                 v-if="canManage && canActivate(plugin)"
-                                class="ms-2"
                                 size="sm"
                                 variant="outline-primary"
                                 :loading="pending.has(plugin.key)"
@@ -292,7 +304,6 @@ function uninstall(plugin) {
                             </PsdButton>
                             <PsdButton
                                 v-if="canManage && canDeactivate(plugin)"
-                                class="ms-2"
                                 size="sm"
                                 variant="outline-secondary"
                                 :loading="pending.has(plugin.key)"
@@ -303,7 +314,6 @@ function uninstall(plugin) {
                             </PsdButton>
                             <PsdButton
                                 v-if="canManage && canUninstall(plugin)"
-                                class="ms-2"
                                 size="sm"
                                 variant="outline-danger"
                                 :loading="pending.has(plugin.key)"
@@ -312,6 +322,7 @@ function uninstall(plugin) {
                             >
                                 Uninstall
                             </PsdButton>
+                        </div>
                         </template>
                         <template v-else>
                             <PsdButton
@@ -343,7 +354,8 @@ function uninstall(plugin) {
                 </tr>
             </tbody>
         </table>
-    </div>
+        </div>
+    </section>
 
     <div v-if="purgeTarget" class="psd-overlay" @click.self="closePurge">
         <div class="psd-dialog" role="dialog" aria-modal="true" aria-labelledby="purge-title">
