@@ -45,10 +45,33 @@ class AuditController extends Controller
         return Inertia::render('Admin/Audit/Index', [
             'title' => 'Audit log',
             'events' => $events,
+            'stats' => $this->outcomeStats(),
             'filter' => ['event' => $event],
             'eventKeys' => AuditEvent::query()->distinct()->orderBy('event_key')->pluck('event_key'),
             'prevUrl' => $page->previousPageUrl(),
             'nextUrl' => $page->nextPageUrl(),
         ]);
+    }
+
+    /**
+     * Totals across the whole log, independent of the event filter.
+     *
+     * One grouped query keeps the cards cheap even on a large log.
+     *
+     * @return array{total: int, success: int, denied: int, failure: int}
+     */
+    private function outcomeStats(): array
+    {
+        $counts = AuditEvent::query()
+            ->selectRaw('outcome, COUNT(*) as aggregate')
+            ->groupBy('outcome')
+            ->pluck('aggregate', 'outcome');
+
+        return [
+            'total' => (int) $counts->sum(),
+            'success' => (int) ($counts['success'] ?? 0),
+            'denied' => (int) ($counts['denied'] ?? 0),
+            'failure' => (int) ($counts['failure'] ?? 0),
+        ];
     }
 }

@@ -9,9 +9,11 @@
  */
 import { Head, Link, router } from '@inertiajs/vue3';
 import { ref } from 'vue';
+import PsdStatCard from '../../../Components/Admin/PsdStatCard.vue';
 
 const props = defineProps({
     title: { type: String, required: true },
+    stats: { type: Object, required: true },
     events: { type: Array, required: true },
     filter: { type: Object, required: true },
     eventKeys: { type: Array, required: true },
@@ -53,6 +55,13 @@ function contextEntries(json) {
             <p class="psd-page-header__description">Every change to users and roles, newest first.</p>
         </div>
     </header>
+
+    <section class="psd-kpi-grid" aria-label="Audit totals">
+        <PsdStatCard label="Total events" :value="stats.total ?? 0" hint="Every recorded event" icon="audit" tone="violet" />
+        <PsdStatCard label="Successful" :value="stats.success ?? 0" hint="Completed changes" icon="check" tone="blue" />
+        <PsdStatCard label="Denied" :value="stats.denied ?? 0" hint="Blocked by permission rules" icon="lock" tone="green" />
+        <PsdStatCard label="Failed" :value="stats.failure ?? 0" hint="Did not complete" icon="warning" tone="amber" />
+    </section>
 
     <section class="psd-data-card" aria-label="Audit events">
         <div class="psd-toolbar">
