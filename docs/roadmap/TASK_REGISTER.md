@@ -23,7 +23,7 @@ Each section is one independently authorized leaf task. Exact executable file sc
 | GH-04 | Push reviewed baseline privately | C | Optional remote | Foundation | Optional | DEFERRED |
 | GH-05 | Assess external review integration | C | Optional remote | Foundation | Optional | DEFERRED |
 | GH-06 | Review and revoke remote access | C | Optional remote | Foundation | Optional | DEFERRED |
-| PSD-012 | Virtual Host and Database Configuration | C | Runtime boundary | Foundation | Implementation | BLOCKED |
+| PSD-012 | Virtual Host and Database Configuration | C | Runtime boundary | Foundation | Implementation | ACCEPTED (OWNER, 2026-12-14; SCOPED) |
 | PSD-013 | Vue, Inertia and Bootstrap Foundation | C | Frontend foundation | Foundation | Implementation | ACCEPTED WITHIN PRIVATE DEVELOPMENT SCOPE |
 | DES-01 | Approve Core physical database design | D | Physical schema | Foundation | Decision | BLOCKED |
 | DES-02 | Resolve identity and authentication policies | D | Identity policy | Foundation | Decision | ACCEPTED (OWNER, 2026-12-14) |
@@ -453,7 +453,7 @@ Each section is one independently authorized leaf task. Exact executable file sc
 - **Failure and rollback:** Stop, preserve evidence and hold affected use. Restore only under approved procedure with actual state verified.
 - **Documentation obligations:** Update authorized task/gate references and evidence, keep unresolved policy and skipped checks explicit.
 - **Authorization:** Separate explicit future owner authorization, including exact effect and target. No roadmap approval authorizes execution.
-- **Current status and blockers:** BLOCKED; unaccepted predecessors and applicable gates
+- **Current status and blockers:** ACCEPTED by the owner on 2026-12-14 (DEC-050) within the scope verified in docs/roadmap/PSD_012_EXECUTION_EVIDENCE.md: psd.test vhost, loopback fallback, hosts entry, HTTP/HTTPS status checks and read-only database grants. Not verified and not accepted: psd_migrator grants, web/CLI identity comparison, LAN access over 443. Acceptance authorizes no further configuration change.
 - **Completion:** Authorized scope fulfilled; evidence and diff reviewable; owner accepts separately.
 
 ## PSD-013 — Vue, Inertia and Bootstrap Foundation

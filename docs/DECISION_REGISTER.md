@@ -512,4 +512,11 @@ DEC-035 / EX-DEV-INT-04B. Owner-approved exception for the locked Composer insta
 - **Not decided:** Removal of the stale copy (Option A), and disabling the local 443 listener. Each needs its own owner decision.
 - **Consequences:** The PRE-02 predecessor for PSD-012 is satisfied in this interim form. PSD-012 and DES-01 still need their own decisions and evidence.
 
-PRE-01 ACCEPTED AS PARTIAL (DEC-047). PRE-02 ACCEPTED as interim control (DEC-049; KI-010 open). PRE-03 ACCEPTED (DEC-040). DES-02 ACCEPTED (DEC-042). DES-03 ACCEPTED (DEC-044); exact capability catalogue still open. PSD-010 ACCEPTED (DEC-046). DEC-014 mandatory and pending. DB-A01–03 proposed.
+## DEC-050 — PSD-012 accepted within the verified scope
+
+- **Status:** Accepted by the Project Owner on 2026-12-14, within the scope in `docs/roadmap/PSD_012_EXECUTION_EVIDENCE.md`. Governance record; it authorizes no further configuration change.
+- **Decision:** PSD-012 is accepted for the development hostname `psd.test`, the loopback vhost with the 127.0.0.1 fallback, the hosts entry, the HTTP and HTTPS status checks, and the read-only grant check of `psd_app` and `psd_test_runner`.
+- **Accepted limits:** `psd_migrator` grants were not verified. Web and CLI identity were not compared. LAN access over 443 was not tested. Only the hostname `psd.test` was verified.
+- **Consequences:** The PSD-012 predecessor for DES-01 and other dependants is satisfied in this scoped form. DES-01 still needs its own decision and evidence. `psd_migrator` must be verified before any migration that uses it.
+
+PRE-01 ACCEPTED AS PARTIAL (DEC-047). PRE-02 ACCEPTED as interim control (DEC-049; KI-010 open). PSD-012 ACCEPTED within the verified scope (DEC-050). PRE-03 ACCEPTED (DEC-040). DES-02 ACCEPTED (DEC-042). DES-03 ACCEPTED (DEC-044); exact capability catalogue still open. PSD-010 ACCEPTED (DEC-046). DEC-014 mandatory and pending. DB-A01–03 proposed.
