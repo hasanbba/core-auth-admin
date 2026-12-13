@@ -13,7 +13,7 @@ Gate status begins PENDING. Producer must be separately authorized and enter wit
 | G-07 | Database environment | PSD-012 | DES-01,DB-01 | Authenticated distinct targets and verify test database guard | PENDING |
 | G-08 | Physical schema approval | DES-01 | DB-01,PL-D03 | Owner approval of exact physical objects and migration/recovery impact | PENDING |
 | G-09 | Identity policy | DES-02 | DB-01,CORE-01,CORE-02 | Approved canonicalization and lifecycle, password/session/recovery expectations | APPROVED (DEC-042) |
-| G-10 | Protected catalogue | DES-03 | CORE-03,CORE-04 | Approved capability/delegation and continuity expectations | PENDING |
+| G-10 | Protected catalogue | DES-03 | CORE-03,CORE-04 | Approved capability/delegation and continuity expectations | PARTIAL (continuity and delegation policy approved by DEC-044; exact capability catalogue still open) |
 | G-11 | Authorization verification | V-CORE | UI-02,PL-01,SEC-REL | Fresh next-decision revocation, correct assignment scope and protected admin negative evidence | PENDING |
 | G-12 | Publisher trust | PL-D02 | PL-02,POC-PREP | Approved publisher/verification policy including rejection and withdrawal evidence | PENDING |
 | G-13 | Manifest and contract readiness | PL-D01 | PL-01,CRUD-D,POC-PREP | Review versioned manifest and detailed PC contracts as scoped by task | PENDING |

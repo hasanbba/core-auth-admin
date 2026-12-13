@@ -466,5 +466,13 @@ DEC-035 / EX-DEV-INT-04B. Owner-approved exception for the locked Composer insta
   - A revocation takes effect on the next request. Operations already running complete.
   - Concurrent changes to the last Super Admin are serialized by a database lock, so only one change succeeds.
 - **Code gap (verified 2026-12-14):** The last-Super-Admin check in UserController counts active administrators and then changes state, with no lock. Two concurrent requests can both pass the check. The protected flag is set only on the super_admin role; all seeded permissions have protected_flag = 0. Both gaps must be fixed in a later implementation task that needs separate owner authorization.
-- **Not decided:** DES-03 formal acceptance by the owner, and the exact final capability catalogue.
-PRE-01 PARTIAL. PRE-02 BLOCKED (waived for PRE-03 only, see DEC-038). PRE-03 ACCEPTED (DEC-040). DES-02 ACCEPTED (DEC-042). DES-03 input recorded (DEC-043), formal acceptance pending. PSD-010 BLOCKED and unauthorized. DEC-014 mandatory and pending. DB-A01–03 proposed.
+- **Not decided:** DES-03 formal acceptance by the owner, and the exact final capability catalogue. Formal acceptance is recorded in DEC-044.
+
+## DEC-044 — DES-03 protected authority policy accepted
+
+- **Status:** Accepted by the Project Owner on 2026-12-14. Governance record; it authorizes no implementation.
+- **Decision:** DES-03 is accepted on the basis of the decisions in DEC-043.
+- **Open item:** The exact protected capability catalogue (for example roles.manage, users.manage and settings.manage) is not yet finalized. It must be confirmed before any protected flag is enabled. Gate G-10 stays open until then.
+- **Consequences:** No implementation is authorized. The lock and continuity fix is already committed (d723282) as a Core-boundary fix. Setting protected flags on permissions still needs a separate owner authorization.
+
+PRE-01 PARTIAL. PRE-02 BLOCKED (waived for PRE-03 only, see DEC-038). PRE-03 ACCEPTED (DEC-040). DES-02 ACCEPTED (DEC-042). DES-03 ACCEPTED (DEC-044); exact capability catalogue still open. PSD-010 BLOCKED and unauthorized. DEC-014 mandatory and pending. DB-A01–03 proposed.

@@ -27,7 +27,7 @@ Each section is one independently authorized leaf task. Exact executable file sc
 | PSD-013 | Vue, Inertia and Bootstrap Foundation | C | Frontend foundation | Foundation | Implementation | ACCEPTED WITHIN PRIVATE DEVELOPMENT SCOPE |
 | DES-01 | Approve Core physical database design | D | Physical schema | Foundation | Decision | BLOCKED |
 | DES-02 | Resolve identity and authentication policies | D | Identity policy | Foundation | Decision | ACCEPTED (OWNER, 2026-12-14) |
-| DES-03 | Approve protected capability and delegation catalogue | D | Protected authority | Foundation | Decision | BLOCKED |
+| DES-03 | Approve protected capability and delegation catalogue | D | Protected authority | Foundation | Decision | ACCEPTED (OWNER, 2026-12-14) |
 | SEC-01 | Refine threat and requirement control evidence | D | Threat specification | Foundation | Correction | BLOCKED |
 | DB-01 | Implement reproducible Core migrations | D | Core migrations | Foundation | Implementation | ACCEPTED WITHIN PRIVATE DEVELOPMENT SCOPE |
 | CORE-01 | Implement account identity and lifecycle | D | Identity | Foundation | Implementation | BLOCKED |
@@ -573,7 +573,7 @@ The owner accepted CORE-DES-01 delivery and the physical subset in principle on 
 - **Failure and rollback:** Stop, preserve evidence and hold affected use. Restore only under approved procedure with actual state verified.
 - **Documentation obligations:** Update authorized task/gate references and evidence, keep unresolved policy and skipped checks explicit.
 - **Authorization:** Separate explicit future owner authorization, including exact effect and target. No roadmap approval authorizes execution.
-- **Current status and blockers:** BLOCKED; unaccepted predecessors and applicable gates
+- **Current status and blockers:** ACCEPTED (OWNER, 2026-12-14, DEC-044) for the protected authority policy in DEC-043. The exact protected capability catalogue is still open and must be confirmed before any protected flag is enabled. G-10 remains open until then. No implementation is authorized.
 - **Completion:** Authorized scope fulfilled; evidence and diff reviewable; owner accepts separately.
 
 The owner accepted CORE-DES-01-R1 delivery with qualifications on 2026-12-08T21:59:10Z. Technical totals were 22 PASS, 1 PASS WITH QUALIFICATION and 1 PARTIAL; independent totals were 11 PASS, 13 PASS WITH QUALIFICATION and 2 PARTIAL. CD-IR-F01 through F10 and R1-IR-F01 through F12 remain recorded. EX-SEC-01-COMPLETE-01 completes a private documentary reconciliation proposal despite unsatisfied PRE-03. SEC-01 remains pending independent review and owner acceptance. Existing gates, accepted qualifications and approved risk classifications remain in force. DB-01 remains blocked and unauthorized.
