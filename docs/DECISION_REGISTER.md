@@ -519,4 +519,12 @@ DEC-035 / EX-DEV-INT-04B. Owner-approved exception for the locked Composer insta
 - **Accepted limits:** `psd_migrator` grants were not verified. Web and CLI identity were not compared. LAN access over 443 was not tested. Only the hostname `psd.test` was verified.
 - **Consequences:** The PSD-012 predecessor for DES-01 and other dependants is satisfied in this scoped form. DES-01 still needs its own decision and evidence. `psd_migrator` must be verified before any migration that uses it.
 
-PRE-01 ACCEPTED AS PARTIAL (DEC-047). PRE-02 ACCEPTED as interim control (DEC-049; KI-010 open). PSD-012 ACCEPTED within the verified scope (DEC-050). PRE-03 ACCEPTED (DEC-040). DES-02 ACCEPTED (DEC-042). DES-03 ACCEPTED (DEC-044); exact capability catalogue still open. PSD-010 ACCEPTED (DEC-046). DEC-014 mandatory and pending. DB-A01–03 proposed.
+## DEC-051 — Stale public copy moved out of the served tree (Option A)
+
+- **Status:** Owner instruction on 2026-12-14. The move was performed and verified. KI-010 is not closed.
+- **Decision:** `C:\newserver\xampp2\htdocs\psd` was moved, not deleted, to `C:\newserver\backups\htdocs-psd-stale-20261214-045206\psd`. The manifest before and after is identical, and the archive hash was verified.
+- **Verification:** `/psd/` paths on 127.0.0.1, localhost and HTTPS return 404. `psd.test` and the neighbouring apps are unchanged.
+- **Not changed:** The Apache deny block (DEC-049) remains. It now refers to a missing folder. Removing it needs its own approval and a restart.
+- **Consequences:** KI-010 stays open until the owner accepts its closure. The backup folder needs access restricted to the owner. Deleting the backup is a separate decision.
+
+PRE-01 ACCEPTED AS PARTIAL (DEC-047). PRE-02 ACCEPTED as interim control (DEC-049; KI-010 open). PSD-012 ACCEPTED within the verified scope (DEC-050). Stale copy moved to backup (DEC-051). PRE-03 ACCEPTED (DEC-040). DES-02 ACCEPTED (DEC-042). DES-03 ACCEPTED (DEC-044); exact capability catalogue still open. PSD-010 ACCEPTED (DEC-046). DEC-014 mandatory and pending. DB-A01–03 proposed.
