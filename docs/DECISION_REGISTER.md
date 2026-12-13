@@ -584,10 +584,9 @@ PRE-01 ACCEPTED AS PARTIAL (DEC-047). PRE-02 ACCEPTED as interim control (DEC-04
 
 - **Status:** Accepted by the Project Owner on 2026-12-14 as the register proposal. Policy record; it authorizes no code change.
 - **Decision:** Passwords are normalized to NFC and must be 15 to 128 code points. Hashing uses Argon2id with 64 MiB memory, 3 iterations and parallelism 1. A local blocklist and layered account and source limits apply.
-- **Implementation gap (verified read-only on 2026-12-14):**
-  - Hashing uses the framework default: `HASH_DRIVER` is not set, and no `config/hashing.php` overrides it. The effective driver is bcrypt, not Argon2id.
-  - Minimum length is role-based in `app/Auth/PasswordPolicy.php`: 15 for Super Admin, 12 for Administrator, 8 for standard users. The accepted policy requires 15 for all accounts.
-  - These gaps need a separate implementation task with its own owner authorization. No code was changed.
+- **Implementation status:**
+  - Hashing: `config/hashing.php` sets Argon2id (64 MiB, time 3, 1 thread). Passwords stored as bcrypt are upgraded to Argon2id on a successful sign-in (`PsdUserProvider::rehashPasswordIfRequired`). Commit `495543f`. Cloud shared-hosting limits are not yet verified.
+  - Minimum length: 15 for every account, as the owner directed after the policy was accepted. The role-based 8/12/15 rule was removed from `app/Auth/PasswordPolicy.php`. Passwords set before this change may be shorter and keep working until changed.
 - **Not decided:** Benchmark results under load. The Argon2id parameters are accepted as proposed.
 
 PRE-01 ACCEPTED AS PARTIAL (DEC-047). PRE-02 ACCEPTED as interim control (DEC-049; interim deny removed under DEC-053). PSD-012 ACCEPTED within the verified scope (DEC-050). Stale copy moved to backup (DEC-051). KI-010 CLOSED (DEC-052). DES-01 physical design recommendations approved (DEC-054); DES-01 task acceptance pending. Register reconciliation findings recorded (DEC-055). DES-02 rows aligned to the accepted identity policy (DEC-056). DB-01 accepted with a condition on DES-01 (DEC-057). ID-02 password policy ACCEPTED (DEC-058); implementation gap open. PRE-03 ACCEPTED (DEC-040). DES-02 ACCEPTED (DEC-042). DES-03 ACCEPTED (DEC-044); exact capability catalogue still open. PSD-010 ACCEPTED (DEC-046). DEC-014 mandatory and pending. DB-A01–03 proposed.

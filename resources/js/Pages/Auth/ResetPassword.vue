@@ -7,7 +7,7 @@ import PsdPasswordInput from '../../Components/Forms/PsdPasswordInput.vue';
 const props = defineProps({
     title: { type: String, required: true },
     token: { type: String, required: true },
-    minimumPassword: { type: Number, default: 8 },
+    minimumPassword: { type: Number, default: 15 },
 });
 
 const page = usePage();

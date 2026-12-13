@@ -9,7 +9,7 @@ import PsdSelect from '../../../Components/Forms/PsdSelect.vue';
 import { computed, ref } from 'vue';
 
 const props = defineProps({
-    minimumPassword: { type: Number, default: 8 },
+    minimumPassword: { type: Number, default: 15 },
     title: { type: String, required: true },
     user: { type: Object, required: true },
     roles: { type: Array, required: true },

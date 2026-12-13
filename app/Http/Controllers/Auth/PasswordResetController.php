@@ -120,7 +120,7 @@ class PasswordResetController extends Controller
             'title' => 'Reset password',
             'token' => $token,
             'minimumPassword' => $user === null
-                ? PasswordPolicy::STANDARD_MINIMUM
+                ? PasswordPolicy::MINIMUM
                 : $this->policy->minimumFor($user),
         ]);
     }

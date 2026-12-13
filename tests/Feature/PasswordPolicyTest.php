@@ -17,8 +17,8 @@ use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
 /**
- * Minimum length by account level (15 Super Admin, 12 administrator, 8 standard),
- * the common-password check, and the forced change after a role raises the minimum.
+ * One minimum length for every account (15, DEC-058), the common-password check,
+ * and the rule that a role grant never forces a password change under this policy.
  */
 class PasswordPolicyTest extends TestCase
 {
@@ -72,7 +72,7 @@ class PasswordPolicyTest extends TestCase
         return $role;
     }
 
-    public function test_minimum_depends_on_the_highest_level_the_account_holds(): void
+    public function test_minimum_is_fifteen_for_every_account_whatever_its_roles(): void
     {
         $policy = app(PasswordPolicy::class);
 
@@ -81,9 +81,11 @@ class PasswordPolicyTest extends TestCase
         $this->grant($administrator, $this->administratorRole());
         $superAdmin = $this->userWithRole('boss', Role::SUPER_ADMIN);
 
-        $this->assertSame(PasswordPolicy::STANDARD_MINIMUM, $policy->minimumFor($standard));
-        $this->assertSame(PasswordPolicy::ADMINISTRATOR_MINIMUM, $policy->minimumFor($administrator));
-        $this->assertSame(PasswordPolicy::SUPER_ADMIN_MINIMUM, $policy->minimumFor($superAdmin));
+        $this->assertSame(15, PasswordPolicy::MINIMUM);
+        $this->assertSame(PasswordPolicy::MINIMUM, $policy->minimumFor($standard));
+        $this->assertSame(PasswordPolicy::MINIMUM, $policy->minimumFor($administrator));
+        $this->assertSame(PasswordPolicy::MINIMUM, $policy->minimumFor($superAdmin));
+        $this->assertSame(PasswordPolicy::MINIMUM, $policy->minimumForNewAccount());
     }
 
     public function test_common_passwords_are_refused_at_any_length_allowed(): void
@@ -100,25 +102,25 @@ class PasswordPolicyTest extends TestCase
         $this->assertNotNull(PasswordPolicy::problemWith('আমার', 8));
     }
 
-    public function test_a_standard_user_can_set_an_eight_character_password(): void
+    public function test_a_standard_user_can_set_a_fifteen_character_password(): void
     {
         $user = $this->userWithRole('plain', null);
 
         $this->actingAs($user)
             ->put('/account/password', [
                 'current_password' => self::CURRENT,
-                'password' => 'a-ok-pass',
-                'password_confirmation' => 'a-ok-pass',
+                'password' => 'a-test-phrase-15',
+                'password_confirmation' => 'a-test-phrase-15',
             ])
             ->assertSessionHasNoErrors();
     }
 
-    public function test_super_admin_password_must_be_at_least_fifteen_characters(): void
+    public function test_password_shorter_than_fifteen_characters_is_refused_for_every_account(): void
     {
-        $superAdmin = $this->userWithRole('boss', Role::SUPER_ADMIN);
+        $standard = $this->userWithRole('plain', null);
         $fourteen = str_repeat('x', 13).'y';
 
-        $this->actingAs($superAdmin)
+        $this->actingAs($standard)
             ->put('/account/password', [
                 'current_password' => self::CURRENT,
                 'password' => $fourteen,
@@ -126,6 +128,7 @@ class PasswordPolicyTest extends TestCase
             ])
             ->assertSessionHasErrors(['password' => 'Use at least 15 characters.']);
 
+        $superAdmin = $this->userWithRole('boss', Role::SUPER_ADMIN);
         $fifteen = str_repeat('x', 14).'y';
 
         $this->actingAs($superAdmin)
@@ -137,7 +140,7 @@ class PasswordPolicyTest extends TestCase
             ->assertSessionHasNoErrors();
     }
 
-    public function test_administrator_password_is_refused_when_too_short_or_common(): void
+    public function test_administrator_password_shorter_than_fifteen_is_refused(): void
     {
         $administrator = $this->userWithRole('ops', null);
         $this->grant($administrator, $this->administratorRole());
@@ -149,18 +152,9 @@ class PasswordPolicyTest extends TestCase
                 'password_confirmation' => 'short-one1',
             ])
             ->assertSessionHasErrors('password');
-
-        // A common password is refused even when it is long enough.
-        $this->actingAs($administrator)
-            ->put('/account/password', [
-                'current_password' => self::CURRENT,
-                'password' => 'PASSWORD123',
-                'password_confirmation' => 'PASSWORD123',
-            ])
-            ->assertSessionHasErrors('password');
     }
 
-    public function test_admin_created_user_gets_the_standard_minimum(): void
+    public function test_admin_created_user_must_get_a_fifteen_character_password(): void
     {
         $admin = $this->userWithRole('boss', Role::SUPER_ADMIN);
 
@@ -169,7 +163,7 @@ class PasswordPolicyTest extends TestCase
                 'display_name' => 'New Person',
                 'username' => 'newperson',
                 'email' => '',
-                'password' => 'seven77',
+                'password' => 'fourteen-chr1',
             ])
             ->assertSessionHasErrors('password');
 
@@ -178,12 +172,12 @@ class PasswordPolicyTest extends TestCase
                 'display_name' => 'New Person',
                 'username' => 'newperson',
                 'email' => '',
-                'password' => 'eight888',
+                'password' => 'fifteen-chars-1',
             ])
             ->assertSessionHasNoErrors();
     }
 
-    public function test_granting_a_higher_level_role_requires_a_password_change(): void
+    public function test_granting_a_role_does_not_force_a_password_change_under_the_flat_minimum(): void
     {
         $admin = $this->userWithRole('boss', Role::SUPER_ADMIN);
         $user = $this->userWithRole('plain', null);
@@ -193,13 +187,13 @@ class PasswordPolicyTest extends TestCase
             ->post("/admin/users/{$user->id}/roles", ['role_id' => $this->administratorRole()->id])
             ->assertSessionHasNoErrors();
 
-        $this->assertTrue($user->fresh()->mustChangePassword());
+        $this->assertFalse($user->fresh()->mustChangePassword());
         $context = json_decode((string) AuditEvent::query()->where('event_key', 'role.assigned')->latest('id')
             ->firstOrFail()->context, true);
-        $this->assertTrue($context['password_change_required']);
+        $this->assertFalse($context['password_change_required']);
     }
 
-    public function test_granting_a_role_that_does_not_raise_the_minimum_does_not_force_a_change(): void
+    public function test_granting_a_second_role_does_not_force_a_change(): void
     {
         $admin = $this->userWithRole('boss', Role::SUPER_ADMIN);
         $user = $this->userWithRole('ops', null);
@@ -215,9 +209,9 @@ class PasswordPolicyTest extends TestCase
         $this->assertFalse(AccountPassword::query()->where('user_id', $user->id)->firstOrFail()->must_change);
     }
 
-    public function test_reset_link_for_super_admin_needs_fifteen_characters(): void
+    public function test_reset_page_and_reset_submission_use_the_fifteen_character_minimum(): void
     {
-        $superAdmin = $this->userWithRole('boss', Role::SUPER_ADMIN);
+        $this->userWithRole('boss', Role::SUPER_ADMIN);
 
         \Illuminate\Support\Facades\Mail::fake();
         $this->withoutDefer();
@@ -232,14 +226,12 @@ class PasswordPolicyTest extends TestCase
         $token = substr($url, strrpos($url, '/') + 1);
 
         $this->get('/reset-password/'.$token)
-            ->assertInertia(fn ($page) => $page->where('minimumPassword', PasswordPolicy::SUPER_ADMIN_MINIMUM));
+            ->assertInertia(fn ($page) => $page->where('minimumPassword', PasswordPolicy::MINIMUM));
 
         $this->post('/reset-password', [
             'token' => $token,
             'password' => 'fourteen-char1',
             'password_confirmation' => 'fourteen-char1',
         ])->assertSessionHasErrors('password');
-
-        $this->assertNotNull($superAdmin);
     }
 }

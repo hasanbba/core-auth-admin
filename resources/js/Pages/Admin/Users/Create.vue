@@ -6,7 +6,7 @@ import PsdInput from '../../../Components/Forms/PsdInput.vue';
 import PsdPasswordInput from '../../../Components/Forms/PsdPasswordInput.vue';
 
 defineProps({
-    minimumPassword: { type: Number, default: 8 },
+    minimumPassword: { type: Number, default: 15 },
     title: { type: String, required: true },
 });
 

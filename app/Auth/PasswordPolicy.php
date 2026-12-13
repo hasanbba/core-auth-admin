@@ -2,40 +2,25 @@
 
 namespace App\Auth;
 
-use App\Authorization\Authorizer;
-use App\Models\Role;
-use App\Models\RoleAssignment;
 use App\Models\User;
 
 /**
- * Minimum password length by account level, and the common-password check.
+ * Password length and common-password rules (accepted: DEC-058).
  *
- * The level is the highest one the account holds: Super Admin, then any account
- * with an administrative capability, then everyone else. Policy is evaluated at
- * the time a password is set. When an account gains a higher level, its
- * password is marked for change at the next sign-in (see UserController).
+ * One minimum length applies to every account, whatever roles it holds. The
+ * minimum is checked when a password is set. Passwords set before this rule
+ * may be shorter; they keep working for sign-in.
  */
 final class PasswordPolicy
 {
-    public const SUPER_ADMIN_MINIMUM = 15;
-
-    public const ADMINISTRATOR_MINIMUM = 12;
-
-    public const STANDARD_MINIMUM = 8;
+    /** Applies to every account (DEC-058). */
+    public const MINIMUM = 15;
 
     public const MAXIMUM = 128;
 
-    /** Holding any of these makes an account an administrator for password purposes. */
-    private const ADMINISTRATIVE_CAPABILITIES = [
-        'users.manage',
-        'roles.manage',
-        'settings.manage',
-        'plugins.manage',
-    ];
-
     /**
      * Frequently used passwords. Compared in lower case. Kept short on purpose; the
-     * length rules do most of the work.
+     * length rule does most of the work.
      */
     private const COMMON = [
         '123456789', '1234567890', '12345678', '11111111', '00000000', '123123123',
@@ -47,29 +32,18 @@ final class PasswordPolicy
         'changeme', 'default', 'root', 'guest', 'test1234', 'login', 'system',
     ];
 
-    public function __construct(private readonly Authorizer $authorizer)
-    {
-    }
-
+    /**
+     * The minimum is the same for every account. The user argument is kept so
+     * that callers stay stable if a per-account rule is approved later.
+     */
     public function minimumFor(User $user): int
     {
-        if ($this->isSuperAdmin($user)) {
-            return self::SUPER_ADMIN_MINIMUM;
-        }
-
-        foreach (self::ADMINISTRATIVE_CAPABILITIES as $capability) {
-            if ($this->authorizer->can($user, $capability)) {
-                return self::ADMINISTRATOR_MINIMUM;
-            }
-        }
-
-        return self::STANDARD_MINIMUM;
+        return self::MINIMUM;
     }
 
-    /** A new account has no roles yet, so the standard minimum applies at creation. */
     public function minimumForNewAccount(): int
     {
-        return self::STANDARD_MINIMUM;
+        return self::MINIMUM;
     }
 
     /**
@@ -87,17 +61,5 @@ final class PasswordPolicy
         }
 
         return null;
-    }
-
-    private function isSuperAdmin(User $user): bool
-    {
-        return RoleAssignment::query()
-            ->join('roles', 'roles.id', '=', 'role_assignments.role_id')
-            ->where('role_assignments.user_id', $user->getKey())
-            ->where('role_assignments.status', RoleAssignment::STATUS_ACTIVE)
-            ->where('roles.status', Role::STATUS_ACTIVE)
-            ->whereNull('roles.deleted_at')
-            ->where('roles.role_key', Role::SUPER_ADMIN)
-            ->exists();
     }
 }
