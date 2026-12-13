@@ -475,4 +475,10 @@ DEC-035 / EX-DEV-INT-04B. Owner-approved exception for the locked Composer insta
 - **Open item:** The exact protected capability catalogue (for example roles.manage, users.manage and settings.manage) is not yet finalized. It must be confirmed before any protected flag is enabled. Gate G-10 stays open until then.
 - **Consequences:** No implementation is authorized. The lock and continuity fix is already committed (d723282) as a Core-boundary fix. Setting protected flags on permissions still needs a separate owner authorization.
 
-PRE-01 PARTIAL. PRE-02 BLOCKED (waived for PRE-03 only, see DEC-038). PRE-03 ACCEPTED (DEC-040). DES-02 ACCEPTED (DEC-042). DES-03 ACCEPTED (DEC-044); exact capability catalogue still open. PSD-010 BLOCKED and unauthorized. DEC-014 mandatory and pending. DB-A01–03 proposed.
+## DEC-045 — PSD-010 status corrected after PRE-03 acceptance
+
+- **Status:** Recorded on 2026-12-14 as a governance status correction. It authorizes no execution.
+- **Decision:** PSD-010 is no longer blocked by its only hard dependency, PRE-03, which was accepted under DEC-040. PSD-010 is still unauthorized and unaccepted. A separate owner authorization naming scope and paths is required before execution, and owner acceptance is required afterward.
+- **Context:** The earlier BLOCKED status was set while PRE-03 was unsatisfied. The Laravel 13.46.0 baseline already exists in the accepted private foundation work (see DEC-039). That work does not by itself accept PSD-010.
+
+PRE-01 PARTIAL. PRE-02 BLOCKED (waived for PRE-03 only, see DEC-038). PRE-03 ACCEPTED (DEC-040). DES-02 ACCEPTED (DEC-042). DES-03 ACCEPTED (DEC-044); exact capability catalogue still open. PSD-010 unblocked from PRE-03 (DEC-045), unauthorized and unaccepted. DEC-014 mandatory and pending. DB-A01–03 proposed.
