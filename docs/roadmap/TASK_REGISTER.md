@@ -7,13 +7,13 @@ Each section is one independently authorized leaf task. Exact executable file sc
 - DEV-DB-02-R1, DEV-DB-02-FW-R2 and DEV-HTTP-01 are accepted. Operational Stage 2 formally closed at 16/16 (100%) on 2026-12-08T03:43:07Z, including documented qualifications.
 - PSD-013 is formally accepted within private development scope on 2026-12-08T05:01:05Z with a 17-path source scope. PSD-013-CLOSE-01 is the authorized governance reconciliation and local checkpoint task. Stage 3 remains open.
 - UI-01 is formally accepted by the owner on 2026-12-08T19:30:54Z. The owner confirmed on 2026-12-14 that the bounded UI-02-P01 scope remains accepted; full UI-02 acceptance remains subject to V-CORE. UI-03 remains pending, subject to its existing prerequisites and authorization. The plugin frontend loading proof of concept is not completed, and production deployment is not authorized.
-- PRE-01 is ACCEPTED AS PARTIAL (DEC-047), with web verification deferred. PRE-02 remains BLOCKED and PRE-03 is ACCEPTED (DEC-040). PSD-010 is ACCEPTED (OWNER, 2026-12-14, DEC-046). DEC-014 remains mandatory and pending. DB-A01–03 remain proposed.
+- PRE-01 is ACCEPTED AS PARTIAL (DEC-047), with web verification deferred. PRE-02 is ACCEPTED as an interim control (DEC-049; KI-010 open) and PRE-03 is ACCEPTED (DEC-040). PSD-010 is ACCEPTED (OWNER, 2026-12-14, DEC-046). DEC-014 remains mandatory and pending. DB-A01–03 remain proposed.
 
 | ID | Title | Phase | Package | Task release | Classification | Status |
 |---|---|---|---|---|---|---|
 | ENV-01 | Harden PSD environment selection and VS Code activation | B | Environment | Foundation | Correction | ACCEPTED WITH DOCUMENTED DOWNSTREAM CONDITIONS |
 | PRE-01 | Verify actual XAMPP2 and tooling baseline | B | Environment | Foundation | Validation | ACCEPTED AS PARTIAL (OWNER, 2026-12-14; WEB VERIFICATION DEFERRED) |
-| PRE-02 | Protect project root before sensitive files | B | HTTP boundary | Foundation | Security | BLOCKED |
+| PRE-02 | Protect project root before sensitive files | B | HTTP boundary | Foundation | Security | ACCEPTED (OWNER, 2026-12-14; INTERIM OPTION B) |
 | PRE-03 | Approve framework compatibility and staging plan | B | Staging readiness | Foundation | Decision | ACCEPTED (OWNER, 2026-12-14) |
 | PSD-010 | Laravel Fresh Installation | C | Laravel foundation | Foundation | Implementation | ACCEPTED (OWNER, 2026-12-14) |
 | PSD-011 | Git Initialization | C | Version control | Foundation | Implementation | BLOCKED |
@@ -163,7 +163,7 @@ Each section is one independently authorized leaf task. Exact executable file sc
 - **Failure and rollback:** Stop, preserve evidence and hold affected use. Restore only under approved procedure with actual state verified.
 - **Documentation obligations:** Update authorized task/gate references and evidence, keep unresolved policy and skipped checks explicit.
 - **Authorization:** Separate explicit future owner authorization, including exact effect and target. No roadmap approval authorizes execution.
-- **Current status and blockers:** BLOCKED; unaccepted predecessors and applicable gates
+- **Current status and blockers:** ACCEPTED by the owner on 2026-12-14 (DEC-049) as an interim control: Apache Directory deny for the stale public copy `htdocs\psd` (Option B). Evidence: docs/roadmap/pre-02-p01/PRE_02_OPTION_B_EVIDENCE.md. KI-010 stays open, and the stale copy removal (Option A) is not decided. Full protection of the canonical PSD tree on every mapping is not claimed beyond the verified localhost and HTTPS paths.
 - **Completion:** Authorized scope fulfilled; evidence and diff reviewable; owner accepts separately.
 
 ## PRE-03 — Approve framework compatibility and staging plan

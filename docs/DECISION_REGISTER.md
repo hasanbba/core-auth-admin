@@ -504,4 +504,12 @@ DEC-035 / EX-DEV-INT-04B. Owner-approved exception for the locked Composer insta
 - **Not verified:** the SSL default vhost on port 443, and any other host or alias.
 - **Consequences:** KI-010 stays open. PRE-02 stays BLOCKED pending owner acceptance of this evidence.
 
-PRE-01 ACCEPTED AS PARTIAL (DEC-047). PRE-02 BLOCKED (waived for PRE-03 only, see DEC-038); interim deny applied (DEC-048), awaiting acceptance. PRE-03 ACCEPTED (DEC-040). DES-02 ACCEPTED (DEC-042). DES-03 ACCEPTED (DEC-044); exact capability catalogue still open. PSD-010 ACCEPTED (DEC-046). DEC-014 mandatory and pending. DB-A01–03 proposed.
+## DEC-049 — PRE-02 accepted as an interim control
+
+- **Status:** Accepted by the Project Owner on 2026-12-14 after review of `docs/roadmap/pre-02-p01/PRE_02_OPTION_B_EVIDENCE.md`. Governance record; it authorizes no further configuration change.
+- **Decision:** PRE-02 is accepted in the form applied under DEC-048: an Apache Directory deny for the stale public copy `htdocs\psd`.
+- **Accepted limits:** Verified paths are localhost and 127.0.0.1 over HTTP and HTTPS. Other hosts, aliases and the full set of private fixture classes were not separately tested. KI-010 stays open because the stale copy still exists on disk.
+- **Not decided:** Removal of the stale copy (Option A), and disabling the local 443 listener. Each needs its own owner decision.
+- **Consequences:** The PRE-02 predecessor for PSD-012 is satisfied in this interim form. PSD-012 and DES-01 still need their own decisions and evidence.
+
+PRE-01 ACCEPTED AS PARTIAL (DEC-047). PRE-02 ACCEPTED as interim control (DEC-049; KI-010 open). PRE-03 ACCEPTED (DEC-040). DES-02 ACCEPTED (DEC-042). DES-03 ACCEPTED (DEC-044); exact capability catalogue still open. PSD-010 ACCEPTED (DEC-046). DEC-014 mandatory and pending. DB-A01–03 proposed.
