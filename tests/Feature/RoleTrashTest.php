@@ -37,7 +37,7 @@ class RoleTrashTest extends TestCase
     {
         /** @var User $user */
         $user = UserFactory::new()->withCredentials('trash-admin', 'correct-horse-1')->create();
-        $this->grant($user, Role::SUPER_ADMIN);
+        $this->grant($user, Role::query()->where('role_key', Role::SUPER_ADMIN)->firstOrFail());
 
         return $user;
     }
