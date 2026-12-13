@@ -429,4 +429,19 @@ DEC-035 / EX-DEV-INT-04B. Owner-approved exception for the locked Composer insta
 - **Not decided:** The staging database name and account remain open and require a separate owner authorization before creation. Each staging build step also needs its own authorization.
 - **Consequences:** PRE-03 is accepted. DES-02 lists PRE-03 as its hard dependency, so it can now be reviewed for formal approval. DES-02 approval, DES-03, CORE-01 and all other dependent tasks still need their own explicit owner decisions. PRE-02 remains BLOCKED (see DEC-038), and KI-010 remains open.
 
-PRE-01 PARTIAL. PRE-02 BLOCKED (waived for PRE-03 only, see DEC-038). PRE-03 ACCEPTED (DEC-040). PSD-010 BLOCKED and unauthorized. DEC-014 mandatory and pending. DB-A01–03 proposed.
+## DEC-041 — Identity and authentication policy decisions (DES-02 input)
+
+- **Status:** Owner decisions on 2026-12-14, recorded as input to DES-02. This is not DES-02's formal acceptance and authorizes no implementation.
+- **Decided:**
+  - Email and username are canonicalized by trim and lower-case, as currently implemented. Username uses only `A-Za-z0-9._-`, so `@` is not allowed.
+  - Session lifetime is 120 minutes of inactivity, and sessions end when the browser closes is not enabled.
+  - Remember-me stays disabled.
+  - Multi-factor authentication is not required now and will be added later.
+  - Concurrent sessions per account are not limited.
+  - A password change revokes all other sessions. The current session is kept, as the code does for a self-initiated change. Administrator reset and password-reset flows revoke all sessions.
+  - Login lockout stays at 5 failures per account and 30 per address, with a 900-second window.
+  - Public registration is closed. Administrators create accounts.
+- **Verified in code:** Login errors are generic ("The username, email or password is incorrect."). Lockout counts do not depend on whether the account exists. Username validation rejects `@`.
+- **Not decided:** Whether an email change invalidates sessions, email verification, and the detailed MFA policy for a later phase. These remain open for DES-02 formal review.
+
+PRE-01 PARTIAL. PRE-02 BLOCKED (waived for PRE-03 only, see DEC-038). PRE-03 ACCEPTED (DEC-040). DES-02 input recorded (DEC-041), formal acceptance pending. PSD-010 BLOCKED and unauthorized. DEC-014 mandatory and pending. DB-A01–03 proposed.
