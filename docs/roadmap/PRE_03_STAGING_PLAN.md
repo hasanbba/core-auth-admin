@@ -1,6 +1,6 @@
 # PRE-03 staging and framework compatibility plan
 
-**Status: PROPOSED. Not approved. Owner acceptance of PRE-03 is pending.**
+**Status: ACCEPTED by the owner on 2026-12-14 (DEC-040). Staging database approval remains a separate authorization.**
 
 This plan defines a non-web staging location, backup, and name-collision rules for PSD framework work. It authorizes no execution. Creating the staging folder, copying files, changing Apache, creating a database, or restarting a service each require a separate explicit owner authorization that names the exact target.
 
@@ -75,6 +75,6 @@ Laravel 13.46.0 supersedes the 13.45.0 record in PSD-013. The change is recorded
 
 ## 9. Open items before acceptance
 
-1. Confirm the exact Vite version in `package-lock.json`. The file could not be parsed with PowerShell JSON tools on 2026-12-14.
+1. Vite lock version confirmed as 8.4.1 from `package-lock.json` on 2026-12-14, matching the PSD-013 record.
 2. Choose the approved staging database name and account, separately from `psd_db` and `psd_test_db`.
-3. Confirm the backup destination and whether it is acceptable outside `htdocs` and the working tree.
+3. Backup destination fixed by the owner: `C:\newserver\backups\psd-<timestamp>`. It is outside `htdocs` and the working tree.

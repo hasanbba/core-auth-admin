@@ -14,7 +14,7 @@ Each section is one independently authorized leaf task. Exact executable file sc
 | ENV-01 | Harden PSD environment selection and VS Code activation | B | Environment | Foundation | Correction | ACCEPTED WITH DOCUMENTED DOWNSTREAM CONDITIONS |
 | PRE-01 | Verify actual XAMPP2 and tooling baseline | B | Environment | Foundation | Validation | PARTIAL — SAFE WEB RUNTIME VERIFICATION BLOCKED |
 | PRE-02 | Protect project root before sensitive files | B | HTTP boundary | Foundation | Security | BLOCKED |
-| PRE-03 | Approve framework compatibility and staging plan | B | Staging readiness | Foundation | Decision | BLOCKED |
+| PRE-03 | Approve framework compatibility and staging plan | B | Staging readiness | Foundation | Decision | ACCEPTED (OWNER, 2026-12-14) |
 | PSD-010 | Laravel Fresh Installation | C | Laravel foundation | Foundation | Implementation | BLOCKED |
 | PSD-011 | Git Initialization | C | Version control | Foundation | Implementation | BLOCKED |
 | GH-01 | Create approved private GitHub repository | C | Optional remote | Foundation | Optional | DEFERRED |

@@ -422,4 +422,11 @@ DEC-035 / EX-DEV-INT-04B. Owner-approved exception for the locked Composer insta
 - **Basis:** The 13.46.0 version is the one currently locked in `composer.lock`, after the security upgrade recorded in git history (laravel/framework and guzzlehttp/guzzle). `composer audit` reported no advisories at that time.
 - **Not decided:** PRE-03 acceptance, the staging plan's approval, and the Vite lock version remain open.
 
-PRE-01 PARTIAL. PRE-02 BLOCKED (waived for PRE-03 only, see DEC-038). PRE-03 BLOCKED pending owner review of the staging plan (DEC-039 baseline). PSD-010 BLOCKED and unauthorized. DEC-014 mandatory and pending. DB-A01–03 proposed.
+## DEC-040 — PRE-03 staging plan accepted
+
+- **Status:** Owner acceptance on 2026-12-14. Governance record only; it authorizes no staging build, database creation, server change or deployment.
+- **Decision:** The owner accepts the [PRE-03 staging plan](roadmap/PRE_03_STAGING_PLAN.md) with the Laravel 13.46.0 baseline (DEC-039). The backup destination is fixed as `C:\newserver\backups\psd-<timestamp>`, outside `htdocs` and the working tree. The Vite lock version 8.4.1 was verified against `package-lock.json`.
+- **Not decided:** The staging database name and account remain open and require a separate owner authorization before creation. Each staging build step also needs its own authorization.
+- **Consequences:** PRE-03 is accepted. DES-02 lists PRE-03 as its hard dependency, so it can now be reviewed for formal approval. DES-02 approval, DES-03, CORE-01 and all other dependent tasks still need their own explicit owner decisions. PRE-02 remains BLOCKED (see DEC-038), and KI-010 remains open.
+
+PRE-01 PARTIAL. PRE-02 BLOCKED (waived for PRE-03 only, see DEC-038). PRE-03 ACCEPTED (DEC-040). PSD-010 BLOCKED and unauthorized. DEC-014 mandatory and pending. DB-A01–03 proposed.
