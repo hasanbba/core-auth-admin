@@ -400,4 +400,11 @@ DEC-035 / EX-DEV-INT-04B. Owner-approved exception for the locked Composer insta
 - **Not decided:** Full UI-02 acceptance remains subject to V-CORE, which is mandatory and unsatisfied for authorization-aware navigation. Waiving V-CORE would require a separate, explicit owner decision.
 - **Consequences:** UI-03 is not started and keeps its existing prerequisites and authorization. The plugin frontend loading proof of concept and DEC-014 are unchanged. No deployment is authorized.
 
+## DEC-037 — DES-01, DES-02 and DES-03 remain blocked pending formal review
+
+- **Status:** Owner decision on 2026-12-14. Governance record only; it authorizes no implementation.
+- **Decision:** DES-01 (Core physical database design), DES-02 (identity and authentication policy) and DES-03 (protected capability and delegation catalogue) remain BLOCKED in the task register. They are not formally accepted.
+- **Scope of the DB-01 exception:** The task-local exception recorded for DB-01 does not accept these decisions for CORE-01 to CORE-05.
+- **Consequences:** CORE-01 to CORE-05, V-CORE, UI-03 and the dependent plugin and proof-of-concept tasks remain blocked. Formal review of DES-01/02/03 is a prerequisite before any of them can start.
+
 PRE-01 PARTIAL. PRE-02 and PRE-03 BLOCKED. PSD-010 BLOCKED and unauthorized. DEC-014 mandatory and pending. DB-A01–03 proposed.
