@@ -562,4 +562,13 @@ DEC-035 / EX-DEV-INT-04B. Owner-approved exception for the locked Composer insta
   - **SEC-REF, SEC-RISK, SEC-REQ:** SEC-01 was accepted at task level on 2026-12-08. The individual rows were not reconciled and remain open at row level.
 - **Consequences:** DES-02 and DES-03 are accepted as policy tasks, but their register rows cannot be marked accepted until the conflicts above are decided. DES-01 task acceptance is unchanged.
 
-PRE-01 ACCEPTED AS PARTIAL (DEC-047). PRE-02 ACCEPTED as interim control (DEC-049; interim deny removed under DEC-053). PSD-012 ACCEPTED within the verified scope (DEC-050). Stale copy moved to backup (DEC-051). KI-010 CLOSED (DEC-052). DES-01 physical design recommendations approved (DEC-054); DES-01 task acceptance pending. Register reconciliation findings recorded (DEC-055). PRE-03 ACCEPTED (DEC-040). DES-02 ACCEPTED (DEC-042). DES-03 ACCEPTED (DEC-044); exact capability catalogue still open. PSD-010 ACCEPTED (DEC-046). DEC-014 mandatory and pending. DB-A01–03 proposed.
+## DEC-056 — DES-02 register rows aligned to accepted identity policy
+
+- **Status:** Owner direction on 2026-12-14. Register alignment only; it changes no policy and no code.
+- **Decision:** The accepted identity policy (DEC-041 and DEC-042) is kept. The DES-02 register rows are aligned to it, as follows:
+  - **ID-01:** administrator-created accounts with no invitation flow; reserved identifiers of deactivated accounts are released only by an administrator. The 90-day two-party release is not adopted. Username length 3–32 is not decided in DEC-041 and remains open.
+  - **ID-03:** 120-minute inactivity timeout, browser-close ending not enabled, remember-me disabled, unlimited concurrent sessions, and revocation of other sessions on password or email change.
+  - **ID-04:** MFA is not required now and will be added later. WebAuthn and assisted recovery are not adopted for this release.
+- **Still open:** ID-02 (password hashing and length parameters) is not decided and remains open. CAP-01, CAP-02 and CAP-03 keep their DEC-055 status. DES-01 task acceptance is unchanged.
+
+PRE-01 ACCEPTED AS PARTIAL (DEC-047). PRE-02 ACCEPTED as interim control (DEC-049; interim deny removed under DEC-053). PSD-012 ACCEPTED within the verified scope (DEC-050). Stale copy moved to backup (DEC-051). KI-010 CLOSED (DEC-052). DES-01 physical design recommendations approved (DEC-054); DES-01 task acceptance pending. Register reconciliation findings recorded (DEC-055). DES-02 rows aligned to the accepted identity policy (DEC-056). PRE-03 ACCEPTED (DEC-040). DES-02 ACCEPTED (DEC-042). DES-03 ACCEPTED (DEC-044); exact capability catalogue still open. PSD-010 ACCEPTED (DEC-046). DEC-014 mandatory and pending. DB-A01–03 proposed.
