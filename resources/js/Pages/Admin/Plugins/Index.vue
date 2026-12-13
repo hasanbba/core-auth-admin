@@ -94,14 +94,20 @@ function changeActivation(plugin, method) {
     }
 
     pending.value.add(plugin.key);
-    router[method](
-        `/admin/plugins/${plugin.key}/activation`,
-        {},
-        {
-            preserveScroll: true,
-            onFinish: () => pending.value.delete(plugin.key),
-        },
-    );
+
+    const url = `/admin/plugins/${plugin.key}/activation`;
+    const options = {
+        preserveScroll: true,
+        onFinish: () => pending.value.delete(plugin.key),
+    };
+
+    // router.delete takes (url, options); router.post takes (url, data, options).
+    // Passing a data argument to delete would drop onFinish, which left the row spinning.
+    if (method === 'delete') {
+        router.delete(url, options);
+    } else {
+        router.post(url, {}, options);
+    }
 }
 
 function stateLabel(state) {
