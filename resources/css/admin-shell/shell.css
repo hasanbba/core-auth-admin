@@ -123,6 +123,25 @@
     background: var(--psd-surface-sunken);
 }
 
+/* Profile page: current picture beside its hint, then the upload form. */
+.psd-avatar-current {
+    display: flex;
+    align-items: center;
+    gap: var(--psd-space-4);
+    padding-block-end: var(--psd-space-4);
+}
+
+.psd-avatar-form {
+    max-inline-size: 28rem;
+}
+
+/* Profile picture in place of initials: same circle as .psd-avatar, with the photo cropped to fit. */
+.psd-avatar--photo {
+    padding: 0;
+    object-fit: cover;
+    overflow: hidden;
+}
+
 /* Fills the brand block's height. Wide logos are capped so they keep the header height. */
 .shell-brand-logo {
     block-size: 2.25rem;

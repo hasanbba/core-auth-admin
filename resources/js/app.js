@@ -16,6 +16,7 @@ import UsersCreate from './Pages/Admin/Users/Create.vue';
 import UsersShow from './Pages/Admin/Users/Show.vue';
 import AuditIndex from './Pages/Admin/Audit/Index.vue';
 import AccountPassword from './Pages/Account/Password.vue';
+import AccountProfile from './Pages/Account/Profile.vue';
 import SettingsIndex from './Pages/Admin/Settings/Index.vue';
 import PluginsIndex from './Pages/Admin/Plugins/Index.vue';
 import PluginHomeName from './Pages/Admin/Plugins/HomeName.vue';
@@ -36,6 +37,7 @@ const pages = new Map([
     ['Admin/Users/Show', UsersShow],
     ['Admin/Audit/Index', AuditIndex],
     ['Account/Password', AccountPassword],
+    ['Account/Profile', AccountProfile],
     ['Admin/Settings/Index', SettingsIndex],
     ['Admin/Plugins/Index', PluginsIndex],
     ['Admin/Plugins/HomeName', PluginHomeName],

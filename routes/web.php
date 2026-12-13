@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Account\AvatarController;
 use App\Http\Controllers\Account\PasswordController;
+use App\Http\Controllers\Account\ProfileController;
 use App\Http\Controllers\Admin\AuditController;
 use App\Http\Controllers\Admin\BrandingController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -53,6 +55,15 @@ Route::middleware(['auth', EnforcePasswordChange::class, HandleInertiaRequests::
 
     Route::get('/account/password', [PasswordController::class, 'edit'])->name('account.password.edit');
     Route::put('/account/password', [PasswordController::class, 'update'])->name('account.password.update');
+
+    Route::get('/account/profile', [ProfileController::class, 'edit'])->name('account.profile.edit');
+    Route::post('/account/profile/avatar', [ProfileController::class, 'updateAvatar'])->name('account.profile.avatar.update');
+    Route::delete('/account/profile/avatar', [ProfileController::class, 'removeAvatar'])->name('account.profile.avatar.destroy');
+
+    // Signed-in only: the controller checks ownership or users.view before serving a picture.
+    Route::get('/avatars/{filename}', [AvatarController::class, 'show'])
+        ->where('filename', '[A-Za-z0-9._-]+')
+        ->name('avatars.show');
 
     Route::get('/admin/audit', [AuditController::class, 'index'])
         ->middleware('can:audit.view')->name('admin.audit.index');

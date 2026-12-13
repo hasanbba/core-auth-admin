@@ -24,7 +24,7 @@ class User extends Authenticatable
 
     public $timestamps = false;
 
-    protected $fillable = ['display_name', 'status', 'created_at'];
+    protected $fillable = ['display_name', 'status', 'created_at', 'avatar_path'];
 
     protected $casts = [
         'created_at' => 'datetime',

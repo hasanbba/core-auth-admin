@@ -221,11 +221,15 @@ onUnmounted(() => {
                 </label>
                 <details v-if="currentUser" ref="userMenu" class="shell-user">
                     <summary class="shell-user__summary">
-                        <span class="psd-avatar" aria-hidden="true">{{ initials(currentUser.display_name) }}</span>
+                        <img v-if="currentUser.avatar_url" :src="currentUser.avatar_url" alt="" class="psd-avatar psd-avatar--photo">
+                        <span v-else class="psd-avatar" aria-hidden="true">{{ initials(currentUser.display_name) }}</span>
                         <span class="shell-user__name">{{ currentUser.display_name }}</span>
                         <ShellIcon name="chevron" />
                     </summary>
                     <div class="shell-user__menu">
+                        <Link href="/account/profile" class="shell-user__item">
+                            <ShellIcon name="user" /> <span>Profile</span>
+                        </Link>
                         <Link href="/account/password" class="shell-user__item">
                             <ShellIcon name="password" /> <span>Change password</span>
                         </Link>

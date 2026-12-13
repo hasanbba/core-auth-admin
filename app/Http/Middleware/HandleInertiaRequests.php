@@ -44,6 +44,7 @@ class HandleInertiaRequests extends Middleware
                 'user' => [
                     'id' => $request->user()->id,
                     'display_name' => $request->user()->display_name,
+                    'avatar_url' => \App\Avatars\AvatarStorage::url($request->user()->avatar_path),
                 ],
             ]] : []),
             // Lazy: the setting is read only when the prop is rendered, so the
