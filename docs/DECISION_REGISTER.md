@@ -481,4 +481,10 @@ DEC-035 / EX-DEV-INT-04B. Owner-approved exception for the locked Composer insta
 - **Decision:** PSD-010 is no longer blocked by its only hard dependency, PRE-03, which was accepted under DEC-040. PSD-010 is still unauthorized and unaccepted. A separate owner authorization naming scope and paths is required before execution, and owner acceptance is required afterward.
 - **Context:** The earlier BLOCKED status was set while PRE-03 was unsatisfied. The Laravel 13.46.0 baseline already exists in the accepted private foundation work (see DEC-039). That work does not by itself accept PSD-010.
 
-PRE-01 PARTIAL. PRE-02 BLOCKED (waived for PRE-03 only, see DEC-038). PRE-03 ACCEPTED (DEC-040). DES-02 ACCEPTED (DEC-042). DES-03 ACCEPTED (DEC-044); exact capability catalogue still open. PSD-010 unblocked from PRE-03 (DEC-045), unauthorized and unaccepted. DEC-014 mandatory and pending. DB-A01–03 proposed.
+## DEC-046 — PSD-010 Laravel Fresh Installation accepted
+
+- **Status:** Accepted by the Project Owner on 2026-12-14. Governance record; it authorizes no further execution.
+- **Decision:** PSD-010 is accepted within the Laravel foundation scope verified by `docs/roadmap/PSD_010_VERIFICATION_EVIDENCE.md` (runtime PHP 8.4.27, Laravel 13.46.0, full test suite 166/166 on `psd_test_db`).
+- **Not covered:** Any further execution, staging or production behaviour, and Apache or document-root isolation (KI-010). These remain under their own tasks and decisions.
+
+PRE-01 PARTIAL. PRE-02 BLOCKED (waived for PRE-03 only, see DEC-038). PRE-03 ACCEPTED (DEC-040). DES-02 ACCEPTED (DEC-042). DES-03 ACCEPTED (DEC-044); exact capability catalogue still open. PSD-010 ACCEPTED (DEC-046). DEC-014 mandatory and pending. DB-A01–03 proposed.
