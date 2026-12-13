@@ -487,4 +487,12 @@ DEC-035 / EX-DEV-INT-04B. Owner-approved exception for the locked Composer insta
 - **Decision:** PSD-010 is accepted within the Laravel foundation scope verified by `docs/roadmap/PSD_010_VERIFICATION_EVIDENCE.md` (runtime PHP 8.4.27, Laravel 13.46.0, full test suite 166/166 on `psd_test_db`).
 - **Not covered:** Any further execution, staging or production behaviour, and Apache or document-root isolation (KI-010). These remain under their own tasks and decisions.
 
-PRE-01 PARTIAL. PRE-02 BLOCKED (waived for PRE-03 only, see DEC-038). PRE-03 ACCEPTED (DEC-040). DES-02 ACCEPTED (DEC-042). DES-03 ACCEPTED (DEC-044); exact capability catalogue still open. PSD-010 ACCEPTED (DEC-046). DEC-014 mandatory and pending. DB-A01–03 proposed.
+## DEC-047 — PRE-01 accepted as PARTIAL
+
+- **Status:** Accepted by the Project Owner on 2026-12-14 with the risk stated below. Governance record; it authorizes no implementation, server change, deployment or web-runtime verification.
+- **Decision:** PRE-01 is accepted in its PARTIAL state. Safe web-runtime verification (Gate A) remains deferred under the formal Outcome D. The PRE-01 evidence on the tooling baseline stands as recorded.
+- **Accepted risk:** The web-runtime verification that PRE-01 could not complete remains unproved. PRE-02 and any later task that depends on web-runtime behaviour must not assume it.
+- **What is not changed:** KI-010 (parent Apache document-root exposure, High) stays open. PRE-02 remains BLOCKED and is not accepted. Its own owner authorization and verification are still required.
+- **Consequences:** PRE-02's hard predecessor condition is treated as satisfied only in this partial form. DES-01, PSD-012 and PRE-02 still need their own decisions and evidence.
+
+PRE-01 ACCEPTED AS PARTIAL (DEC-047). PRE-02 BLOCKED (waived for PRE-03 only, see DEC-038). PRE-03 ACCEPTED (DEC-040). DES-02 ACCEPTED (DEC-042). DES-03 ACCEPTED (DEC-044); exact capability catalogue still open. PSD-010 ACCEPTED (DEC-046). DEC-014 mandatory and pending. DB-A01–03 proposed.

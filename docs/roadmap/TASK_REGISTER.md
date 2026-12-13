@@ -7,12 +7,12 @@ Each section is one independently authorized leaf task. Exact executable file sc
 - DEV-DB-02-R1, DEV-DB-02-FW-R2 and DEV-HTTP-01 are accepted. Operational Stage 2 formally closed at 16/16 (100%) on 2026-12-08T03:43:07Z, including documented qualifications.
 - PSD-013 is formally accepted within private development scope on 2026-12-08T05:01:05Z with a 17-path source scope. PSD-013-CLOSE-01 is the authorized governance reconciliation and local checkpoint task. Stage 3 remains open.
 - UI-01 is formally accepted by the owner on 2026-12-08T19:30:54Z. The owner confirmed on 2026-12-14 that the bounded UI-02-P01 scope remains accepted; full UI-02 acceptance remains subject to V-CORE. UI-03 remains pending, subject to its existing prerequisites and authorization. The plugin frontend loading proof of concept is not completed, and production deployment is not authorized.
-- PRE-01 remains PARTIAL. PRE-02 remains BLOCKED and PRE-03 is ACCEPTED (DEC-040). PSD-010 is ACCEPTED (OWNER, 2026-12-14, DEC-046). DEC-014 remains mandatory and pending. DB-A01–03 remain proposed.
+- PRE-01 is ACCEPTED AS PARTIAL (DEC-047), with web verification deferred. PRE-02 remains BLOCKED and PRE-03 is ACCEPTED (DEC-040). PSD-010 is ACCEPTED (OWNER, 2026-12-14, DEC-046). DEC-014 remains mandatory and pending. DB-A01–03 remain proposed.
 
 | ID | Title | Phase | Package | Task release | Classification | Status |
 |---|---|---|---|---|---|---|
 | ENV-01 | Harden PSD environment selection and VS Code activation | B | Environment | Foundation | Correction | ACCEPTED WITH DOCUMENTED DOWNSTREAM CONDITIONS |
-| PRE-01 | Verify actual XAMPP2 and tooling baseline | B | Environment | Foundation | Validation | PARTIAL — SAFE WEB RUNTIME VERIFICATION BLOCKED |
+| PRE-01 | Verify actual XAMPP2 and tooling baseline | B | Environment | Foundation | Validation | ACCEPTED AS PARTIAL (OWNER, 2026-12-14; WEB VERIFICATION DEFERRED) |
 | PRE-02 | Protect project root before sensitive files | B | HTTP boundary | Foundation | Security | BLOCKED |
 | PRE-03 | Approve framework compatibility and staging plan | B | Staging readiness | Foundation | Decision | ACCEPTED (OWNER, 2026-12-14) |
 | PSD-010 | Laravel Fresh Installation | C | Laravel foundation | Foundation | Implementation | ACCEPTED (OWNER, 2026-12-14) |
@@ -134,7 +134,7 @@ Each section is one independently authorized leaf task. Exact executable file sc
 - **Failure and rollback:** Stop, preserve evidence and hold affected use. Restore only under approved procedure with actual state verified.
 - **Documentation obligations:** Update authorized task/gate references and evidence, keep unresolved policy and skipped checks explicit.
 - **Authorization:** Separate explicit future owner authorization, including exact effect and target. No roadmap approval authorizes execution.
-- **Current status and blockers:** PARTIAL — SAFE WEB RUNTIME VERIFICATION BLOCKED. Post-correction owner Desktop 5.1 runtime evidence satisfies Composer checks. PRE01-F01 is corrected, source reviewed, runtime verified, accepted and closed by the owner. PRE-01 acceptance remains pending. Web PHP version and four extensions are verified. The remaining web fields require an isolated route. WEB-01 owner evidence now confirms live Apache and wildcard listener ownership at the observed time. Active configuration attribution and effective route isolation remain unverified. Supplemental owner evidence completed SQL mode verification. See the [PRE-01 report](PRE_01_VALIDATION_AND_IMPLEMENTATION_REPORT.md).
+- **Current status and blockers:** ACCEPTED AS PARTIAL by the owner on 2026-12-14 (DEC-047); safe web-runtime verification remains deferred, and KI-010 stays open. Previous detail: PARTIAL — SAFE WEB RUNTIME VERIFICATION BLOCKED. Post-correction owner Desktop 5.1 runtime evidence satisfies Composer checks. PRE01-F01 is corrected, source reviewed, runtime verified, accepted and closed by the owner. PRE-01 acceptance remains pending. Web PHP version and four extensions are verified. The remaining web fields require an isolated route. WEB-01 owner evidence now confirms live Apache and wildcard listener ownership at the observed time. Active configuration attribution and effective route isolation remain unverified. Supplemental owner evidence completed SQL mode verification. See the [PRE-01 report](PRE_01_VALIDATION_AND_IMPLEMENTATION_REPORT.md).
 - **Completion:** Authorized scope fulfilled; evidence and diff reviewable; owner accepts separately.
 
 ## PRE-02 — Protect project root before sensitive files
