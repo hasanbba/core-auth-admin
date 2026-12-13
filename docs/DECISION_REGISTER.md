@@ -548,4 +548,18 @@ DEC-035 / EX-DEV-INT-04B. Owner-approved exception for the locked Composer insta
 - **Not decided:** DES-01 task acceptance. The register still shows independent R1 review as pending. The DES-02 (ID-01–04), DES-03 (CAP-01–03) and SEC-01 rows in the same register also remain marked Pending, even though those tasks are accepted elsewhere. That mismatch needs its own reconciliation.
 - **Consequences:** MIG-01 still needs a separate owner authorization naming the schema, the migrator account and the rollback step before any run. DB-01 status is unchanged by this decision.
 
-PRE-01 ACCEPTED AS PARTIAL (DEC-047). PRE-02 ACCEPTED as interim control (DEC-049; interim deny removed under DEC-053). PSD-012 ACCEPTED within the verified scope (DEC-050). Stale copy moved to backup (DEC-051). KI-010 CLOSED (DEC-052). DES-01 physical design recommendations approved (DEC-054); DES-01 task acceptance pending. PRE-03 ACCEPTED (DEC-040). DES-02 ACCEPTED (DEC-042). DES-03 ACCEPTED (DEC-044); exact capability catalogue still open. PSD-010 ACCEPTED (DEC-046). DEC-014 mandatory and pending. DB-A01–03 proposed.
+## DEC-055 — DES-02, DES-03 and SEC-01 register reconciliation (findings, no approval)
+
+- **Status:** Reconciliation record on 2026-12-14. It approves nothing. It records the state of each R1 row against the accepted policy records.
+- **Findings:**
+  - **ID-01 (username/email terms):** Conflicts with DEC-041/042. The register proposes a 90-day two-party controlled release and a 24-hour invitation. DEC-042 says only an administrator releases identifiers, and DEC-041 says administrators create accounts. Owner decision required.
+  - **ID-02 (password hashing and length):** Not decided in DEC-041/042. Open.
+  - **ID-03 (sessions):** Conflicts with DEC-041/042. The register proposes 30 minutes or 8 hours with 3 concurrent sessions. The decided policy is 120 minutes with unlimited concurrent sessions. Owner decision required.
+  - **ID-04 (recovery and assurance):** Conflicts with DEC-041. The register requires WebAuthn for protected operators. DEC-041 says MFA is not required now. Owner decision required.
+  - **CAP-01 (capability catalogue):** Open. The exact list is pending (DEC-043/044).
+  - **CAP-02 (delegation):** Partly consistent with DEC-043 (no delegation now). The self-grant refusal still needs confirmation.
+  - **CAP-03 (reassignment):** Partly decided. Revocation timing and last-admin continuity are decided (DEC-043). The two-approver rule for protected grant changes is not decided.
+  - **SEC-REF, SEC-RISK, SEC-REQ:** SEC-01 was accepted at task level on 2026-12-08. The individual rows were not reconciled and remain open at row level.
+- **Consequences:** DES-02 and DES-03 are accepted as policy tasks, but their register rows cannot be marked accepted until the conflicts above are decided. DES-01 task acceptance is unchanged.
+
+PRE-01 ACCEPTED AS PARTIAL (DEC-047). PRE-02 ACCEPTED as interim control (DEC-049; interim deny removed under DEC-053). PSD-012 ACCEPTED within the verified scope (DEC-050). Stale copy moved to backup (DEC-051). KI-010 CLOSED (DEC-052). DES-01 physical design recommendations approved (DEC-054); DES-01 task acceptance pending. Register reconciliation findings recorded (DEC-055). PRE-03 ACCEPTED (DEC-040). DES-02 ACCEPTED (DEC-042). DES-03 ACCEPTED (DEC-044); exact capability catalogue still open. PSD-010 ACCEPTED (DEC-046). DEC-014 mandatory and pending. DB-A01–03 proposed.
