@@ -527,4 +527,11 @@ DEC-035 / EX-DEV-INT-04B. Owner-approved exception for the locked Composer insta
 - **Not changed:** The Apache deny block (DEC-049) remains. It now refers to a missing folder. Removing it needs its own approval and a restart.
 - **Consequences:** KI-010 stays open until the owner accepts its closure. The backup folder needs access restricted to the owner. Deleting the backup is a separate decision.
 
-PRE-01 ACCEPTED AS PARTIAL (DEC-047). PRE-02 ACCEPTED as interim control (DEC-049; KI-010 open). PSD-012 ACCEPTED within the verified scope (DEC-050). Stale copy moved to backup (DEC-051). PRE-03 ACCEPTED (DEC-040). DES-02 ACCEPTED (DEC-042). DES-03 ACCEPTED (DEC-044); exact capability catalogue still open. PSD-010 ACCEPTED (DEC-046). DEC-014 mandatory and pending. DB-A01–03 proposed.
+## DEC-052 — KI-010 closed by owner acceptance
+
+- **Status:** Accepted by the Project Owner on 2026-12-14. Governance record; it authorizes no further configuration change.
+- **Decision:** KI-010 (parent Apache document-root exposure, High) is closed. Closure rests on the interim Apache deny (DEC-049) and the move of the stale copy out of the served tree (DEC-051). Evidence: `docs/roadmap/pre-02-p01/PRE_02_OPTION_B_EVIDENCE.md` and `docs/roadmap/pre-02-p01/PRE_02_OPTION_A_EVIDENCE.md`.
+- **Not decided:** Removal of the now-unused deny block in `psd-deny.conf` (needs a restart and its own approval). Access restriction for the backup folder. Final deletion of the backup (irreversible, separate decision). The local 443 listener.
+- **Consequences:** Sensitive Laravel files may be placed under the project tree as long as they stay outside `public/`. Any future placement under the Apache document root still needs its own review.
+
+PRE-01 ACCEPTED AS PARTIAL (DEC-047). PRE-02 ACCEPTED as interim control (DEC-049). PSD-012 ACCEPTED within the verified scope (DEC-050). Stale copy moved to backup (DEC-051). KI-010 CLOSED (DEC-052). PRE-03 ACCEPTED (DEC-040). DES-02 ACCEPTED (DEC-042). DES-03 ACCEPTED (DEC-044); exact capability catalogue still open. PSD-010 ACCEPTED (DEC-046). DEC-014 mandatory and pending. DB-A01–03 proposed.

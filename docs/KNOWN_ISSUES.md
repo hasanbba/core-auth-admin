@@ -103,12 +103,13 @@ Retained coverage limitations: no complete independent replay of historical runt
 ## KI-010 — Parent Apache document-root exposure risk
 
 - **Severity:** High
-- **Status:** Mitigation required before sensitive application files
+- **Status:** Closed by owner acceptance on 2026-12-14 (DEC-052). Mitigated by the interim Apache deny (DEC-049) and the move of the stale copy out of the served tree (DEC-051).
 - **Description:** PSD resides beneath XAMPP `htdocs`. A `psd.test` vhost pointing to `public` does not prove that `localhost/psd` cannot expose repository-root files.
 - **Impact:** `.env` or other non-public files could be at risk if served through a parent-root path or alias.
 - **Mitigation:** Approve a web-root protection plan before placing sensitive Laravel files in the project; do not create `.env` until protection is verified.
 - **Verified observation (2026-12-14):** A stale copy of repository material under `C:\newserver\xampp2\htdocs\psd` is reachable through the default Apache DocumentRoot. HEAD requests to `localhost/psd/AGENTS.md`, `/psd/docs/`, `/psd/psd.zip`, `/psd/CHANGELOG.md` and `/psd/undefined/` returned HTTP 200. The Apache access log for `/psd/` shows only local (127.0.0.1) requests in the retained window, including a 2026-12-06 request to a diagnostic PHP file that is no longer present. The active working project at `C:\newserver\projects\psd` was not found to be served by Apache. No `.env` or key file was found in `psd.zip` entry names. Owner decision pending on removing public access to the stale copy; no file was moved or deleted.
 - **Planned resolution stage:** Staged Laravel installation and local web configuration planning.
+- **Closure (2026-12-14):** The owner accepted closure. The stale copy was moved to a non-public backup folder with a verified manifest, and `/psd/` paths return 404 on localhost and HTTPS. Remaining items are separate owner decisions: removal of the now-unused deny block in `psd-deny.conf`, access restriction for the backup, and any final deletion of the backup. Evidence: `docs/roadmap/pre-02-p01/PRE_02_OPTION_B_EVIDENCE.md` and `docs/roadmap/pre-02-p01/PRE_02_OPTION_A_EVIDENCE.md`.
 
 ## KI-011 — Specific cPanel compatibility unverified
 
