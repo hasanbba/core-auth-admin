@@ -81,6 +81,34 @@
     background: var(--psd-surface-sunken);
 }
 
+/* Floating shortcut shown after scrolling; sits above page content, below dialogs. */
+.shell-back-to-top {
+    position: fixed;
+    inset-block-end: var(--psd-space-5);
+    inset-inline-end: var(--psd-space-5);
+    z-index: 1000;
+    display: inline-grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: var(--psd-accent);
+    color: var(--psd-accent-contrast);
+    box-shadow: 0 4px 12px rgb(0 0 0 / 20%);
+    cursor: pointer;
+}
+
+.shell-back-to-top:hover {
+    background: var(--psd-accent-hover);
+}
+
+.shell-back-to-top:focus-visible {
+    outline: var(--psd-focus-width) solid var(--psd-focus-ring);
+    outline-offset: var(--psd-focus-offset);
+}
+
 .foundation-content {
     max-inline-size: 56rem;
 }

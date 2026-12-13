@@ -28,6 +28,7 @@ const paths = new Map([
     ['columns', 'M4 4h5v16H4z M10 4h5v16h-5z M16 4h4v16h-4z'],
     ['refresh', 'M20 11a8 8 0 1 0-2.3 5.7 M20 4v7h-7'],
     ['back', 'M19 12H5 M11 6l-6 6 6 6'],
+    ['up', 'M12 19V5 M5 12l7-7 7 7'],
     ['warning', 'M12 3l10 18H2z M12 10v5 M12 18v.01'],
     ['lock', 'M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4'],
 ]);

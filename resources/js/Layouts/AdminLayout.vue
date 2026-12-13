@@ -129,6 +129,22 @@ function updateTheme(event) {
     systemDark.value = event.matches;
 }
 
+/*
+ * Back-to-top: the page scrolls at window level, so the button tracks window
+ * scroll. It appears after a short scroll and respects reduced-motion settings.
+ */
+const BACK_TO_TOP_THRESHOLD = 400;
+const showBackToTop = ref(false);
+
+function updateBackToTop() {
+    showBackToTop.value = window.scrollY > BACK_TO_TOP_THRESHOLD;
+}
+
+function scrollToTop() {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+}
+
 let stopVisitListener;
 let stopStartListener;
 let stopFinishListener;
@@ -137,6 +153,8 @@ onMounted(() => {
     colorScheme.addEventListener('change', updateTheme);
     document.addEventListener('pointerdown', onDocumentPointerDown);
     document.addEventListener('keydown', onDocumentKeydown);
+    window.addEventListener('scroll', updateBackToTop, { passive: true });
+    updateBackToTop();
     stopStartListener = router.on('start', (event) => {
         skeleton.value = skeletonFor(event.detail.visit);
         loading.value = true;
@@ -160,6 +178,7 @@ onUnmounted(() => {
     desktop.removeEventListener('change', updateViewport);
     document.removeEventListener('pointerdown', onDocumentPointerDown);
     document.removeEventListener('keydown', onDocumentKeydown);
+    window.removeEventListener('scroll', updateBackToTop);
     colorScheme.removeEventListener('change', updateTheme);
     stopVisitListener?.();
     stopStartListener?.();
@@ -245,6 +264,17 @@ onUnmounted(() => {
                 </div>
             </main>
         </div>
+
+        <button
+            v-if="showBackToTop"
+            type="button"
+            class="shell-back-to-top"
+            aria-label="Back to top"
+            title="Back to top"
+            @click="scrollToTop"
+        >
+            <ShellIcon name="up" />
+        </button>
 
         <dialog id="foundation-drawer" ref="drawer" class="shell-drawer" aria-labelledby="drawer-heading"
             @close="restoreMenuFocus" @cancel.prevent="dismissDrawer" @click.self="dismissDrawer">
