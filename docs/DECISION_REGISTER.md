@@ -442,6 +442,10 @@ DEC-035 / EX-DEV-INT-04B. Owner-approved exception for the locked Composer insta
   - Login lockout stays at 5 failures per account and 30 per address, with a 900-second window.
   - Public registration is closed. Administrators create accounts.
 - **Verified in code:** Login errors are generic ("The username, email or password is incorrect."). Lockout counts do not depend on whether the account exists. Username validation rejects `@`.
-- **Not decided:** Whether an email change invalidates sessions, email verification, and the detailed MFA policy for a later phase. These remain open for DES-02 formal review.
+- **Decided (follow-up, 2026-12-14):**
+  - An email change revokes all sessions for the account, as a password change does.
+  - Email verification is deferred. Administrators create and verify accounts for now.
+  - MFA, when introduced, uses a TOTP authenticator app with single-use backup codes.
+- **Not decided:** Formal acceptance of DES-02 by the owner, and the exact MFA enrolment and recovery flow, which belongs to a later implementation phase.
 
 PRE-01 PARTIAL. PRE-02 BLOCKED (waived for PRE-03 only, see DEC-038). PRE-03 ACCEPTED (DEC-040). DES-02 input recorded (DEC-041), formal acceptance pending. PSD-010 BLOCKED and unauthorized. DEC-014 mandatory and pending. DB-A01–03 proposed.
