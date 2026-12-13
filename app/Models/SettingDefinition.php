@@ -11,6 +11,9 @@ class SettingDefinition extends Model
     public const KIND_CHOICE = 'choice';
     public const KIND_INTEGER = 'integer';
 
+    /** Uploaded file managed through the branding endpoints, never the general settings form. */
+    public const KIND_IMAGE = 'image';
+
     protected $table = 'setting_definitions';
 
     public $timestamps = false;

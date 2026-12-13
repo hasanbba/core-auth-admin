@@ -50,6 +50,24 @@ class SettingsSeeder extends Seeder
                     ],
                 ],
             ],
+            'site.logo' => [
+                'kind' => SettingDefinition::KIND_IMAGE,
+                'rules' => [
+                    'label' => 'Logo',
+                    'help' => 'Shown in the administration header. PNG, JPG or WebP, up to 1 MB.',
+                    'default' => null,
+                    'max_kilobytes' => 1024,
+                ],
+            ],
+            'site.favicon' => [
+                'kind' => SettingDefinition::KIND_IMAGE,
+                'rules' => [
+                    'label' => 'Favicon',
+                    'help' => 'Shown in the browser tab. PNG, WebP or ICO, up to 512 KB.',
+                    'default' => null,
+                    'max_kilobytes' => 512,
+                ],
+            ],
         ];
 
         foreach ($definitions as $key => $definition) {

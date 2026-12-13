@@ -51,6 +51,11 @@ class HandleInertiaRequests extends Middleware
             'site' => fn () => [
                 'name' => app(\App\Settings\SettingsRepository::class)->get('site.name', 'Core administration'),
             ],
+            // Lazy like "site": the logo and favicon URLs are built only when a page renders them.
+            'branding' => fn () => [
+                'logoUrl' => \App\Branding\BrandingFiles::url(app(\App\Settings\SettingsRepository::class)->get('site.logo')),
+                'faviconUrl' => \App\Branding\BrandingFiles::url(app(\App\Settings\SettingsRepository::class)->get('site.favicon')),
+            ],
             // One-time success message from the last redirect (e.g. "User created.").
             'flash' => [
                 'status' => $request->hasSession() ? $request->session()->get('status') : null,

@@ -1,5 +1,5 @@
 <script setup>
-import { Link, router, usePage } from '@inertiajs/vue3';
+import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import PsdButton from '../Components/Actions/PsdButton.vue';
 import PsdAlert from '../Components/Feedback/PsdAlert.vue';
@@ -192,15 +192,7 @@ onUnmounted(() => {
 
         <header class="shell-header">
             <div class="shell-identity">
-                <PsdButton ref="menu" variant="outline-secondary" icon-only
-                    :label="isDesktop ? (preferences.compact ? 'Expand sidebar' : 'Collapse sidebar') : 'Open navigation'"
-                    :aria-controls="isDesktop ? 'foundation-sidebar' : 'foundation-drawer'"
-                    :aria-expanded="isDesktop ? !preferences.compact : mobileOpen"
-                    @click="toggleMenu">
-                    <ShellIcon name="menu" />
-                </PsdButton>
                 <div class="shell-context">
-                    <span class="shell-brand">{{ page.props.site?.name ?? 'Core administration' }}</span>
                     <nav aria-label="Breadcrumb">
                         <ol class="breadcrumb shell-breadcrumb">
                             <li v-if="current !== overview.href" class="breadcrumb-item">
@@ -212,6 +204,13 @@ onUnmounted(() => {
                 </div>
             </div>
             <div class="shell-header-actions">
+                <PsdButton ref="menu" variant="outline-secondary" icon-only
+                    :label="isDesktop ? (preferences.compact ? 'Expand sidebar' : 'Collapse sidebar') : 'Open navigation'"
+                    :aria-controls="isDesktop ? 'foundation-sidebar' : 'foundation-drawer'"
+                    :aria-expanded="isDesktop ? !preferences.compact : mobileOpen"
+                    @click="toggleMenu">
+                    <ShellIcon name="menu" />
+                </PsdButton>
                 <label class="shell-appearance">
                     <span>Appearance</span>
                     <select v-model="preferences.appearance" class="form-select form-select-sm">
@@ -240,6 +239,10 @@ onUnmounted(() => {
 
         <div class="shell-body" :class="{ 'shell-compact': preferences.compact }">
             <aside v-if="isDesktop" id="foundation-sidebar" class="shell-sidebar">
+                <div class="shell-sidebar-brand">
+                    <img v-if="page.props.branding?.logoUrl" :src="page.props.branding.logoUrl" alt="" class="shell-brand-logo">
+                    <span class="shell-brand">{{ page.props.site?.name ?? 'Core administration' }}</span>
+                </div>
                 <ShellNavigation :model="navigation" :current="current" :compact="preferences.compact"
                     id-prefix="desktop-nav" :expanded="preferences.foundationOpen"
                     @toggle-group="preferences.foundationOpen = !preferences.foundationOpen" />
@@ -265,6 +268,10 @@ onUnmounted(() => {
             </main>
         </div>
 
+        <Head>
+            <link v-if="page.props.branding?.faviconUrl" rel="icon" :href="page.props.branding.faviconUrl">
+        </Head>
+
         <button
             v-if="showBackToTop"
             type="button"
@@ -279,6 +286,10 @@ onUnmounted(() => {
         <dialog id="foundation-drawer" ref="drawer" class="shell-drawer" aria-labelledby="drawer-heading"
             @close="restoreMenuFocus" @cancel.prevent="dismissDrawer" @click.self="dismissDrawer">
             <div class="shell-drawer-content">
+                <div class="shell-sidebar-brand">
+                    <img v-if="page.props.branding?.logoUrl" :src="page.props.branding.logoUrl" alt="" class="shell-brand-logo">
+                    <span class="shell-brand">{{ page.props.site?.name ?? 'Core administration' }}</span>
+                </div>
                 <div class="shell-drawer-header">
                     <h2 id="drawer-heading">Navigation</h2>
                     <PsdButton variant="outline-secondary" icon-only label="Close navigation" autofocus

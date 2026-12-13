@@ -2,12 +2,14 @@
 /**
  * Global settings.
  *
- * One form holds every setting. The server validates each key against its
- * stored definition and reports errors under the "__" field names used by
- * SettingsController. Fields are disabled, and the save action hidden, when
+ * The general form holds every text, choice and number setting. The server
+ * validates each key against its stored definition and reports errors under the
+ * "__" field names used by SettingsController. Image settings (logo, favicon)
+ * are not part of that form: they upload and remove through BrandingController
+ * on the Branding tab. Fields are disabled, and the save actions hidden, when
  * the server reports the account cannot manage settings.
  */
-import { Head, useForm } from '@inertiajs/vue3';
+import { Head, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 import PsdButton from '../../../Components/Actions/PsdButton.vue';
 import PsdField from '../../../Components/Forms/PsdField.vue';
@@ -21,6 +23,8 @@ const props = defineProps({
     canManage: { type: Boolean, default: false },
 });
 
+const page = usePage();
+
 /*
  * Tab grouping is a presentation choice made here. A setting key missing from
  * every group falls back to General, so a new server-defined setting still appears.
@@ -28,14 +32,18 @@ const props = defineProps({
 const TABS = [
     { id: 'general', label: 'General', keys: ['site.name'] },
     { id: 'regional', label: 'Regional', keys: ['site.timezone', 'site.date_format'] },
+    { id: 'branding', label: 'Branding', keys: ['site.logo', 'site.favicon'] },
 ];
 
 function tabFor(key) {
     return TABS.find((tab) => tab.keys.includes(key))?.id ?? 'general';
 }
 
+// Image settings are managed by the Branding tab, not by the general form.
+const formSettings = computed(() => props.settings.filter((s) => s.kind !== 'image'));
+
 const form = useForm({
-    settings: Object.fromEntries(props.settings.map((s) => [s.key, s.value])),
+    settings: Object.fromEntries(formSettings.value.map((s) => [s.key, s.value])),
 });
 
 const activeTab = ref(TABS[0].id);
@@ -43,7 +51,9 @@ const activeTab = ref(TABS[0].id);
 // Only tabs that hold at least one setting are shown.
 const visibleTabs = computed(() => TABS.filter((tab) => props.settings.some((s) => tabFor(s.key) === tab.id)));
 
-const visibleSettings = computed(() => props.settings.filter((s) => tabFor(s.key) === activeTab.value));
+const visibleSettings = computed(() => formSettings.value.filter((s) => tabFor(s.key) === activeTab.value));
+
+const isBrandingTab = computed(() => activeTab.value === 'branding');
 
 function countIn(tabId) {
     return props.settings.filter((s) => tabFor(s.key) === tabId).length;
@@ -59,7 +69,7 @@ watch(
     () => form.errors,
     (errors) => {
         const first = Object.keys(errors)[0];
-        const setting = props.settings.find((s) => s.key.replace(/\./g, '__') === first);
+        const setting = formSettings.value.find((s) => s.key.replace(/\./g, '__') === first);
 
         if (setting) {
             activeTab.value = tabFor(setting.key);
@@ -77,6 +87,41 @@ function optionsFor(setting) {
 
 function save() {
     form.patch('/admin/settings', { preserveScroll: true });
+}
+
+/* ---- Branding: each asset uploads on its own form, so one failure does not block the other. ---- */
+const BRANDING_ASSETS = [
+    { asset: 'logo', label: 'Logo', key: 'site.logo', accept: '.png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp', urlProp: 'logoUrl' },
+    { asset: 'favicon', label: 'Favicon', key: 'site.favicon', accept: '.png,.webp,.ico,image/png,image/webp,image/x-icon', urlProp: 'faviconUrl' },
+];
+
+const brandingForms = {
+    logo: useForm({ file: null }),
+    favicon: useForm({ file: null }),
+};
+
+function brandingSetting(key) {
+    return props.settings.find((s) => s.key === key) ?? null;
+}
+
+function currentBrandingUrl(urlProp) {
+    return page.props.branding?.[urlProp] ?? null;
+}
+
+function uploadBranding(asset) {
+    brandingForms[asset].post(`/admin/settings/branding/${asset}`, {
+        forceFormData: true,
+        preserveScroll: true,
+        onSuccess: () => brandingForms[asset].reset(),
+    });
+}
+
+function removeBranding(asset, label) {
+    if (!window.confirm(`Remove the ${label.toLowerCase()}? The default will be used.`)) {
+        return;
+    }
+
+    router.delete(`/admin/settings/branding/${asset}`, { preserveScroll: true });
 }
 </script>
 
@@ -125,6 +170,7 @@ function save() {
                 </ul>
 
                 <div
+                    v-if="!isBrandingTab"
                     :id="`settings-panel-${activeTab}`"
                     :role="visibleTabs.length > 1 ? 'tabpanel' : null"
                     :aria-labelledby="visibleTabs.length > 1 ? `settings-tab-${activeTab}` : null"
@@ -159,7 +205,70 @@ function save() {
                     </div>
                 </div>
 
-                <div v-if="canManage" class="psd-settings-footer">
+                <div
+                    v-else
+                    id="settings-panel-branding"
+                    role="tabpanel"
+                    aria-labelledby="settings-tab-branding"
+                    class="psd-branding"
+                >
+                    <section
+                        v-for="item in BRANDING_ASSETS"
+                        :key="item.asset"
+                        class="psd-branding__item"
+                        :aria-labelledby="`branding-${item.asset}-title`"
+                    >
+                        <h3 :id="`branding-${item.asset}-title`" class="psd-branding__title">{{ item.label }}</h3>
+                        <p class="psd-branding__help" :id="`branding-${item.asset}-help`">
+                            {{ brandingSetting(item.key)?.rules.help }}
+                        </p>
+
+                        <div class="psd-branding__current">
+                            <img
+                                v-if="currentBrandingUrl(item.urlProp)"
+                                :src="currentBrandingUrl(item.urlProp)"
+                                :alt="`Current ${item.label.toLowerCase()}`"
+                                class="psd-branding__preview"
+                                :class="{ 'psd-branding__preview--icon': item.asset === 'favicon' }"
+                            >
+                            <span v-else class="text-body-secondary">
+                                No {{ item.label.toLowerCase() }} uploaded. The default is used.
+                            </span>
+                        </div>
+
+                        <form v-if="canManage" novalidate class="psd-branding__form" @submit.prevent="uploadBranding(item.asset)">
+                            <label :for="`branding-file-${item.asset}`" class="form-label">Choose a new {{ item.label.toLowerCase() }}</label>
+                            <input
+                                :id="`branding-file-${item.asset}`"
+                                type="file"
+                                class="form-control"
+                                :accept="item.accept"
+                                :aria-describedby="`branding-${item.asset}-help`"
+                                :disabled="brandingForms[item.asset].processing"
+                                @change="brandingForms[item.asset].file = $event.target.files[0] ?? null"
+                            >
+                            <p v-if="brandingForms[item.asset].errors.file" class="text-danger small mt-1 mb-0" role="alert">
+                                {{ brandingForms[item.asset].errors.file }}
+                            </p>
+                            <div class="d-flex flex-wrap gap-2 mt-2">
+                                <PsdButton
+                                    type="submit"
+                                    :disabled="!brandingForms[item.asset].file"
+                                    :loading="brandingForms[item.asset].processing"
+                                    loading-label="Uploading"
+                                >Upload {{ item.label.toLowerCase() }}</PsdButton>
+                                <PsdButton
+                                    v-if="currentBrandingUrl(item.urlProp)"
+                                    type="button"
+                                    variant="outline-danger"
+                                    @click="removeBranding(item.asset, item.label)"
+                                >Remove</PsdButton>
+                            </div>
+                        </form>
+                    </section>
+                </div>
+
+                <div v-if="canManage && !isBrandingTab" class="psd-settings-footer">
                     <PsdButton
                         type="submit"
                         :loading="form.processing"

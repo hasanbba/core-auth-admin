@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Account\PasswordController;
 use App\Http\Controllers\Admin\AuditController;
+use App\Http\Controllers\Admin\BrandingController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\PluginController;
 use App\Http\Controllers\Admin\SettingsController;
@@ -40,6 +41,11 @@ Route::middleware(['guest', HandleInertiaRequests::class])->group(function (): v
     Route::post('/reset-password', [PasswordResetController::class, 'update'])->name('password.update');
 });
 
+// Public on purpose: login pages show the logo and favicon. The controller serves only the current files.
+Route::get('/branding/{filename}', [BrandingController::class, 'show'])
+    ->where('filename', '[A-Za-z0-9._-]+')
+    ->name('branding.show');
+
 Route::middleware(['auth', EnforcePasswordChange::class, HandleInertiaRequests::class])->group(function (): void {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
@@ -55,6 +61,13 @@ Route::middleware(['auth', EnforcePasswordChange::class, HandleInertiaRequests::
         ->middleware('can:settings.view')->name('admin.settings.index');
     Route::patch('/admin/settings', [SettingsController::class, 'update'])
         ->middleware('can:settings.manage')->name('admin.settings.update');
+
+    Route::post('/admin/settings/branding/{asset}', [BrandingController::class, 'update'])
+        ->whereIn('asset', ['logo', 'favicon'])
+        ->middleware('can:settings.manage')->name('admin.settings.branding.update');
+    Route::delete('/admin/settings/branding/{asset}', [BrandingController::class, 'destroy'])
+        ->whereIn('asset', ['logo', 'favicon'])
+        ->middleware('can:settings.manage')->name('admin.settings.branding.destroy');
 
     Route::get('/admin/plugins', [PluginController::class, 'index'])
         ->middleware('can:plugins.view')->name('admin.plugins.index');

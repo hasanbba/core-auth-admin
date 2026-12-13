@@ -1,6 +1,8 @@
+/* Header on top of the main area; the sidebar, on desktop, spans the full height beside it. */
 .foundation-shell {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
     min-block-size: 100vh;
     color: var(--psd-text);
     background: var(--psd-surface-sunken);
@@ -22,13 +24,14 @@
 .shell-identity {
     display: flex;
     align-items: center;
-    gap: var(--psd-space-3);
+    gap: var(--psd-space-4);
 }
 
+/* The header has a fixed height so the sidebar below it always starts at the same line, with or without a logo. */
 .shell-header {
     justify-content: space-between;
     flex-wrap: wrap;
-    min-block-size: 4rem;
+    block-size: 4rem;
     padding: var(--psd-space-3) var(--psd-space-5);
     border-block-end: 1px solid var(--psd-border);
     background: var(--psd-surface);
@@ -36,6 +39,34 @@
 
 .shell-brand {
     font-weight: var(--psd-font-weight-semibold);
+    line-height: 1.2;
+}
+
+.shell-context {
+    min-inline-size: 0;
+}
+
+/* Site identity at the top of the sidebar (and the mobile drawer). Text takes the sidebar's colour. */
+.shell-sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--psd-space-3);
+    min-block-size: 2.75rem;
+    margin-block-end: var(--psd-space-4);
+    padding-inline: var(--psd-space-2);
+    color: var(--psd-sidebar-text);
+}
+
+.shell-compact .shell-sidebar-brand .shell-brand {
+    display: none;
+}
+
+.shell-compact .shell-sidebar-brand {
+    justify-content: center;
+}
+
+.shell-compact .shell-brand-logo {
+    max-inline-size: 2.5rem;
 }
 
 .shell-preview.badge {
@@ -56,9 +87,19 @@
     inline-size: auto;
 }
 
+/* Transparent wrapper: its children become items of .foundation-shell, so the header and sidebar can align. */
 .shell-body {
-    flex: 1;
-    display: grid;
+    display: contents;
+}
+
+.shell-header {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+.shell-main {
+    grid-column: 1;
+    grid-row: 2;
 }
 
 .shell-sidebar {
@@ -69,6 +110,7 @@
     overflow: auto;
     padding: var(--psd-space-4) var(--psd-space-3);
     color: var(--psd-sidebar-text);
+    background: var(--psd-sidebar);
 }
 
 .shell-body:has(.shell-sidebar) {
@@ -79,6 +121,60 @@
     min-inline-size: 0;
     padding: var(--psd-space-5);
     background: var(--psd-surface-sunken);
+}
+
+/* Fills the brand block's height. Wide logos are capped so they keep the header height. */
+.shell-brand-logo {
+    block-size: 2.25rem;
+    inline-size: auto;
+    max-inline-size: 9rem;
+    object-fit: contain;
+}
+
+/* Branding tab: one block per uploaded asset, with a preview of the current file. */
+.psd-branding {
+    display: grid;
+    gap: var(--psd-space-4);
+    padding-block: var(--psd-space-4);
+}
+
+.psd-branding__item {
+    display: grid;
+    gap: var(--psd-space-2);
+    padding: var(--psd-space-4);
+    border: var(--psd-border-width) solid var(--psd-border);
+    border-radius: var(--psd-radius-md, 0.5rem);
+}
+
+.psd-branding__title {
+    margin: 0;
+    font-size: var(--psd-font-size-md, 1rem);
+    font-weight: var(--psd-font-weight-semibold, 600);
+}
+
+.psd-branding__help {
+    margin: 0;
+    color: var(--psd-text-muted);
+    font-size: var(--psd-font-size-sm);
+}
+
+.psd-branding__current {
+    display: flex;
+    align-items: center;
+    min-block-size: 4rem;
+}
+
+.psd-branding__preview {
+    max-inline-size: 16rem;
+    max-block-size: 5rem;
+    object-fit: contain;
+}
+
+.psd-branding__preview--icon {
+    inline-size: 2rem;
+    block-size: 2rem;
+    max-inline-size: none;
+    max-block-size: none;
 }
 
 /* Floating shortcut shown after scrolling; sits above page content, below dialogs. */
@@ -237,12 +333,23 @@ html:has(.shell-drawer[open]) {
 }
 
 @media (min-width: 992px) {
-    .shell-body {
+    .foundation-shell {
         grid-template-columns: 15rem minmax(0, 1fr);
     }
 
-    .shell-body.shell-compact {
+    .foundation-shell:has(> .shell-body.shell-compact) {
         grid-template-columns: 4.5rem minmax(0, 1fr);
+    }
+
+    .shell-header,
+    .shell-main {
+        grid-column: 2;
+    }
+
+    .shell-sidebar {
+        grid-column: 1;
+        grid-row: 1 / span 2;
+        block-size: 100vh;
     }
 
     .shell-compact .shell-nav-item {

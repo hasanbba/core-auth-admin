@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Audit\AuditRecorder;
 use App\Http\Controllers\Controller;
+use App\Models\SettingDefinition;
 use App\Settings\SettingsRepository;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -31,7 +32,10 @@ class SettingsController extends Controller
 
     public function update(Request $request): RedirectResponse
     {
-        $definitions = collect($this->settings->definitions())->keyBy('key');
+        // Image settings change only through BrandingController, so the general form never touches them.
+        $definitions = collect($this->settings->definitions())
+            ->reject(fn (array $definition): bool => $definition['kind'] === SettingDefinition::KIND_IMAGE)
+            ->keyBy('key');
 
         $input = (array) $request->input('settings', []);
 
