@@ -100,44 +100,60 @@ class UserController extends Controller
             'action' => ['required', 'in:deactivate,restore'],
         ]);
 
-        $actor = $request->user();
-        $users = User::query()->whereIn('id', $data['ids'])->get();
-        $deactivating = $data['action'] === 'deactivate';
-
-        if ($deactivating) {
-            if ($users->contains(fn (User $user) => $actor->is($user))) {
-                throw ValidationException::withMessages(['ids' => 'You cannot deactivate your own account.']);
-            }
-
-            $removingSuperAdmins = $users->filter(fn (User $user) => $this->isActiveSuperAdmin($user))->count();
-            if ($this->activeSuperAdminCount() - $removingSuperAdmins < 1) {
-                throw ValidationException::withMessages(['ids' => 'At least one active Super Admin must remain.']);
-            }
-        }
-
-        $target = $deactivating ? User::STATUS_DEACTIVATED : User::STATUS_ACTIVE;
-        $changed = 0;
-
-        foreach ($users as $user) {
-            $eligible = $deactivating
-                ? $user->status !== User::STATUS_DEACTIVATED
-                : $user->status === User::STATUS_DEACTIVATED;
-            if (! $eligible) {
-                continue;
-            }
-
-            $before = $user->status;
-            $user->update(['status' => $target]);
-            $this->audit->record(
-                $actor,
-                $deactivating ? 'user.deactivated' : 'user.restored',
-                'user:'.$user->id,
-                context: ['status_before' => $before, 'status_after' => $target],
-            );
-            $changed++;
-        }
+        $changed = $this->applyBulkStatus(
+            $request->user(),
+            $data['ids'],
+            $data['action'] === 'deactivate',
+        );
 
         return back()->with('status', $changed.' account(s) updated.');
+    }
+
+    /**
+     * Applies a bulk deactivation or restore in one transaction. The Super Admin
+     * continuity check reads the locked set of active Super Admins, so concurrent
+     * requests that would remove the last ones are serialized and one of them fails.
+     *
+     * @param  array<int, int>  $ids
+     */
+    private function applyBulkStatus(User $actor, array $ids, bool $deactivating): int
+    {
+        return DB::transaction(function () use ($actor, $ids, $deactivating): int {
+            $users = User::query()->whereIn('id', $ids)->get();
+
+            if ($deactivating) {
+                if ($users->contains(fn (User $user) => $actor->is($user))) {
+                    throw ValidationException::withMessages(['ids' => 'You cannot deactivate your own account.']);
+                }
+
+                $removingIds = $users->filter(fn (User $user) => $this->isActiveSuperAdmin($user))->pluck('id')->all();
+                $this->assertSuperAdminRemains($removingIds, 'ids');
+            }
+
+            $target = $deactivating ? User::STATUS_DEACTIVATED : User::STATUS_ACTIVE;
+            $changed = 0;
+
+            foreach ($users as $user) {
+                $eligible = $deactivating
+                    ? $user->status !== User::STATUS_DEACTIVATED
+                    : $user->status === User::STATUS_DEACTIVATED;
+                if (! $eligible) {
+                    continue;
+                }
+
+                $before = $user->status;
+                $user->update(['status' => $target]);
+                $this->audit->record(
+                    $actor,
+                    $deactivating ? 'user.deactivated' : 'user.restored',
+                    'user:'.$user->id,
+                    context: ['status_before' => $before, 'status_after' => $target],
+                );
+                $changed++;
+            }
+
+            return $changed;
+        });
     }
 
     /** @return array{q: string, status: string, sort: string, dir: string, per_page: int} */
@@ -350,7 +366,14 @@ class UserController extends Controller
 
         $before = ['display_name' => $user->display_name, 'status' => $user->status];
 
-        $user->update($data);
+        // Disabling an active Super Admin goes through the same locked continuity check as bulk changes.
+        DB::transaction(function () use ($user, $data): void {
+            if ($data['status'] !== User::STATUS_ACTIVE && $this->isActiveSuperAdmin($user)) {
+                $this->assertSuperAdminRemains([$user->id], 'status');
+            }
+
+            $user->update($data);
+        });
 
         $this->audit->record($request->user(), 'user.updated', 'user:'.$user->id, context: [
             'status_before' => $before['status'],
@@ -441,20 +464,20 @@ class UserController extends Controller
             return back();
         }
 
-        // Keep at least one active Super Admin so the system cannot be locked out.
-        if ($role->role_key === Role::SUPER_ADMIN && $this->activeSuperAdminCount() <= 1) {
-            throw ValidationException::withMessages([
-                'role' => 'The last active Super Admin cannot be revoked.',
-            ]);
-        }
-
         if ($request->user()->is($user) && $role->role_key === Role::SUPER_ADMIN) {
             throw ValidationException::withMessages([
                 'role' => 'You cannot revoke your own Super Admin role.',
             ]);
         }
 
-        $assignment->update(['status' => RoleAssignment::STATUS_REVOKED, 'changed_at' => now()]);
+        DB::transaction(function () use ($user, $role, $assignment): void {
+            // Keep at least one active Super Admin so the system cannot be locked out.
+            if ($role->role_key === Role::SUPER_ADMIN) {
+                $this->assertSuperAdminRemains([$user->id], 'role');
+            }
+
+            $assignment->update(['status' => RoleAssignment::STATUS_REVOKED, 'changed_at' => now()]);
+        });
 
         $this->audit->record($request->user(), 'role.revoked', 'user:'.$user->id, context: [
             'role_key' => $role->role_key,
@@ -494,7 +517,15 @@ class UserController extends Controller
         return ResourceScope::query()->firstOrFail();
     }
 
-    private function activeSuperAdminCount(): int
+    /**
+     * Returns the IDs of all active Super Admins, locking their user rows.
+     *
+     * Must run inside a DB transaction: the row locks serialize concurrent
+     * changes so two requests cannot both remove the last active Super Admin.
+     *
+     * @return array<int, int>
+     */
+    private function lockedActiveSuperAdminIds(): array
     {
         return RoleAssignment::query()
             ->join('roles', 'roles.id', '=', 'role_assignments.role_id')
@@ -502,6 +533,33 @@ class UserController extends Controller
             ->where('roles.role_key', Role::SUPER_ADMIN)
             ->where('role_assignments.status', RoleAssignment::STATUS_ACTIVE)
             ->where('users.status', User::STATUS_ACTIVE)
-            ->count();
+            ->select('users.id')
+            ->lockForUpdate()
+            ->pluck('users.id')
+            ->map(static fn ($id): int => (int) $id)
+            ->unique()
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Rejects a change that would leave no active Super Admin.
+     *
+     * Call only inside a DB transaction. $removingIds are the user IDs whose
+     * active Super Admin status would end because of the pending change.
+     *
+     * @param  array<int, int>  $removingIds
+     *
+     * @throws ValidationException
+     */
+    private function assertSuperAdminRemains(array $removingIds, string $field): void
+    {
+        $remaining = array_diff($this->lockedActiveSuperAdminIds(), $removingIds);
+
+        if ($remaining === []) {
+            throw ValidationException::withMessages([
+                $field => 'At least one active Super Admin must remain.',
+            ]);
+        }
     }
 }
