@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Audit\AuditRecorder;
 use App\Auth\PasswordPolicy;
+use App\Avatars\AvatarStorage;
 use App\Http\Controllers\Controller;
 use App\Models\AccountIdentifier;
 use App\Models\AccountPassword;
@@ -213,6 +214,7 @@ class UserController extends Controller
             'status' => $user->status,
             'username' => $user->identifiers->firstWhere('kind', AccountIdentifier::KIND_USERNAME)?->display_value,
             'email' => $user->identifiers->firstWhere('kind', AccountIdentifier::KIND_EMAIL)?->display_value,
+            'avatar_url' => AvatarStorage::url($user->avatar_path),
         ];
     }
 
@@ -319,6 +321,7 @@ class UserController extends Controller
                 'id' => $user->id,
                 'display_name' => $user->display_name,
                 'status' => $user->status,
+                'avatar_url' => AvatarStorage::url($user->avatar_path),
                 'identifiers' => $user->identifiers->map(fn ($i) => [
                     'kind' => $i->kind,
                     'value' => $i->display_value,

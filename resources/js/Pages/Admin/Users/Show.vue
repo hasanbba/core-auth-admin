@@ -66,7 +66,8 @@ function revokeRole(roleId) {
 
     <header class="psd-page-header">
         <div class="d-flex align-items-center gap-3">
-            <span class="psd-avatar psd-avatar--xl" aria-hidden="true">{{ initials }}</span>
+            <img v-if="user.avatar_url" :src="user.avatar_url" alt="" class="psd-avatar psd-avatar--xl psd-avatar--photo">
+            <span v-else class="psd-avatar psd-avatar--xl" aria-hidden="true">{{ initials }}</span>
             <div>
                 <div class="psd-breadcrumb"><Link href="/admin/users">Users</Link> / Profile</div>
                 <h1 class="psd-page-header__title">{{ user.display_name }}</h1>

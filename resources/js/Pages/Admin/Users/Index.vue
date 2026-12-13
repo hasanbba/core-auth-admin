@@ -352,7 +352,8 @@ const columnList = [
                     </td>
                     <td class="text-center fw-bold">{{ slOffset + index + 1 }}</td>
                     <td>
-                        <span class="psd-avatar" :class="avatarTone(user.id)" aria-hidden="true">{{ initials(user.display_name) }}</span>
+                        <img v-if="user.avatar_url" :src="user.avatar_url" alt="" class="psd-avatar psd-avatar--photo">
+                        <span v-else class="psd-avatar" :class="avatarTone(user.id)" aria-hidden="true">{{ initials(user.display_name) }}</span>
                         <Link :href="`/admin/users/${user.id}`">{{ user.display_name }}</Link>
                     </td>
                     <td v-if="columns.username" class="text-body-secondary">{{ user.username ?? '—' }}</td>
@@ -420,7 +421,8 @@ const columnList = [
     <div v-if="preview" class="psd-overlay" @click.self="preview = null">
         <div class="psd-dialog psd-dialog--wide" role="dialog" aria-modal="true" aria-labelledby="psd-preview-title">
             <div class="d-flex align-items-center gap-3 mb-3">
-                <span class="psd-avatar psd-avatar--lg" aria-hidden="true">{{ initials(preview.display_name) }}</span>
+                <img v-if="preview.avatar_url" :src="preview.avatar_url" alt="" class="psd-avatar psd-avatar--lg psd-avatar--photo">
+                <span v-else class="psd-avatar psd-avatar--lg" aria-hidden="true">{{ initials(preview.display_name) }}</span>
                 <div>
                     <h2 id="psd-preview-title" class="psd-dialog__title mb-0">{{ preview.display_name }}</h2>
                     <span class="psd-pill mt-1" :class="pillClass(preview.status)">{{ statusLabel(preview.status) }}</span>
