@@ -74,9 +74,21 @@ The check connected with the credentials in the existing environment files and p
 
 Both accounts hold only global `USAGE` plus their own database. The application account has no DDL rights. The test account is limited to the test database.
 
+## Migration account (`psd_migrator`, owner terminal check)
+
+The owner ran `SHOW GRANTS FOR CURRENT_USER();` as `psd_migrator@127.0.0.1` and shared only the grant lines. The password hash in the output is not recorded here.
+
+| Account | Grants |
+|---|---|
+| `psd_migrator@127.0.0.1` | Global `USAGE` only, plus `ALL PRIVILEGES` on `psd_db` only |
+
+- The migration account has no rights on `psd_test_db`, which keeps tests separate from migration rights.
+- `ALL PRIVILEGES` on `psd_db` includes schema-changing rights (CREATE, ALTER, DROP). That is expected for a migration account, and it is limited to `psd_db`.
+- Not checked: whether the account can reach other databases through a different host entry. Only `127.0.0.1` was reported.
+
 ## Not verified
 
-- `psd_migrator`: no credentials are in the environment files, so its grants were not checked.
+- `psd_migrator` grants were checked later by the owner in a terminal (`SHOW GRANTS FOR CURRENT_USER();`, output only; see the section below).
 - Web and CLI identity: `APP_NAME` and `APP_URL` were not compared from both contexts.
 - Certificate validity and LAN access over 443 (see `PRE_02_OPTION_B_EVIDENCE.md`).
 - Hostnames other than `psd.test`.
