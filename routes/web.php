@@ -57,6 +57,7 @@ Route::middleware(['auth', EnforcePasswordChange::class, HandleInertiaRequests::
     Route::put('/account/password', [PasswordController::class, 'update'])->name('account.password.update');
 
     Route::get('/account/profile', [ProfileController::class, 'edit'])->name('account.profile.edit');
+    Route::patch('/account/profile/name', [ProfileController::class, 'updateName'])->name('account.profile.name.update');
     Route::post('/account/profile/avatar', [ProfileController::class, 'updateAvatar'])->name('account.profile.avatar.update');
     Route::delete('/account/profile/avatar', [ProfileController::class, 'removeAvatar'])->name('account.profile.avatar.destroy');
 

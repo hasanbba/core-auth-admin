@@ -123,6 +123,24 @@
     background: var(--psd-surface-sunken);
 }
 
+/* Read-only account details on the profile page: label column, then value. */
+.psd-profile-details {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: var(--psd-space-2) var(--psd-space-4);
+    margin-block-end: var(--psd-space-3);
+}
+
+.psd-profile-details dt {
+    color: var(--psd-text-muted);
+    font-weight: var(--psd-font-weight-medium);
+}
+
+.psd-profile-details dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
 /* Profile page: current picture beside its hint, then the upload form. */
 .psd-avatar-current {
     display: flex;
