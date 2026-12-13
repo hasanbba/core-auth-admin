@@ -28,7 +28,12 @@ class HandleInertiaRequests extends Middleware
 
         if ($request->user()?->can('plugins.view')) {
             $navigation[] = ['label' => 'Plugins', 'href' => route('admin.plugins.index', absolute: false)];
-            $navigation[] = ['label' => 'Home page name', 'href' => route('admin.plugins.home.edit', absolute: false)];
+
+            // The home-page entry is plugin-provided: it appears only while an active plugin
+            // provides the home page, the same condition the Home page name screen uses.
+            if ($this->homeResolver()->activeHome() !== null) {
+                $navigation[] = ['label' => 'Home page name', 'href' => route('admin.plugins.home.edit', absolute: false)];
+            }
         }
 
         if ($request->user()?->can('audit.view')) {
@@ -64,5 +69,14 @@ class HandleInertiaRequests extends Middleware
                 'package_report' => $request->hasSession() ? $request->session()->get('package_report') : null,
             ],
         ];
+    }
+
+    /** Same construction as PluginController::homeResolver(), so both screens agree on the active home plugin. */
+    private function homeResolver(): \App\Plugins\HomePageResolver
+    {
+        return new \App\Plugins\HomePageResolver(
+            new \App\Plugins\PluginPackageVerifier((array) config('psd.plugin_publishers', []), (array) config('psd.plugin_package')),
+            (string) config('psd.plugins_path', base_path('plugins')),
+        );
     }
 }
