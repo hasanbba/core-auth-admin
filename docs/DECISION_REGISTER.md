@@ -456,4 +456,15 @@ DEC-035 / EX-DEV-INT-04B. Owner-approved exception for the locked Composer insta
 - **Gate:** Gate G-09 (identity policy) is approved. CORE-01 depends on G-09, but starting CORE-01 still needs a separate explicit owner authorization naming its scope and paths.
 - **Not decided:** Retention periods for deactivated accounts and the purge procedure (OD-009, OD-010, OD-019) remain open.
 
-PRE-01 PARTIAL. PRE-02 BLOCKED (waived for PRE-03 only, see DEC-038). PRE-03 ACCEPTED (DEC-040). DES-02 ACCEPTED (DEC-042). PSD-010 BLOCKED and unauthorized. DEC-014 mandatory and pending. DB-A01–03 proposed.
+## DEC-043 — DES-03 protected authority decisions (input)
+
+- **Status:** Owner decisions on 2026-12-14, recorded as input to DES-03. This is not DES-03's formal acceptance and authorizes no implementation.
+- **Decided:**
+  - At least one active Super Admin must remain at all times.
+  - No delegation for now. Only a Super Admin grants roles.
+  - Role and permission management capabilities are protected. The exact list (for example roles.manage, users.manage and settings.manage) is confirmed in the catalogue during formal review.
+  - A revocation takes effect on the next request. Operations already running complete.
+  - Concurrent changes to the last Super Admin are serialized by a database lock, so only one change succeeds.
+- **Code gap (verified 2026-12-14):** The last-Super-Admin check in UserController counts active administrators and then changes state, with no lock. Two concurrent requests can both pass the check. The protected flag is set only on the super_admin role; all seeded permissions have protected_flag = 0. Both gaps must be fixed in a later implementation task that needs separate owner authorization.
+- **Not decided:** DES-03 formal acceptance by the owner, and the exact final capability catalogue.
+PRE-01 PARTIAL. PRE-02 BLOCKED (waived for PRE-03 only, see DEC-038). PRE-03 ACCEPTED (DEC-040). DES-02 ACCEPTED (DEC-042). DES-03 input recorded (DEC-043), formal acceptance pending. PSD-010 BLOCKED and unauthorized. DEC-014 mandatory and pending. DB-A01–03 proposed.
