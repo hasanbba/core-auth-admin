@@ -11,6 +11,7 @@ const administrationGroup = {
         { id: 'roles', label: 'Roles', href: '/admin/roles', icon: 'users' },
         { id: 'audit', label: 'Audit log', href: '/admin/audit', icon: 'audit' },
         { id: 'settings', label: 'Settings', href: '/admin/settings', icon: 'settings' },
+        { id: 'health', label: 'System health', href: '/admin/health', icon: 'settings' },
         { id: 'plugins', label: 'Plugins', href: '/admin/plugins', icon: 'plugins' },
         { id: 'plugin-home-name', label: 'Home page name', href: '/admin/plugins/home', icon: 'plugins' },
     ],

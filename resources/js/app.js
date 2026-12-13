@@ -18,6 +18,7 @@ import AuditIndex from './Pages/Admin/Audit/Index.vue';
 import AccountPassword from './Pages/Account/Password.vue';
 import AccountProfile from './Pages/Account/Profile.vue';
 import SettingsIndex from './Pages/Admin/Settings/Index.vue';
+import HealthIndex from './Pages/Admin/Health/Index.vue';
 import PluginsIndex from './Pages/Admin/Plugins/Index.vue';
 import PluginHomeName from './Pages/Admin/Plugins/HomeName.vue';
 import RolesIndex from './Pages/Admin/Roles/Index.vue';
@@ -39,6 +40,7 @@ const pages = new Map([
     ['Account/Password', AccountPassword],
     ['Account/Profile', AccountProfile],
     ['Admin/Settings/Index', SettingsIndex],
+    ['Admin/Health/Index', HealthIndex],
     ['Admin/Plugins/Index', PluginsIndex],
     ['Admin/Plugins/HomeName', PluginHomeName],
     ['Admin/Roles/Index', RolesIndex],

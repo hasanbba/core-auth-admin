@@ -24,6 +24,7 @@ class HandleInertiaRequests extends Middleware
 
         if ($request->user()?->can('settings.view')) {
             $navigation[] = ['label' => 'Settings', 'href' => route('admin.settings.index', absolute: false)];
+            $navigation[] = ['label' => 'System health', 'href' => route('admin.health.index', absolute: false)];
         }
 
         if ($request->user()?->can('plugins.view')) {

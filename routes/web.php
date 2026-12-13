@@ -4,6 +4,7 @@ use App\Http\Controllers\Account\AvatarController;
 use App\Http\Controllers\Account\PasswordController;
 use App\Http\Controllers\Account\ProfileController;
 use App\Http\Controllers\Admin\AuditController;
+use App\Http\Controllers\Admin\HealthController;
 use App\Http\Controllers\Admin\BrandingController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\PluginController;
@@ -71,6 +72,10 @@ Route::middleware(['auth', EnforcePasswordChange::class, HandleInertiaRequests::
 
     Route::get('/admin/settings', [SettingsController::class, 'index'])
         ->middleware('can:settings.view')->name('admin.settings.index');
+
+    // Read-only; see HealthController. Guarded by the same permission as the settings screen.
+    Route::get('/admin/health', [HealthController::class, 'index'])
+        ->middleware('can:settings.view')->name('admin.health.index');
     Route::patch('/admin/settings', [SettingsController::class, 'update'])
         ->middleware('can:settings.manage')->name('admin.settings.update');
 
