@@ -26,7 +26,7 @@ Each section is one independently authorized leaf task. Exact executable file sc
 | PSD-012 | Virtual Host and Database Configuration | C | Runtime boundary | Foundation | Implementation | BLOCKED |
 | PSD-013 | Vue, Inertia and Bootstrap Foundation | C | Frontend foundation | Foundation | Implementation | ACCEPTED WITHIN PRIVATE DEVELOPMENT SCOPE |
 | DES-01 | Approve Core physical database design | D | Physical schema | Foundation | Decision | BLOCKED |
-| DES-02 | Resolve identity and authentication policies | D | Identity policy | Foundation | Decision | BLOCKED |
+| DES-02 | Resolve identity and authentication policies | D | Identity policy | Foundation | Decision | ACCEPTED (OWNER, 2026-12-14) |
 | DES-03 | Approve protected capability and delegation catalogue | D | Protected authority | Foundation | Decision | BLOCKED |
 | SEC-01 | Refine threat and requirement control evidence | D | Threat specification | Foundation | Correction | BLOCKED |
 | DB-01 | Implement reproducible Core migrations | D | Core migrations | Foundation | Implementation | ACCEPTED WITHIN PRIVATE DEVELOPMENT SCOPE |
@@ -544,7 +544,7 @@ The owner accepted CORE-DES-01 delivery and the physical subset in principle on 
 - **Failure and rollback:** Stop, preserve evidence and hold affected use. Restore only under approved procedure with actual state verified.
 - **Documentation obligations:** Update authorized task/gate references and evidence, keep unresolved policy and skipped checks explicit.
 - **Authorization:** Separate explicit future owner authorization, including exact effect and target. No roadmap approval authorizes execution.
-- **Current status and blockers:** BLOCKED; unaccepted predecessors and applicable gates
+- **Current status and blockers:** ACCEPTED by the Project Owner on 2026-12-14 (DEC-042). Gate G-09 is approved; CORE-01 still needs its own authorization.
 - **Completion:** Authorized scope fulfilled; evidence and diff reviewable; owner accepts separately.
 
 ## DES-03 — Approve protected capability and delegation catalogue

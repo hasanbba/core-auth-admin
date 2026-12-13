@@ -448,4 +448,12 @@ DEC-035 / EX-DEV-INT-04B. Owner-approved exception for the locked Composer insta
   - MFA, when introduced, uses a TOTP authenticator app with single-use backup codes.
 - **Not decided:** Formal acceptance of DES-02 by the owner, and the exact MFA enrolment and recovery flow, which belongs to a later implementation phase.
 
-PRE-01 PARTIAL. PRE-02 BLOCKED (waived for PRE-03 only, see DEC-038). PRE-03 ACCEPTED (DEC-040). DES-02 input recorded (DEC-041), formal acceptance pending. PSD-010 BLOCKED and unauthorized. DEC-014 mandatory and pending. DB-A01–03 proposed.
+## DEC-042 — DES-02 identity and authentication policy accepted
+
+- **Status:** Accepted by the Project Owner on 2026-12-14. Governance record; it authorizes no implementation.
+- **Decision:** DES-02 is accepted on the basis of DEC-041 and the follow-up decisions, together with the addition below.
+- **Addition:** Identifiers (email and username) of deactivated accounts stay reserved. Only an administrator can release them. A released identifier is not reassigned automatically.
+- **Gate:** Gate G-09 (identity policy) is approved. CORE-01 depends on G-09, but starting CORE-01 still needs a separate explicit owner authorization naming its scope and paths.
+- **Not decided:** Retention periods for deactivated accounts and the purge procedure (OD-009, OD-010, OD-019) remain open.
+
+PRE-01 PARTIAL. PRE-02 BLOCKED (waived for PRE-03 only, see DEC-038). PRE-03 ACCEPTED (DEC-040). DES-02 ACCEPTED (DEC-042). PSD-010 BLOCKED and unauthorized. DEC-014 mandatory and pending. DB-A01–03 proposed.
