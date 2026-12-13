@@ -495,4 +495,13 @@ DEC-035 / EX-DEV-INT-04B. Owner-approved exception for the locked Composer insta
 - **What is not changed:** KI-010 (parent Apache document-root exposure, High) stays open. PRE-02 remains BLOCKED and is not accepted. Its own owner authorization and verification are still required.
 - **Consequences:** PRE-02's hard predecessor condition is treated as satisfied only in this partial form. DES-01, PSD-012 and PRE-02 still need their own decisions and evidence.
 
-PRE-01 ACCEPTED AS PARTIAL (DEC-047). PRE-02 BLOCKED (waived for PRE-03 only, see DEC-038). PRE-03 ACCEPTED (DEC-040). DES-02 ACCEPTED (DEC-042). DES-03 ACCEPTED (DEC-044); exact capability catalogue still open. PSD-010 ACCEPTED (DEC-046). DEC-014 mandatory and pending. DB-A01–03 proposed.
+## DEC-048 — PRE-02 interim Apache deny for the stale public copy applied
+
+- **Status:** Owner instruction on 2026-12-14. The change was applied and verified. The owner has not accepted PRE-02 or KI-010.
+- **Decision:** Option B from `docs/roadmap/pre-02-p01/PRE_02_DENY_POLICY_DESIGN.md` was applied as an interim control. A Directory deny for `C:/newserver/xampp2/htdocs/psd` was added through a separate include, and Apache was restarted by the owner from XAMPP Control Panel as Administrator.
+- **Scope limits:** Other htdocs applications are excluded, as the owner decided. Removal of the stale copy (Option A) is not decided.
+- **Evidence:** `docs/roadmap/pre-02-p01/PRE_02_OPTION_B_EVIDENCE.md`. The `/psd/` paths return 403; neighbouring paths return unchanged responses.
+- **Not verified:** the SSL default vhost on port 443, and any other host or alias.
+- **Consequences:** KI-010 stays open. PRE-02 stays BLOCKED pending owner acceptance of this evidence.
+
+PRE-01 ACCEPTED AS PARTIAL (DEC-047). PRE-02 BLOCKED (waived for PRE-03 only, see DEC-038); interim deny applied (DEC-048), awaiting acceptance. PRE-03 ACCEPTED (DEC-040). DES-02 ACCEPTED (DEC-042). DES-03 ACCEPTED (DEC-044); exact capability catalogue still open. PSD-010 ACCEPTED (DEC-046). DEC-014 mandatory and pending. DB-A01–03 proposed.
