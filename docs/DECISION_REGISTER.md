@@ -393,4 +393,11 @@ The owner-accepted DEV-LOCAL-02 private staging baseline records Laravel skeleto
 
 DEC-035 / EX-DEV-INT-04B. Owner-approved exception for the locked Composer install in the permanent private workspace only, with separate bounded execution authorization and the referenced DEV-SEC-01 controls. Expires at completion, failure or deadline. INT-P01 remains historical offline consolidation authority. The normative graph is unchanged.
 
+## DEC-036 — UI-02 bounded private acceptance
+
+- **Status:** Owner-confirmed on 2026-12-14 within private development scope. Governance record only; it authorizes no implementation.
+- **Decision:** The bounded private administration shell scope UI-02-P01 remains accepted. Acceptance evidence: commit `c8d8f7bb9dcab9984b35f2d6ff38458d2c89880e`, tree `ba25da9b27ab0539896deaa29b2e630487f476a2`, as recorded in [TASK_REGISTER](roadmap/TASK_REGISTER.md).
+- **Not decided:** Full UI-02 acceptance remains subject to V-CORE, which is mandatory and unsatisfied for authorization-aware navigation. Waiving V-CORE would require a separate, explicit owner decision.
+- **Consequences:** UI-03 is not started and keeps its existing prerequisites and authorization. The plugin frontend loading proof of concept and DEC-014 are unchanged. No deployment is authorized.
+
 PRE-01 PARTIAL. PRE-02 and PRE-03 BLOCKED. PSD-010 BLOCKED and unauthorized. DEC-014 mandatory and pending. DB-A01–03 proposed.

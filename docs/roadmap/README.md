@@ -104,7 +104,7 @@ Basis for Column A: code, routes, tests and the current task register as read on
 
 The authoritative private development workspace is C:\newserver\projects\psd. Run workspace-relative commands from this root. Both original trees remain preserved.
 
-DEV-INT-03 and DEV-INT-04A are closed. DEV-INT-04B-R4 and DEV-INIT-01-RECOVERY-01 are technically accepted. Operational Stage 2 formally closed at 16/16 on 2026-12-08T03:43:07Z. PSD-013 is formally accepted within private development scope on 2026-12-08T05:01:05Z, and PSD-013-CLOSE-01 is the authorized governance reconciliation and local checkpoint task. Stage 3 remains open. UI-01–03 remain pending under their existing prerequisites and authorization, the plugin frontend loading proof of concept is not completed, and DEC-014 remains mandatory and pending.
+DEV-INT-03 and DEV-INT-04A are closed. DEV-INT-04B-R4 and DEV-INIT-01-RECOVERY-01 are technically accepted. Operational Stage 2 formally closed at 16/16 on 2026-12-08T03:43:07Z. PSD-013 is formally accepted within private development scope on 2026-12-08T05:01:05Z, and PSD-013-CLOSE-01 is the authorized governance reconciliation and local checkpoint task. Stage 3 remains open. UI-01 and the bounded UI-02-P01 scope are accepted (UI-02 owner confirmation 2026-12-14); full UI-02 acceptance remains subject to V-CORE, and UI-03 remains pending under its existing prerequisites and authorization, the plugin frontend loading proof of concept is not completed, and DEC-014 remains mandatory and pending.
 
 ### PSD-013 private Core SPA foundation
 
