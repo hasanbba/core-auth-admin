@@ -85,6 +85,30 @@ return [
             ]) : [],
         ],
 
+        // Used only for schema changes: php artisan migrate --database=mariadb_migrate.
+        // The application runs as DB_USERNAME (DML only). This connection deliberately
+        // ignores DB_URL and has no fallback, so a missing migration credential fails
+        // instead of silently using the application account.
+        'mariadb_migrate' => [
+            'driver' => 'mariadb',
+            'host' => env('DB_HOST', '127.0.0.1'),
+            'port' => env('DB_PORT', '3306'),
+            'database' => env('DB_DATABASE', 'laravel'),
+            'username' => env('MIGRATION_DB_USERNAME'),
+            'password' => env('MIGRATION_DB_PASSWORD'),
+            'unix_socket' => env('DB_SOCKET', ''),
+            'charset' => env('DB_CHARSET', 'utf8mb4'),
+            'collation' => env('DB_COLLATION', 'utf8mb4_unicode_ci'),
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'strict' => true,
+            'timezone' => '+00:00',
+            'engine' => null,
+            'options' => extension_loaded('pdo_mysql') ? array_filter([
+                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+            ]) : [],
+        ],
+
         'pgsql' => [
             'driver' => 'pgsql',
             'url' => env('DB_URL'),
