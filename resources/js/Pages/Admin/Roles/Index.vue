@@ -32,6 +32,32 @@ const PER_PAGE_OPTIONS = [5, 10, 25, 50];
 const page = usePage();
 const inTrash = computed(() => props.filters.status === 'trash');
 
+/* ---- CSV import: preview is read-only on the server; Import applies the reviewed rows only. ---- */
+const importFile = ref(null);
+const importBusy = ref(false);
+const importReport = computed(() => page.props.flash?.role_import ?? null);
+
+function previewImport() {
+    const file = importFile.value?.files?.[0];
+
+    if (!file) {
+        return;
+    }
+
+    const data = new FormData();
+    data.append('file', file);
+
+    router.post('/admin/roles/import/preview', data, {
+        preserveScroll: true,
+        onStart: () => { importBusy.value = true; },
+        onFinish: () => { importBusy.value = false; },
+    });
+}
+
+function applyImport() {
+    router.post('/admin/roles/import', {}, { preserveScroll: true });
+}
+
 /* ---- Search, filters, sort and pages all go through the server. ---- */
 const search = ref(props.filters.q);
 let searchTimer = null;
@@ -276,6 +302,63 @@ function submitPurge() {
         <PsdStatCard label="Active roles" :value="stats.active ?? 0" hint="Roles that can be granted" icon="check" tone="violet" />
         <PsdStatCard label="Protected roles" :value="stats.protected ?? 0" hint="System roles that cannot be changed" icon="warning" tone="blue" />
         <PsdStatCard label="Trash" :value="stats.trash ?? 0" hint="Trashed, restorable" icon="trash" tone="green" />
+    </section>
+
+    <section class="psd-data-card mb-4" aria-label="Import roles from CSV">
+        <h2 class="h6 mb-1">Import roles from CSV</h2>
+        <p class="text-body-secondary small mb-3">
+            Header row: <code>role_key,status,permissions</code>. Separate permissions with semicolons, for example
+            <code>users.view;roles.manage</code>. Existing keys are skipped, never changed. Up to 100 rows, 512 KB.
+        </p>
+
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <input ref="importFile" type="file" accept=".csv,text/csv" class="form-control form-control-sm w-auto"
+                aria-label="Roles CSV file" :disabled="importBusy">
+            <button type="button" class="btn btn-sm btn-outline-primary" :disabled="importBusy" @click="previewImport">
+                <span v-if="importBusy" class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                <span>Preview</span>
+            </button>
+        </div>
+
+        <div v-if="importReport?.error" class="alert alert-danger mt-3 mb-0 small" role="alert">{{ importReport.error }}</div>
+
+        <div v-else-if="importReport" class="mt-3">
+            <p class="small mb-2">
+                <strong>{{ importReport.counts.create }}</strong> to create,
+                <strong>{{ importReport.counts.skip }}</strong> to skip,
+                <strong>{{ importReport.counts.error }}</strong> with errors.
+            </p>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-2">
+                    <caption class="visually-hidden">Preview of the CSV rows</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Line</th>
+                            <th scope="col">Role key</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Permissions</th>
+                            <th scope="col">Result</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="row in importReport.rows" :key="row.line">
+                            <td>{{ row.line }}</td>
+                            <td><code>{{ row.role_key }}</code></td>
+                            <td>{{ row.status }}</td>
+                            <td>{{ row.permissions.join(', ') || '—' }}</td>
+                            <td :class="row.result === 'error' ? 'text-danger' : (row.result === 'skip' ? 'text-warning' : 'text-success')">
+                                {{ row.message }}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <button v-if="importReport.counts.create > 0" type="button" class="btn btn-sm btn-primary"
+                @click="applyImport">
+                Import {{ importReport.counts.create }} role(s)
+            </button>
+            <p v-else class="small text-body-secondary mb-0">Nothing to import. Fix the errors and preview again.</p>
+        </div>
     </section>
 
     <section class="psd-data-card" aria-label="Role list">

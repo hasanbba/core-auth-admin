@@ -68,6 +68,8 @@ class HandleInertiaRequests extends Middleware
                 'status' => $request->hasSession() ? $request->session()->get('status') : null,
                 // Result of the last plugin package verification (see PluginController::verifyPackage).
                 'package_report' => $request->hasSession() ? $request->session()->get('package_report') : null,
+                // Result of the last roles CSV preview or import (see RoleController::importPreview).
+                'role_import' => $request->hasSession() ? $request->session()->get('role_import') : null,
             ],
         ];
     }

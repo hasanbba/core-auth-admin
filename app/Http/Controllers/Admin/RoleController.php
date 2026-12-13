@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\RoleAssignment;
+use App\Roles\RoleCsvImport;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -169,6 +170,57 @@ class RoleController extends Controller
             }
             fclose($out);
         }, 'roles.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /**
+     * Checks an uploaded roles CSV without writing anything. The rows that would be created are
+     * kept in the session, so Import applies exactly what the administrator reviewed.
+     */
+    public function importPreview(Request $request, RoleCsvImport $importer): RedirectResponse
+    {
+        $request->validate([
+            'file' => ['required', 'file', 'mimes:csv,txt', 'max:512'],
+        ], [
+            'file.max' => 'The file must be 512 KB or smaller.',
+            'file.mimes' => 'Choose a CSV file.',
+        ]);
+
+        $report = $importer->parse((string) file_get_contents($request->file('file')->getRealPath()));
+
+        if ($report['error'] !== null) {
+            $request->session()->forget('role_import_pending');
+
+            return back()->with('role_import', ['error' => $report['error']]);
+        }
+
+        $pending = array_values(array_filter($report['rows'], fn (array $row) => $row['result'] === 'create'));
+        $request->session()->put('role_import_pending', $pending);
+
+        return back()->with('role_import', [
+            'error' => null,
+            'rows' => $report['rows'],
+            'counts' => [
+                'create' => count($pending),
+                'skip' => count(array_filter($report['rows'], fn (array $row) => $row['result'] === 'skip')),
+                'error' => count(array_filter($report['rows'], fn (array $row) => $row['result'] === 'error')),
+            ],
+        ]);
+    }
+
+    /** Applies the rows reviewed in the last preview. A preview is used once, then discarded. */
+    public function importApply(Request $request, RoleCsvImport $importer): RedirectResponse
+    {
+        $pending = $request->session()->pull('role_import_pending', []);
+
+        if ($pending === []) {
+            return redirect('/admin/roles')->with('role_import', [
+                'error' => 'Nothing to import. Preview a CSV file first.',
+            ]);
+        }
+
+        $result = $importer->apply($pending, $request->user(), $this->audit);
+
+        return redirect('/admin/roles')->with('status', 'Imported '.$result['created'].' role(s); skipped '.$result['skipped'].' existing.');
     }
 
     /** Prefixes values that spreadsheet programs would read as formulas. */

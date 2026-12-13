@@ -97,6 +97,9 @@ Route::middleware(['auth', EnforcePasswordChange::class, HandleInertiaRequests::
         Route::get('/{role}',[\App\Http\Controllers\Admin\RoleController::class, 'edit'])->name('edit');
         Route::patch('/{role}', [\App\Http\Controllers\Admin\RoleController::class, 'update'])->name('update');
         Route::post('/bulk-status', [\App\Http\Controllers\Admin\RoleController::class, 'bulkStatus'])->name('bulk-status');
+        // Import routes are declared before {role} so "import" is not read as a role id.
+        Route::post('/import/preview', [\App\Http\Controllers\Admin\RoleController::class, 'importPreview'])->name('import.preview');
+        Route::post('/import', [\App\Http\Controllers\Admin\RoleController::class, 'importApply'])->name('import.apply');
         // Purge targets trashed roles, which implicit binding would otherwise hide.
         Route::delete('/{role}/purge', [\App\Http\Controllers\Admin\RoleController::class, 'purge'])
             ->withTrashed()->name('purge');
