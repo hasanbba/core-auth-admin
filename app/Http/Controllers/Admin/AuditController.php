@@ -12,9 +12,17 @@ use Inertia\Response;
 
 class AuditController extends Controller
 {
+    /** Page sizes offered in the UI; any other requested value falls back to the default. */
+    private const PER_PAGE_OPTIONS = [5, 10, 25, 50];
+
+    private const DEFAULT_PER_PAGE = 10;
+
     public function index(Request $request): Response
     {
         $event = trim((string) $request->query('event', ''));
+
+        $perPage = (int) $request->query('per_page', self::DEFAULT_PER_PAGE);
+        $perPage = in_array($perPage, self::PER_PAGE_OPTIONS, true) ? $perPage : self::DEFAULT_PER_PAGE;
 
         $query = AuditEvent::query()->orderByDesc('id');
 
@@ -22,7 +30,7 @@ class AuditController extends Controller
             $query->where('event_key', $event);
         }
 
-        $page = $query->paginate(25)->withQueryString();
+        $page = $query->paginate($perPage)->withQueryString();
 
         $actorIds = collect($page->items())->pluck('actor_user_id')->filter()->unique()->values();
 
@@ -46,10 +54,15 @@ class AuditController extends Controller
             'title' => 'Audit log',
             'events' => $events,
             'stats' => $this->outcomeStats(),
-            'filter' => ['event' => $event],
+            'filter' => ['event' => $event, 'per_page' => $perPage],
             'eventKeys' => AuditEvent::query()->distinct()->orderBy('event_key')->pluck('event_key'),
-            'prevUrl' => $page->previousPageUrl(),
-            'nextUrl' => $page->nextPageUrl(),
+            'pagination' => [
+                'current' => $page->currentPage(),
+                'last' => $page->lastPage(),
+                'total' => $page->total(),
+                'from' => $page->firstItem() ?? 0,
+                'to' => $page->lastItem() ?? 0,
+            ],
         ]);
     }
 
