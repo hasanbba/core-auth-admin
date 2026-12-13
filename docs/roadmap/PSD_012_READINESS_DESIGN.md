@@ -86,12 +86,14 @@ Separate accounts for separate purposes, least privilege each:
 - **Acceptance:** verification plan above passes, with actual results recorded.
 - **Rollback:** restore the backed-up files, remove the new include, restore the hosts file, then run `httpd -t` and restart under the same approval.
 
-## 9. Open owner decisions
+## 9. Owner decisions (2026-12-14)
 
-1. Confirm the hostname `psd.test`, or choose another.
-2. Confirm whether a hosts file change is acceptable for local development.
-3. Confirm which database accounts are used for runtime, migrations and tests, and whether any new account is needed.
-4. Confirm the restart window, since Apache restart also affects XAMPP Control Panel and neighbouring apps.
+1. **Hostname:** `psd.test`.
+2. **Hosts file:** a single entry `127.0.0.1 psd.test` is approved for local development.
+3. **Database accounts:** the existing `psd_app`, `psd_migrator` and `psd_test_runner` are used. No new account is created.
+4. **Apache restart:** the window is not yet set. The owner will state the time later.
+
+These decisions are input to PSD-012 execution. They do not authorize execution. Execution still needs a separate authorization that names the exact paths and the restart window.
 
 ## 10. What this design does not decide
 
