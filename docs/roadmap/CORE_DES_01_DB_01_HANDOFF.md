@@ -1,6 +1,6 @@
 # DB-01 conditional migration design handoff
 
-**DESIGN READY WITH EXPLICIT CONDITIONS for the proposed physical subset. DB-01 remains blocked.** Authoritative prerequisites are DES-01, DES-02, DES-03 and SEC-01. PSD-012 and PRE-03 remain unsatisfied. The task-local document exception has no migration authority. The R1 refinement section below controls disposable targets, privileges and readiness. The owner must separately approve the target, allowlist and execution.
+**DESIGN READY WITH EXPLICIT CONDITIONS for the proposed physical subset. DB-01 is accepted within private development scope on 2026-12-09, with the condition in DEC-057.** Authoritative prerequisites are DES-01, DES-02, DES-03 and SEC-01. PSD-012 is accepted within its verified scope (DEC-050) and PRE-03 is accepted (DEC-040). DES-01 task acceptance remains pending. The task-local document exception has no migration authority. The R1 refinement section below controls disposable targets, privileges and readiness. The owner must separately approve the target, allowlist and execution.
 
 ## Proposed schema and source boundaries
 
@@ -80,7 +80,7 @@ The accepted 15-table/71-column subset remains coherent. Assurance delta tables 
 
 Documentary applicability is complete as a reviewable proposal for 142 threats and 150 requirements. No material individual applicability records remain unreviewed in these ledgers. The legacy PARTIAL result is preserved in its own execution record. Independent review and owner acceptance are still required before SEC-01 is satisfied. DES-01 remains accepted in principle for the physical design only. DES-02 and DES-03 policy directions are accepted to the extent recorded in the owner decision register, with remaining formal design acceptance, custody, rotation, assurance DDL and runtime checks outstanding.
 
-DES-01, DES-02, DES-03 and SEC-01 remain formal DB-01 predecessors. PRE-03 and PSD-012 retain their actual status. A proposed later private execution exception, if any predecessor remains unsatisfied, requires separate explicit authorization. The documentary exception does not extend to implementation. Preserve exactly 15 tables and 71 columns. Twelve assurance tables are deferred outside DB-01. The R1 disposable A/B names, exact authenticated target checks, narrow migration/guard/fixture/recovery authorities, fresh/no-op and failure/restore verification and authorized cleanup remain prerequisites. No database operation has been approved. DB-01 remains blocked and unauthorized.
+DES-01, DES-02, DES-03 and SEC-01 remain formal DB-01 predecessors. PRE-03 and PSD-012 are accepted (DEC-040, DEC-050). DES-01 formal acceptance is still required (DEC-057). A proposed later private execution exception, if any predecessor remains unsatisfied, requires separate explicit authorization. The documentary exception does not extend to implementation. Preserve exactly 15 tables and 71 columns. Twelve assurance tables are deferred outside DB-01. The R1 disposable A/B names, exact authenticated target checks, narrow migration/guard/fixture/recovery authorities, fresh/no-op and failure/restore verification and authorized cleanup remain prerequisites. No database operation has been approved. DB-01 remains blocked and unauthorized.
 
 ## EX-DB-01-PRIVATE-01 actual execution disposition
 
