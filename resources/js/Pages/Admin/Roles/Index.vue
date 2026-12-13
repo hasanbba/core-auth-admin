@@ -377,7 +377,7 @@ function submitPurge() {
                             <input v-model="selected" type="checkbox" class="form-check-input" :value="role.id"
                                 :disabled="role.protected" :aria-label="`Select ${role.role_key}`">
                         </td>
-                        <td class="text-center text-body-secondary">{{ slOffset + index + 1 }}</td>
+                        <td class="text-center fw-bold">{{ slOffset + index + 1 }}</td>
                         <td>
                             <Link v-if="!role.trashed" :href="`/admin/roles/${role.id}`"><code>{{ role.role_key }}</code></Link>
                             <code v-else>{{ role.role_key }}</code>

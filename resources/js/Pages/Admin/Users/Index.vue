@@ -350,7 +350,7 @@ const columnList = [
                         <input v-model="selected" type="checkbox" class="form-check-input" :value="user.id"
                             :disabled="!canActOn(user)" :aria-label="`Select ${user.display_name}`">
                     </td>
-                    <td class="text-center text-body-secondary">{{ slOffset + index + 1 }}</td>
+                    <td class="text-center fw-bold">{{ slOffset + index + 1 }}</td>
                     <td>
                         <span class="psd-avatar" :class="avatarTone(user.id)" aria-hidden="true">{{ initials(user.display_name) }}</span>
                         <Link :href="`/admin/users/${user.id}`">{{ user.display_name }}</Link>

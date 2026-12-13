@@ -109,7 +109,7 @@ function contextEntries(json) {
                 </thead>
                 <tbody>
                     <tr v-for="(e, index) in events" :key="e.id">
-                        <td class="text-center text-body-secondary">{{ slOffset + index + 1 }}</td>
+                        <td class="text-center fw-bold">{{ slOffset + index + 1 }}</td>
                         <td class="text-nowrap psd-audit-time">{{ e.occurred_at }}</td>
                         <td class="psd-audit-actor">{{ e.actor }}</td>
                         <td><code class="psd-audit-event">{{ e.event_key }}</code></td>
