@@ -46,6 +46,16 @@ No `.env`, key or certificate file was found in the copy during inventory.
 - Deleting the backup is a separate, irreversible decision and is not part of this step.
 - Removing the now-unused deny block needs its own owner approval and restart.
 
+## Backup folder access restriction (2026-12-14)
+
+Requested by the owner after the move.
+
+- Before: inherited from `C:\newserver\backups`, which gave `BUILTIN\Users` read and `Authenticated Users` modify.
+- Action: inheritance removed, then explicit full control only for the owner account, `SYSTEM` and `BUILTIN\Administrators`, applied to all 200 items (folder, subfolders and files).
+- A first recursive attempt left the child file with an empty ACL, which would have blocked even the owner. It was corrected by an explicit per-item grant. No item has an empty ACL now.
+- Verified after the correction: 0 access entries for any other principal; the owner can read the file. The tree holds 180 files: 177 stale-copy files plus `manifest-before.txt`, `manifest-after.txt` and `psd.zip.sha256`.
+- Not verified: access by a separate standard user account. No such account was tested.
+
 ## Rollback
 
 Move `C:\newserver\backups\htdocs-psd-stale-20261214-045206\psd` back to `C:\newserver\xampp2\htdocs\psd`. The manifest in the same folder lists the expected contents.
