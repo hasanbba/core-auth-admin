@@ -534,4 +534,11 @@ DEC-035 / EX-DEV-INT-04B. Owner-approved exception for the locked Composer insta
 - **Not decided:** Removal of the now-unused deny block in `psd-deny.conf` (needs a restart and its own approval). Access restriction for the backup folder. Final deletion of the backup (irreversible, separate decision). The local 443 listener.
 - **Consequences:** Sensitive Laravel files may be placed under the project tree as long as they stay outside `public/`. Any future placement under the Apache document root still needs its own review.
 
-PRE-01 ACCEPTED AS PARTIAL (DEC-047). PRE-02 ACCEPTED as interim control (DEC-049). PSD-012 ACCEPTED within the verified scope (DEC-050). Stale copy moved to backup (DEC-051). KI-010 CLOSED (DEC-052). PRE-03 ACCEPTED (DEC-040). DES-02 ACCEPTED (DEC-042). DES-03 ACCEPTED (DEC-044); exact capability catalogue still open. PSD-010 ACCEPTED (DEC-046). DEC-014 mandatory and pending. DB-A01–03 proposed.
+## DEC-053 — Interim Apache deny removed
+
+- **Status:** Owner instruction on 2026-12-14. Applied and verified after an Apache restart by the owner.
+- **Decision:** The Include of `conf\extra\psd-deny.conf` was removed from `httpd.conf`. The file was moved to the backup folder. The reason was that the folder it protected (`htdocs\psd`) had been moved out of the served tree under DEC-051.
+- **Verification:** `psd.test` returns 200. The `/psd/` paths on 127.0.0.1, localhost and HTTPS return 404. Neighbouring apps return 200. Evidence: `docs/roadmap/pre-02-p01/PRE_02_DENY_REMOVAL_EVIDENCE.md`.
+- **Consequences:** DEC-049 is superseded for the configuration. If `htdocs\psd` is ever recreated, it is public until a deny is reinstated from the backup. PRE-02 remains accepted under DEC-049 as recorded, and its scope is now served by DEC-051.
+
+PRE-01 ACCEPTED AS PARTIAL (DEC-047). PRE-02 ACCEPTED as interim control (DEC-049; interim deny removed under DEC-053). PSD-012 ACCEPTED within the verified scope (DEC-050). Stale copy moved to backup (DEC-051). KI-010 CLOSED (DEC-052). PRE-03 ACCEPTED (DEC-040). DES-02 ACCEPTED (DEC-042). DES-03 ACCEPTED (DEC-044); exact capability catalogue still open. PSD-010 ACCEPTED (DEC-046). DEC-014 mandatory and pending. DB-A01–03 proposed.
