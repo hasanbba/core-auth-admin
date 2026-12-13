@@ -48,9 +48,25 @@ The `httpd.conf` change is a single line, confirmed by diff against the backup. 
 
 `httpd -t`: Syntax OK.
 
+## HTTPS (port 443) check
+
+Read-only check on the same date. No configuration or service changed.
+
+- `mod_ssl` is loaded (`LoadModule ssl_module` in `httpd.conf`).
+- The running Apache process (PID 26256) listens on `0.0.0.0:443`, which means all network interfaces, not only loopback.
+- Status codes over HTTPS (`curl -k`, status only): `https://127.0.0.1/psd/AGENTS.md` 403, `https://127.0.0.1/psd/` 403, `https://127.0.0.1/dashboard/` 200.
+- The HTTPS deny therefore matches the HTTP result for localhost.
+
+Observations and open points:
+
+- The certificate was not validated (`-k`), so its validity was not checked.
+- Access from other machines on the LAN over 443 was not tested. The listener accepts connections on all interfaces.
+- The `_default_:443` vhost in `httpd-ssl.conf` was judged by status code only. Its `DocumentRoot` was not confirmed in a separate read.
+- Local development of PSD does not need HTTPS. Production is planned for cPanel shared hosting, where the host manages SSL. Keeping the 443 listener on this machine adds exposure without a use here. Disabling it would be a separate change to shared Apache configuration and needs its own owner approval and restart.
+
 ## Not verified
 
-- The SSL default vhost on port 443 (`httpd-ssl.conf`): the deny was not tested over HTTPS, and whether SSL is running was not verified.
+- Certificate validity and LAN access over 443 (see above).
 - Requests from other hosts or through other aliases.
 - Whether the deny covers any future sensitive file placed in `htdocs\psd`. That needs its own design decision.
 
