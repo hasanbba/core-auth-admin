@@ -407,4 +407,19 @@ DEC-035 / EX-DEV-INT-04B. Owner-approved exception for the locked Composer insta
 - **Scope of the DB-01 exception:** The task-local exception recorded for DB-01 does not accept these decisions for CORE-01 to CORE-05.
 - **Consequences:** CORE-01 to CORE-05, V-CORE, UI-03 and the dependent plugin and proof-of-concept tasks remain blocked. Formal review of DES-01/02/03 is a prerequisite before any of them can start.
 
-PRE-01 PARTIAL. PRE-02 and PRE-03 BLOCKED. PSD-010 BLOCKED and unauthorized. DEC-014 mandatory and pending. DB-A01–03 proposed.
+## DEC-038 — Documented predecessor exception for PRE-03 only
+
+- **Status:** Owner decision on 2026-12-14, with the risk stated below. Governance record only; it authorizes no implementation, server change or deployment.
+- **Decision:** The owner waives the unaccepted PRE-02 predecessor for PRE-03 (framework compatibility and staging plan) only. PRE-03 may be reviewed on this basis.
+- **What is not changed:** PRE-02 remains BLOCKED and is not accepted. KI-010 (parent Apache document-root exposure, High) remains open. The stale copy under `htdocs\psd` is unchanged.
+- **Accepted risk:** PRE-03's staging plan depends on the root-protection outcome that PRE-02 would have verified. Until PRE-02 is accepted, staging and any sensitive file placement must not depend on this exception.
+- **Consequences:** Accepting PRE-03 does not accept DES-02, DES-03, CORE-01 or any other dependent task. Each still needs its own explicit owner decision.
+
+## DEC-039 — Laravel 13.46.0 as the framework baseline
+
+- **Status:** Owner decision on 2026-12-14. Governance record only; it authorizes no implementation, server change or deployment.
+- **Decision:** Laravel framework 13.46.0 is the approved baseline for PSD. It supersedes the 13.45.0 record in PSD-013. Other baseline versions are listed in [PRE-03 staging plan](roadmap/PRE_03_STAGING_PLAN.md) section 1.
+- **Basis:** The 13.46.0 version is the one currently locked in `composer.lock`, after the security upgrade recorded in git history (laravel/framework and guzzlehttp/guzzle). `composer audit` reported no advisories at that time.
+- **Not decided:** PRE-03 acceptance, the staging plan's approval, and the Vite lock version remain open.
+
+PRE-01 PARTIAL. PRE-02 BLOCKED (waived for PRE-03 only, see DEC-038). PRE-03 BLOCKED pending owner review of the staging plan (DEC-039 baseline). PSD-010 BLOCKED and unauthorized. DEC-014 mandatory and pending. DB-A01–03 proposed.

@@ -107,6 +107,7 @@ Retained coverage limitations: no complete independent replay of historical runt
 - **Description:** PSD resides beneath XAMPP `htdocs`. A `psd.test` vhost pointing to `public` does not prove that `localhost/psd` cannot expose repository-root files.
 - **Impact:** `.env` or other non-public files could be at risk if served through a parent-root path or alias.
 - **Mitigation:** Approve a web-root protection plan before placing sensitive Laravel files in the project; do not create `.env` until protection is verified.
+- **Verified observation (2026-12-14):** A stale copy of repository material under `C:\newserver\xampp2\htdocs\psd` is reachable through the default Apache DocumentRoot. HEAD requests to `localhost/psd/AGENTS.md`, `/psd/docs/`, `/psd/psd.zip`, `/psd/CHANGELOG.md` and `/psd/undefined/` returned HTTP 200. The Apache access log for `/psd/` shows only local (127.0.0.1) requests in the retained window, including a 2026-12-06 request to a diagnostic PHP file that is no longer present. The active working project at `C:\newserver\projects\psd` was not found to be served by Apache. No `.env` or key file was found in `psd.zip` entry names. Owner decision pending on removing public access to the stale copy; no file was moved or deleted.
 - **Planned resolution stage:** Staged Laravel installation and local web configuration planning.
 
 ## KI-011 — Specific cPanel compatibility unverified
