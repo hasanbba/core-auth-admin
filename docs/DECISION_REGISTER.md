@@ -541,4 +541,11 @@ DEC-035 / EX-DEV-INT-04B. Owner-approved exception for the locked Composer insta
 - **Verification:** `psd.test` returns 200. The `/psd/` paths on 127.0.0.1, localhost and HTTPS return 404. Neighbouring apps return 200. Evidence: `docs/roadmap/pre-02-p01/PRE_02_DENY_REMOVAL_EVIDENCE.md`.
 - **Consequences:** DEC-049 is superseded for the configuration. If `htdocs\psd` is ever recreated, it is public until a deny is reinstated from the backup. PRE-02 remains accepted under DEC-049 as recorded, and its scope is now served by DEC-051.
 
-PRE-01 ACCEPTED AS PARTIAL (DEC-047). PRE-02 ACCEPTED as interim control (DEC-049; interim deny removed under DEC-053). PSD-012 ACCEPTED within the verified scope (DEC-050). Stale copy moved to backup (DEC-051). KI-010 CLOSED (DEC-052). PRE-03 ACCEPTED (DEC-040). DES-02 ACCEPTED (DEC-042). DES-03 ACCEPTED (DEC-044); exact capability catalogue still open. PSD-010 ACCEPTED (DEC-046). DEC-014 mandatory and pending. DB-A01–03 proposed.
+## DEC-054 — DES-01 physical design recommendations approved
+
+- **Status:** Owner decision on 2026-12-14, recorded in `docs/roadmap/CORE_DES_01_DECISION_REGISTER.md`. It is a design approval only. It authorizes no migration or database change.
+- **Decision:** The owner approved the recommended option for PHY-01, PHY-02, PHY-03, PHY-04, PHY-06 and MIG-01. The owner approved the deferral recommended for PHY-05 (session, revocation and MFA persistence deferred to a separate identity task).
+- **Not decided:** DES-01 task acceptance. The register still shows independent R1 review as pending. The DES-02 (ID-01–04), DES-03 (CAP-01–03) and SEC-01 rows in the same register also remain marked Pending, even though those tasks are accepted elsewhere. That mismatch needs its own reconciliation.
+- **Consequences:** MIG-01 still needs a separate owner authorization naming the schema, the migrator account and the rollback step before any run. DB-01 status is unchanged by this decision.
+
+PRE-01 ACCEPTED AS PARTIAL (DEC-047). PRE-02 ACCEPTED as interim control (DEC-049; interim deny removed under DEC-053). PSD-012 ACCEPTED within the verified scope (DEC-050). Stale copy moved to backup (DEC-051). KI-010 CLOSED (DEC-052). DES-01 physical design recommendations approved (DEC-054); DES-01 task acceptance pending. PRE-03 ACCEPTED (DEC-040). DES-02 ACCEPTED (DEC-042). DES-03 ACCEPTED (DEC-044); exact capability catalogue still open. PSD-010 ACCEPTED (DEC-046). DEC-014 mandatory and pending. DB-A01–03 proposed.
