@@ -49,6 +49,40 @@ class LoginTest extends TestCase
             ->assertSessionHas('status', 'You have been signed out.');
     }
 
+    public function test_legacy_bcrypt_hash_is_upgraded_to_argon2id_on_successful_sign_in(): void
+    {
+        $user = $this->makeUser('alice');
+        $this->storeLegacyBcryptHash($user, 'correct-horse-1');
+
+        $this->post('/login', ['login' => 'alice', 'password' => 'correct-horse-1'])
+            ->assertRedirect('/dashboard');
+
+        $this->assertAuthenticatedAs($user);
+
+        $stored = $user->fresh()->getAuthPassword();
+        $this->assertStringStartsWith('$argon2id$', $stored);
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('correct-horse-1', $stored));
+    }
+
+    public function test_failed_sign_in_leaves_a_legacy_bcrypt_hash_unchanged(): void
+    {
+        $user = $this->makeUser('alice');
+        $this->storeLegacyBcryptHash($user, 'correct-horse-1');
+
+        $this->post('/login', ['login' => 'alice', 'password' => 'wrong-password'])
+            ->assertSessionHasErrors('login');
+
+        $this->assertGuest();
+        $this->assertStringStartsWith('$2y$', $user->fresh()->getAuthPassword());
+    }
+
+    private function storeLegacyBcryptHash(User $user, string $password): void
+    {
+        \App\Models\AccountPassword::query()
+            ->whereKey($user->id)
+            ->update(['password_hash' => password_hash($password, PASSWORD_BCRYPT)]);
+    }
+
     private function makeUser(string $username = 'alice', string $password = 'correct-horse-1'): User
     {
         /** @var User $user */

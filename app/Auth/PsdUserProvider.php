@@ -74,8 +74,32 @@ class PsdUserProvider implements UserProvider
         return Hash::check($plain, $hash);
     }
 
+    /**
+     * Upgrades a stored hash to the configured algorithm after a successful
+     * credential check (for example legacy bcrypt to Argon2id).
+     *
+     * Callers invoke this only after validateCredentials() succeeded, so the
+     * plaintext here is already proven correct. Only password_hash is updated;
+     * changed_at stays as it was because the password itself did not change.
+     */
     public function rehashPasswordIfRequired(Authenticatable $user, array $credentials, bool $force = false): void
     {
-        // Rehashing on login can be added when hashing policy changes.
+        if (! $user instanceof User) {
+            return;
+        }
+
+        $plain = (string) ($credentials['password'] ?? '');
+        $hash = $user->getAuthPassword();
+        $record = $user->password;
+
+        if ($plain === '' || $hash === null || $hash === '' || $record === null) {
+            return;
+        }
+
+        if (! $force && ! Hash::needsRehash($hash)) {
+            return;
+        }
+
+        $record->forceFill(['password_hash' => Hash::make($plain)])->save();
     }
 }
