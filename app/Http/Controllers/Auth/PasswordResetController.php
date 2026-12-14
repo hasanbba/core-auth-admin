@@ -30,7 +30,7 @@ use Inertia\Response;
 class PasswordResetController extends Controller
 {
     /** Lifetime of an emailed reset link. */
-    private const TOKEN_LIFETIME_MINUTES = 60;
+    private const TOKEN_LIFETIME_MINUTES = 30;
 
     /** Reset requests allowed from one address within the window. */
     private const MAX_REQUESTS_PER_ADDRESS = 5;

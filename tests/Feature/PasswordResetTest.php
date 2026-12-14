@@ -206,6 +206,19 @@ class PasswordResetTest extends TestCase
         $this->post('/login', ['login' => 'alice', 'password' => self::OLD_PASSWORD])->assertRedirect('/dashboard');
     }
 
+    public function test_a_new_reset_token_lasts_thirty_minutes(): void
+    {
+        $user = $this->makeUser('carol');
+        $this->requestTokenFor('carol@example.test');
+
+        $expiresAt = PasswordResetToken::query()->where('user_id', $user->id)->value('expires_at');
+
+        $this->assertTrue(
+            $expiresAt->between(now()->addMinutes(29), now()->addMinutes(31)),
+            'Reset token expiry must be about 30 minutes from issue (ID-04).',
+        );
+    }
+
     public function test_an_unknown_token_is_rejected(): void
     {
         $this->post('/reset-password', [

@@ -48,11 +48,11 @@ These items are listed so the owner sees what CORE-02 would verify rather than r
 - Self-registration and invitations (not adopted, DEC-041/042).
 - Session revocation epochs and cross-worker revocation (PHY-05, identity support work).
 
-## Owner decisions needed before execution
+## Owner decisions (answered 2026-12-15)
 
-- Confirm the session timeout: ID-03 records 120 minutes inactivity and no browser-close ending. Confirm that unlimited concurrent sessions remain the accepted rule.
-- Confirm the reset-token lifetime: ID-04 records 30 minutes. Confirm that the current code value is to be aligned to it, if it differs.
-- Confirm the throttling thresholds: the current values are defined in code and are not recorded in the register. Confirm them or set the values to be used.
+- Session: 120 minutes inactivity as in ID-03; unlimited concurrent sessions. No change.
+- Reset token lifetime: 30 minutes, as in ID-04. Code changed from 60 to 30 minutes (`PasswordResetController::TOKEN_LIFETIME_MINUTES`); test `test_a_new_reset_token_lasts_thirty_minutes` added.
+- Login throttling: keep the current code values (5 attempts per account, 30 per address, 15-minute lockout). Reset request limit (5 per address per 15 minutes) unchanged.
 
 ## Validation cases (proposed)
 
