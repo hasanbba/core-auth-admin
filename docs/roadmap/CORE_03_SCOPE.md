@@ -1,6 +1,6 @@
 # CORE-03 scope proposal: roles, permissions and assignment-bound scopes
 
-Status: proposed for owner review on 2026-12-15. No implementation, test or acceptance is recorded by this document. The task remains BLOCKED in the [task register](TASK_REGISTER.md) until its predecessors and the owner decide.
+Status: scope approved by the owner on 2026-12-15 (scope only). Implementation is not authorized, and no implementation, test or acceptance is recorded by this document. The task remains BLOCKED in the [task register](TASK_REGISTER.md) until gate G-10 and the owner's acceptance.
 
 ## Authority and gates
 
