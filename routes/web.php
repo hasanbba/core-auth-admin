@@ -160,6 +160,8 @@ Route::middleware(['auth', EnforcePasswordChange::class, HandleInertiaRequests::
 
         Route::middleware('can:core.user.status.manage')->group(function (): void {
             Route::post('/bulk-status', [UserController::class, 'bulkStatus'])->name('bulk-status');
+            Route::post('/{user}/identifiers/release', [UserController::class, 'releaseIdentifiers'])
+                ->name('identifiers.release');
         });
 
         // Declared before {user} so "export" is not read as a user id.

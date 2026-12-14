@@ -111,6 +111,46 @@ class UserController extends Controller
     }
 
     /**
+     * Releases the username and email claims of a deactivated account so that they can be
+     * claimed again. Only an administrator with core.user.status.manage can call this, and
+     * only for a deactivated account. The canonical value is kept as history; the reserved
+     * value is cleared, which the unique claim key allows for NULL.
+     */
+    public function releaseIdentifiers(Request $request, User $user): RedirectResponse
+    {
+        $actor = $request->user();
+
+        $released = AuthorizationGuard::transaction(function () use ($actor, $user): int {
+            AuthorizationGuard::lockAndBump();
+
+            $locked = User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
+
+            if ($locked->status !== User::STATUS_DEACTIVATED) {
+                throw ValidationException::withMessages([
+                    'user' => 'Only a deactivated account can release its username and email.',
+                ]);
+            }
+
+            $count = AccountIdentifier::query()
+                ->where('user_id', $locked->id)
+                ->where('status', AccountIdentifier::STATUS_ACTIVE)
+                ->update([
+                    'status' => AccountIdentifier::STATUS_RELEASED,
+                    'reserved_value' => null,
+                    'released_at' => now(),
+                ]);
+
+            $this->audit->record($actor, 'identifier.released', 'user:'.$locked->id, context: [
+                'released' => $count,
+            ]);
+
+            return $count;
+        });
+
+        return back()->with('status', $released.' identifier(s) released.');
+    }
+
+    /**
      * Applies a bulk deactivation or restore in one transaction. The Super Admin
      * continuity check reads the locked set of active Super Admins, so concurrent
      * requests that would remove the last ones are serialized and one of them fails.
@@ -267,7 +307,7 @@ class UserController extends Controller
     {
         $data = $request->validate([
             'display_name' => ['required', 'string', 'max:160'],
-            'username' => ['required', 'string', 'min:3', 'max:64', 'regex:/^[A-Za-z0-9._-]+$/'],
+            'username' => ['required', 'string', 'min:3', 'max:32', 'regex:/^[A-Za-z0-9._-]+$/'],
             'email' => ['nullable', 'email', 'max:254'],
             'password' => [
                 'required',

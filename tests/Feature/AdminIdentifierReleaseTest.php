@@ -1,0 +1,126 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\AccountIdentifier;
+use App\Models\Role;
+use App\Models\RoleAssignment;
+use App\Models\User;
+use Database\Factories\UserFactory;
+use Database\Seeders\RbacSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Tests\TestCase;
+
+/**
+ * CORE-01 administrator release of a deactivated account's username and email (see
+ * docs/roadmap/CORE_01_SCOPE.md). Runs only on MariaDB or MySQL, like AdminFeatureTest.
+ */
+class AdminIdentifierReleaseTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        if (! in_array(getenv('DB_CONNECTION'), ['mariadb', 'mysql'], true)) {
+            $this->markTestSkipped('Requires a MariaDB/MySQL connection (see .env.psd-mariadb-test).');
+        }
+
+        parent::setUp();
+
+        $this->seed(RbacSeeder::class);
+    }
+
+    public function test_administrator_releases_a_deactivated_username_so_it_can_be_claimed_again(): void
+    {
+        $admin = $this->userWithRole('admin_rel', Role::SUPER_ADMIN);
+        $target = $this->userWithUsername('retired_user', 'Retired_User');
+        $target->update(['status' => User::STATUS_DEACTIVATED]);
+
+        $this->actingAs($admin)
+            ->post("/admin/users/{$target->id}/identifiers/release")
+            ->assertRedirect();
+
+        $row = DB::table('account_identifiers')->where('user_id', $target->id)->first();
+        $this->assertSame(AccountIdentifier::STATUS_RELEASED, $row->status);
+        $this->assertNull($row->reserved_value);
+        $this->assertNotNull($row->released_at);
+        $this->assertSame('retired_user', $row->canonical_value);
+
+        $other = User::factory()->create();
+        DB::table('account_identifiers')->insert([
+            'user_id' => $other->id,
+            'kind' => AccountIdentifier::KIND_USERNAME,
+            'display_value' => 'Retired_User',
+            'canonical_value' => 'retired_user',
+            'reserved_value' => 'retired_user',
+            'status' => AccountIdentifier::STATUS_ACTIVE,
+        ]);
+
+        $this->assertSame(1, DB::table('account_identifiers')->where('user_id', $other->id)->count());
+        $this->assertDatabaseHas('audit_events', ['event_key' => 'identifier.released', 'actor_user_id' => $admin->id]);
+    }
+
+    public function test_an_active_account_cannot_have_its_identifiers_released(): void
+    {
+        $admin = $this->userWithRole('admin_active', Role::SUPER_ADMIN);
+        $active = $this->userWithUsername('still_active', 'Still_Active');
+
+        $this->actingAs($admin)
+            ->post("/admin/users/{$active->id}/identifiers/release")
+            ->assertSessionHasErrors('user');
+
+        $this->assertSame(
+            AccountIdentifier::STATUS_ACTIVE,
+            DB::table('account_identifiers')->where('user_id', $active->id)->value('status'),
+        );
+    }
+
+    public function test_user_without_status_permission_cannot_release_identifiers(): void
+    {
+        $plain = $this->userWithRole('plain_rel', null);
+        $target = $this->userWithUsername('target_rel', 'Target_Rel');
+        $target->update(['status' => User::STATUS_DEACTIVATED]);
+
+        $this->actingAs($plain)
+            ->post("/admin/users/{$target->id}/identifiers/release")
+            ->assertForbidden();
+
+        $this->assertSame(
+            AccountIdentifier::STATUS_ACTIVE,
+            DB::table('account_identifiers')->where('user_id', $target->id)->value('status'),
+        );
+    }
+
+    private function userWithRole(string $username, ?string $roleKey): User
+    {
+        /** @var User $user */
+        $user = UserFactory::new()->withCredentials($username, 'correct-horse-1')->create();
+
+        if ($roleKey !== null) {
+            $role = Role::query()->where('role_key', $roleKey)->firstOrFail();
+            $scope = \App\Models\ResourceScope::query()->firstOrFail();
+            RoleAssignment::query()->updateOrCreate(
+                ['user_id' => $user->id, 'role_id' => $role->id, 'scope_id' => $scope->id],
+                ['status' => RoleAssignment::STATUS_ACTIVE, 'changed_at' => now()],
+            );
+        }
+
+        return $user;
+    }
+
+    private function userWithUsername(string $login, string $display): User
+    {
+        $user = User::factory()->create();
+        DB::table('account_identifiers')->insert([
+            'user_id' => $user->id,
+            'kind' => AccountIdentifier::KIND_USERNAME,
+            'display_value' => $display,
+            'canonical_value' => mb_strtolower($login),
+            'reserved_value' => mb_strtolower($login),
+            'status' => AccountIdentifier::STATUS_ACTIVE,
+        ]);
+
+        return $user;
+    }
+}

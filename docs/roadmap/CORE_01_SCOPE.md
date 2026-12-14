@@ -46,8 +46,9 @@ These items are not accepted under CORE-01. They are listed so the owner can see
 
 - Existing tests cover duplicate username refusal (`AdminFeatureTest`), duplicate claim refusal by the database (`LoginTest`), retired identifiers cannot sign in (`LoginTest`), and email sign-in in any case (`LoginTest`).
 - New tests (`CoreIdentityLifecycleTest`, 2 tests passed on psd_test_db): a deactivated account keeps its active username claim, and another account cannot claim that username.
-- Gap: no administrator release path exists. `STATUS_RELEASED` and `released_at` are defined but no code sets them. `STATUS_RETIRED` is set only by tests.
-- Gap: username length mismatch against the draft above (64 in code, 32 in draft).
+- Gap (closed 2026-12-15): no administrator release path existed. Now `POST /admin/users/{user}/identifiers/release` (permission `core.user.status.manage`) releases a deactivated account's active claims: status `released`, `released_at` set, `reserved_value` cleared (the unique key allows NULL), canonical value kept, audited as `identifier.released`. An active account is refused. Covered by `AdminIdentifierReleaseTest` (3 tests). No user-interface control was added; the release is reachable through the route only.
+- Gap (closed 2026-12-15): username maximum changed from 64 to 32 characters on account creation (`UserController`), matching the draft answer. Existing accounts are not revalidated.
+- Note: `STATUS_RETIRED` is still set only by tests.
 - Not yet verified: projections omit the password hash and tokens, and non-administrators cannot change status or release identifiers.
 
 ## Validation cases (proposed)
