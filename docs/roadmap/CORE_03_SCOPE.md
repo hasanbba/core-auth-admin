@@ -90,6 +90,13 @@ Plugin keys (`plugins.view`, `plugins.manage`) are not protected in the current 
 - A delegation cannot grant permissions the delegator does not hold.
 - A required absent provider causes a safe refusal, not an allow.
 
+## Implementation evidence (2026-12-15, owner authorized implementation)
+
+- Over-grant denial added to `UserController`: `grantRole` and `revokeRole` now refuse unless the acting administrator holds every permission of the role (`assertActorHoldsRolePermissions`). Refusals are audited as `authority.denied` with reason `over_grant` or `over_revoke`. Before this change, a holder of `core.role.assign` alone could grant the protected Super Admin role, or revoke it from another administrator.
+- Tests in `tests/Feature/Core03RoleAuthorityTest.php` (6 tests): over-grant refused; grant of held permissions allowed; mixed role refused; over-revoke refused; no route for a direct permission grant (404); a revoked role is refused on the next request.
+- Full suite on `psd_test_db`: 221 of 221 pass (215 before, plus these 6).
+- Not covered and not implemented: `admin_delegations` has a table (migration 000011) but no model or code uses it, so guarded delegation is not implemented. The "required absent provider" rule has no provider concept in code, so no test exists for it. The cross-scope case is not tested because only one default scope exists. The stale-revocation test runs within one test process and does not use a second real browser session; the per-request check is in `Authorizer`.
+
 ## Acceptance
 
 Explicit owner acceptance after review. This scope does not accept any part of CORE-03 and does not unblock CORE-03, CORE-04, CORE-05 or V-CORE.

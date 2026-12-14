@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Audit\AuditRecorder;
 use App\Auth\PasswordPolicy;
 use App\Authorization\AuthorizationGuard;
+use App\Authorization\Authorizer;
 use App\Avatars\AvatarStorage;
 use App\Http\Controllers\Controller;
 use App\Models\AccountIdentifier;
@@ -30,6 +31,7 @@ class UserController extends Controller
     public function __construct(
         private readonly AuditRecorder $audit,
         private readonly PasswordPolicy $policy,
+        private readonly Authorizer $authorizer,
     ) {
     }
 
@@ -487,6 +489,8 @@ class UserController extends Controller
             ]);
         }
 
+        $this->assertActorHoldsRolePermissions($request, $user, $role, 'over_grant');
+
         $scope = $this->globalScope();
 
         $before = $this->policy->minimumFor($user);
@@ -547,6 +551,8 @@ class UserController extends Controller
             ]);
         }
 
+        $this->assertActorHoldsRolePermissions($request, $user, $role, 'over_revoke');
+
         AuthorizationGuard::transaction(function () use ($user, $role, $assignment): void {
             AuthorizationGuard::lockAndBump();
 
@@ -563,6 +569,38 @@ class UserController extends Controller
         ]);
 
         return back()->with('status', "Role '{$role->role_key}' revoked.");
+    }
+
+    /**
+     * Over-grant denial (CORE-03): an administrator may grant or revoke a role only when they hold
+     * every permission that role carries. This stops a role holder with core.role.assign from
+     * handing out, or stripping, authority they do not have, such as the protected Super Admin role.
+     * A refused attempt is audited as authority.denied with the reason.
+     *
+     * @param  'over_grant'|'over_revoke'  $reason
+     */
+    private function assertActorHoldsRolePermissions(Request $request, User $user, Role $role, string $reason): void
+    {
+        $actor = $request->user();
+
+        $missing = $role->permissions()
+            ->pluck('capability_key')
+            ->reject(fn (string $key): bool => $this->authorizer->can($actor, $key));
+
+        if ($missing->isEmpty()) {
+            return;
+        }
+
+        $this->audit->record($actor, 'authority.denied', 'user:'.$user->id, context: [
+            'role_key' => $role->role_key,
+            'reason' => $reason,
+        ]);
+
+        throw ValidationException::withMessages([
+            'role' => $reason === 'over_grant'
+                ? 'You cannot grant a role with permissions you do not hold.'
+                : 'You cannot revoke a role with permissions you do not hold.',
+        ]);
     }
 
     private function assertIdentifierFree(string $kind, string $canonical, string $field): void
