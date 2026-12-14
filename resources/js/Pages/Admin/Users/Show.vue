@@ -21,6 +21,9 @@ const props = defineProps({
 });
 
 const statusOptions = props.statuses.map((s) => ({ value: s, label: s }));
+// A deactivated account is restored from the Users list, not from this form, and the update
+// endpoint accepts only active or disabled. So the profile form is read-only while deactivated.
+const isDeactivated = computed(() => props.user.status === 'deactivated');
 const pageErrors = usePage().props.errors ?? {};
 
 const profile = useForm({
@@ -95,15 +98,15 @@ function releaseIdentifiers() {
                 <form novalidate class="psd-form" @submit.prevent="saveProfile">
                     <PsdField id="display_name" label="Display name" :error="profile.errors.display_name">
                         <template #default="slotProps">
-                            <PsdInput v-bind="slotProps" v-model="profile.display_name" :required="true" :disabled="!canManage || profile.processing" />
+                            <PsdInput v-bind="slotProps" v-model="profile.display_name" :required="true" :disabled="!canManage || isDeactivated || profile.processing" />
                         </template>
                     </PsdField>
                     <PsdField id="status" label="Status" :error="profile.errors.status">
                         <template #default="slotProps">
-                            <PsdSelect v-bind="slotProps" v-model="profile.status" :options="statusOptions" :disabled="!canManage || profile.processing" />
+                            <p v-if="isDeactivated" class="form-control-plaintext mb-0">deactivated (restore from the Users list)</p>
                         </template>
                     </PsdField>
-                    <PsdButton v-if="canManage" type="submit" :loading="profile.processing" loading-label="Saving">Save changes</PsdButton>
+                    <PsdButton v-if="canManage && !isDeactivated" type="submit" :loading="profile.processing" loading-label="Saving">Save changes</PsdButton>
                 </form>
             </section>
 
