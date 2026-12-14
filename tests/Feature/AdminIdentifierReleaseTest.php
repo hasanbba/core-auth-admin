@@ -112,6 +112,42 @@ class AdminIdentifierReleaseTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_user_page_does_not_expose_the_password_hash(): void
+    {
+        $admin = $this->userWithRole('admin_proj', Role::SUPER_ADMIN);
+        $target = $this->userWithUsername('proj_target', 'Proj_Target');
+        DB::table('account_passwords')->insert([
+            'user_id' => $target->id,
+            'password_hash' => 'secret-hash-marker-9f3c',
+            'changed_at' => now(),
+            'must_change' => 0,
+        ]);
+
+        $this->actingAs($admin)
+            ->get("/admin/users/{$target->id}")
+            ->assertOk()
+            ->assertDontSee('secret-hash-marker-9f3c')
+            ->assertDontSee('password_hash');
+    }
+
+    public function test_user_list_does_not_expose_the_password_hash(): void
+    {
+        $admin = $this->userWithRole('admin_list', Role::SUPER_ADMIN);
+        $target = $this->userWithUsername('list_target', 'List_Target');
+        DB::table('account_passwords')->insert([
+            'user_id' => $target->id,
+            'password_hash' => 'secret-hash-marker-list-7a1d',
+            'changed_at' => now(),
+            'must_change' => 0,
+        ]);
+
+        $this->actingAs($admin)
+            ->get('/admin/users')
+            ->assertOk()
+            ->assertDontSee('secret-hash-marker-list-7a1d')
+            ->assertDontSee('password_hash');
+    }
+
     private function userWithRole(string $username, ?string $roleKey): User
     {
         /** @var User $user */
