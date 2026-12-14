@@ -17,6 +17,7 @@ const props = defineProps({
     statuses: { type: Array, required: true },
     canManage: { type: Boolean, default: false },
     canManageRoles: { type: Boolean, default: false },
+    canReleaseIdentifiers: { type: Boolean, default: false },
 });
 
 const statusOptions = props.statuses.map((s) => ({ value: s, label: s }));
@@ -58,6 +59,15 @@ function grantRole() {
 
 function revokeRole(roleId) {
     router.delete(`/admin/users/${props.user.id}/roles/${roleId}`);
+}
+
+// Releasing is permanent for the old owner: the username and email can then be claimed by
+// another account. The confirmation makes that effect explicit before the request is sent.
+function releaseIdentifiers() {
+    if (!window.confirm('Release this account\'s username and email? Another account can then claim them. This cannot be undone.')) {
+        return;
+    }
+    router.post(`/admin/users/${props.user.id}/identifiers/release`, {}, { preserveScroll: true });
 }
 </script>
 
@@ -125,6 +135,9 @@ function revokeRole(roleId) {
                     </template>
                 </dl>
                 <p v-else class="text-body-secondary mb-0">None</p>
+                <div v-if="canReleaseIdentifiers && user.status === 'deactivated' && user.identifiers.length" class="mt-3">
+                    <PsdButton variant="outline-danger" @click="releaseIdentifiers">Release username and email</PsdButton>
+                </div>
             </section>
         </div>
 

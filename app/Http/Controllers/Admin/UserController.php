@@ -392,6 +392,7 @@ class UserController extends Controller
             'statuses' => [User::STATUS_ACTIVE, 'disabled'],
             'canManage' => $request->user()->can('core.user.update'),
             'canManageRoles' => $request->user()->can('core.role.assign'),
+            'canReleaseIdentifiers' => $request->user()->can('core.user.status.manage'),
             'minimumPassword' => $this->policy->minimumFor($user),
         ]);
     }
