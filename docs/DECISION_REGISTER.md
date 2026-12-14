@@ -639,4 +639,9 @@ PRE-01 ACCEPTED AS PARTIAL (DEC-047). PRE-02 ACCEPTED as interim control (DEC-04
 - **Condition conflict:** DEC-057 says no migration beyond accepted scope may proceed until DES-01 is formally accepted. The migrations above ran between 11 and 14 December, after DEC-057.
 - **Not verified in this review:** the PHY-01 counts (15 tables, 71 columns); the `authorization_guard` row-1 insert; lock contention (PHY-04); CHECK and ordered-index enforcement (PHY-03); portability.
 - **Owner decision:** record the deviations as documented; no rollback. DES-01 task acceptance remains open.
+- **Per-deviation decisions:** DES-01 stays open; each deviation is decided separately.
+  - `sessions`: approved as required for session management (login, revocation on password change, reset and account disable). This supersedes the PHY-05 deferral for this table only.
+  - `password_reset_tokens`: approved as required for the password reset flow (PasswordResetController). This supersedes the handoff deferral for this table only.
+  - `plugin_versions`: approved as required by the implemented plugin install and activation code (PluginInstaller, PluginActivator, PluginController). The PL-01 gate stays open; this approval does not accept PL-01. This supersedes the PHY-01 exclusion for this table only.
+  - The added columns remain undecided.
 - **Consequences:** DEC-057 stays in force. DES-01 cannot be accepted until the owner decides on these deviations. This review was carried out by the assistant and is not an independent R1 review.
