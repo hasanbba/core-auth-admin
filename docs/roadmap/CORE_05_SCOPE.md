@@ -47,10 +47,16 @@ Owner-attributable audit records with redaction, safe error responses, administr
 - Plugin write locks and plugin audit (PL-01).
 - SIEM or external log shipping.
 
+## Owner decisions (answered 2026-12-15)
+
+- Audit export: not in this release. Export is a later feature with its own scope.
+- Retention: no audit record is deleted until the owner sets a retention policy. No period is set by this document.
+- Outbound calls by default: only the necessary mail. No other outbound call is allowed by default.
+- DES-01 acceptance is not affected by this scope. It stays open until portability evidence exists for the owner's target engine.
+
 ## Open decisions for the owner
 
 - Owner decision (2026-12-15): if a context key is outside the allow-list, the whole event is rejected and nothing is stored. Silent dropping of keys is not used.
-- Whether an audit export is wanted at all. The register acceptance mentions "unauthorized export", but no export exists yet; if the owner wants one, it is a separate feature.
 - Whether CORE-05 starts only after CORE-04 is accepted (required by the register).
 
 ## Validation cases (proposed)
