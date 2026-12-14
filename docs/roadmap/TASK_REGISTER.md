@@ -34,7 +34,8 @@ Each section is one independently authorized leaf task. Exact executable file sc
 | CORE-02 | Implement authentication and session security | D | Authentication | Foundation | Implementation | ACCEPTED WITHIN PRIVATE DEVELOPMENT SCOPE (OWNER, 2026-12-15) |
 | CORE-03 | Implement roles, permissions and assignment-bound scopes | D | Authorization | Foundation | Implementation | ACCEPTED WITHIN PRIVATE DEVELOPMENT SCOPE (OWNER, 2026-12-15) |
 
-| CORE-04 | Implement Core Super Admin and client administration | D | Administration authority | Foundation | Implementation | BLOCKED |
+| CORE-04 | Implement Core Super Admin and client administration | D | Administration authority | Foundation | Implementation | SCOPE APPROVED (OWNER, 2026-12-15); implementation not authorized |
+
 | CORE-05 | Implement redacted audit and Core security boundaries | D | Audit and security | Foundation | Implementation | BLOCKED |
 | V-CORE | Verify Core security and concurrency | D | Core acceptance | Foundation | Validation | BLOCKED |
 | UI-01 | Specify shared administration component catalogue | E | UI contracts | Foundation | Design | ACCEPTED |
@@ -754,7 +755,7 @@ The owner formally accepted the DB-01 private Core physical migration implementa
 - **Failure and rollback:** Stop, preserve evidence and hold affected use. Restore only under approved procedure with actual state verified.
 - **Documentation obligations:** Update authorized task/gate references and evidence, keep unresolved policy and skipped checks explicit.
 - **Authorization:** Separate explicit future owner authorization, including exact effect and target. No roadmap approval authorizes execution.
-- **Current status and blockers:** BLOCKED; scope proposed (docs/roadmap/CORE_04_SCOPE.md, owner decisions recorded 2026-12-15). CORE-03 is now accepted within private development scope, so the owner may approve this scope; approval and implementation are not yet authorized.
+- **Current status and blockers:** SCOPE APPROVED (owner, 2026-12-15) as scope only: docs/roadmap/CORE_04_SCOPE.md. Hard predecessor CORE-03 is accepted within private development scope (2026-12-15). Implementation is not authorized and needs a separate owner authorization. Gate G-10 remains open; the task stays BLOCKED for acceptance until G-10 and the owner accept it.
 - **Completion:** Authorized scope fulfilled; evidence and diff reviewable; owner accepts separately.
 
 ## CORE-05 — Implement redacted audit and Core security boundaries

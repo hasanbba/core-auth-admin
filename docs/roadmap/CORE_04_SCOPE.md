@@ -1,6 +1,6 @@
 # CORE-04 scope proposal: Core Super Admin and client administration
 
-Status: proposed for owner review on 2026-12-15. No implementation, test or acceptance is recorded by this document. The task remains BLOCKED in the [task register](TASK_REGISTER.md) until its predecessor and the owner decide.
+Status: scope approved by the owner on 2026-12-15 (scope only). Implementation is not authorized, and no implementation, test or acceptance is recorded by this document. Hard predecessor CORE-03 is accepted within private development scope (2026-12-15). The task stays BLOCKED for acceptance until gate G-10 and the owner decide.
 
 ## Authority and gates
 
