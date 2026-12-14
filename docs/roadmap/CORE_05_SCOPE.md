@@ -1,6 +1,6 @@
 # CORE-05 scope proposal: redacted audit and Core security boundaries
 
-Status: proposed for owner review on 2026-12-15. No implementation, test or acceptance is recorded by this document. The task remains BLOCKED in the [task register](TASK_REGISTER.md) until its predecessor and the owner decide.
+Status: scope approved by the owner on 2026-12-15 (scope only). No implementation, test or acceptance is recorded by this document. Implementation needs a separate owner authorization. Predecessor CORE-04 is accepted within private development scope (2026-12-15). See the [task register](TASK_REGISTER.md).
 
 ## Authority and gates
 
