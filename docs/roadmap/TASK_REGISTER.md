@@ -30,7 +30,7 @@ Each section is one independently authorized leaf task. Exact executable file sc
 | DES-03 | Approve protected capability and delegation catalogue | D | Protected authority | Foundation | Decision | ACCEPTED (OWNER, 2026-12-14) |
 | SEC-01 | Refine threat and requirement control evidence | D | Threat specification | Foundation | Correction | BLOCKED |
 | DB-01 | Implement reproducible Core migrations | D | Core migrations | Foundation | Implementation | ACCEPTED WITHIN PRIVATE DEVELOPMENT SCOPE |
-| CORE-01 | Implement account identity and lifecycle | D | Identity | Foundation | Implementation | BLOCKED |
+| CORE-01 | Implement account identity and lifecycle | D | Identity | Foundation | Implementation | ACCEPTED WITHIN PRIVATE DEVELOPMENT SCOPE (OWNER, 2026-12-15) |
 | CORE-02 | Implement authentication and session security | D | Authentication | Foundation | Implementation | BLOCKED |
 | CORE-03 | Implement roles, permissions and assignment-bound scopes | D | Authorization | Foundation | Implementation | BLOCKED |
 | CORE-04 | Implement Core Super Admin and client administration | D | Administration authority | Foundation | Implementation | BLOCKED |
@@ -666,7 +666,7 @@ The owner formally accepted the DB-01 private Core physical migration implementa
 - **Failure and rollback:** Stop, preserve evidence and hold affected use. Restore only under approved procedure with actual state verified.
 - **Documentation obligations:** Update authorized task/gate references and evidence, keep unresolved policy and skipped checks explicit.
 - **Authorization:** Separate explicit future owner authorization, including exact effect and target. No roadmap approval authorizes execution.
-- **Current status and blockers:** BLOCKED; unaccepted predecessors and applicable gates
+- **Current status and blockers:** ACCEPTED WITHIN PRIVATE DEVELOPMENT SCOPE by the owner on 2026-12-15, with the draft decisions confirmed (username 3 to 32 characters; release of a deactivated account's username and email by an administrator only, no time limit). Verified: duplicate and retained-claim tests, administrator release and its refusal for active accounts, password-hash projection tests, and a browser check on test account psd_ui_test (#7). Qualifications: no independent review; V-CORE remains unsatisfied; the username limit applies to new accounts only; no time-limited release. See docs/roadmap/CORE_01_SCOPE.md.
 - **Completion:** Authorized scope fulfilled; evidence and diff reviewable; owner accepts separately.
 
 ## CORE-02 — Implement authentication and session security

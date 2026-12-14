@@ -1,6 +1,6 @@
 # CORE-01 scope proposal: account identity and lifecycle
 
-Status: proposal for owner review (2026-12-15). This document authorizes no code, migration or database change. CORE-01 remains BLOCKED in the [task register](TASK_REGISTER.md) until the owner authorizes execution and accepts this scope.
+Status: accepted by the owner within private development scope on 2026-12-15, with the two draft decisions below confirmed. Execution and validation were carried out as recorded in the findings section; the [task register](TASK_REGISTER.md) holds the acceptance and its qualifications.
 
 ## Authority and gates
 
@@ -37,7 +37,7 @@ These items are not accepted under CORE-01. They are listed so the owner can see
 - Self-registration, invitations and public account flows (not adopted: DEC-041/042).
 - Plugin-owned user data.
 
-## Owner decisions (drafts, owner to accept)
+## Owner decisions (confirmed 2026-12-15)
 
 - Username length: draft 3 to 32 characters (ID-01 value). DEC-041 leaves the length undecided. Current code accepts 3 to 64 (`UserController`), so adopting 32 requires a validation change.
 - Reservation release: draft administrator-only, with no time limit and an audit record. ID-01 does not adopt the 90-day two-party release.
