@@ -255,7 +255,7 @@ class RoleController extends Controller
 
         $this->assertProtectedPermissionsAllowed(false, $selected);
 
-        $role = DB::transaction(function () use ($data, $selected): Role {
+        $role = AuthorizationGuard::transaction(function () use ($data, $selected): Role {
             AuthorizationGuard::lockAndBump();
 
             $role = Role::query()->create([
@@ -358,7 +358,7 @@ class RoleController extends Controller
 
         $this->assertManageCapabilityRemains($role, $data['status'], $selected);
 
-        DB::transaction(function () use ($role, $data, $selected): void {
+        AuthorizationGuard::transaction(function () use ($role, $data, $selected): void {
             AuthorizationGuard::lockAndBump();
 
             $role->update(['status' => $data['status']]);
@@ -426,7 +426,7 @@ class RoleController extends Controller
 
         $actor = $request->user();
 
-        DB::transaction(function () use ($eligible, $action, $actor): void {
+        AuthorizationGuard::transaction(function () use ($eligible, $action, $actor): void {
             AuthorizationGuard::lockAndBump();
 
             foreach ($eligible as $role) {
@@ -478,7 +478,7 @@ class RoleController extends Controller
 
         $key = $role->role_key;
 
-        DB::transaction(function () use ($role): void {
+        AuthorizationGuard::transaction(function () use ($role): void {
             AuthorizationGuard::lockAndBump();
 
             $role->permissions()->detach();

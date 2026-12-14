@@ -34,6 +34,15 @@ class Phy03ConstraintAndGuardContentionTest extends TestCase
         DB::table('account_passwords')->where('user_id', $user->id)->update(['must_change' => 2]);
     }
 
+    public function test_guarded_transaction_returns_the_callback_result_and_commits_the_bump(): void
+    {
+        $before = (int) DB::table('authorization_guard')->where('id', 1)->value('revision');
+
+        $result = AuthorizationGuard::transaction(fn () => AuthorizationGuard::lockAndBump());
+
+        $this->assertSame($before + 1, $result);
+    }
+
     public function test_second_connection_cannot_lock_the_guard_row_while_a_transaction_holds_it(): void
     {
         $this->assertGreaterThanOrEqual(1, DB::transactionLevel());

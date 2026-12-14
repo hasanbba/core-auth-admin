@@ -58,7 +58,7 @@ class PasswordController extends Controller
             ]);
         }
 
-        DB::transaction(function () use ($user, $data, $request): void {
+        AuthorizationGuard::transaction(function () use ($user, $data, $request): void {
             AuthorizationGuard::lockAndBump();
 
             $user->setPassword($data['password']);

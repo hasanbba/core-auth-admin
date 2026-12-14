@@ -119,7 +119,7 @@ class UserController extends Controller
      */
     private function applyBulkStatus(User $actor, array $ids, bool $deactivating): int
     {
-        return DB::transaction(function () use ($actor, $ids, $deactivating): int {
+        return AuthorizationGuard::transaction(function () use ($actor, $ids, $deactivating): int {
             AuthorizationGuard::lockAndBump();
 
             $users = User::query()->whereIn('id', $ids)->get();
@@ -370,7 +370,7 @@ class UserController extends Controller
         $before = ['display_name' => $user->display_name, 'status' => $user->status];
 
         // Disabling an active Super Admin goes through the same locked continuity check as bulk changes.
-        DB::transaction(function () use ($user, $data): void {
+        AuthorizationGuard::transaction(function () use ($user, $data): void {
             AuthorizationGuard::lockAndBump();
 
             if ($data['status'] !== User::STATUS_ACTIVE && $this->isActiveSuperAdmin($user)) {
@@ -412,7 +412,7 @@ class UserController extends Controller
 
         // The user must choose their own password at next sign-in, and every
         // existing session for the account is signed out.
-        DB::transaction(function () use ($user, $data): void {
+        AuthorizationGuard::transaction(function () use ($user, $data): void {
             AuthorizationGuard::lockAndBump();
 
             $user->setPassword($data['password'], mustChange: true);
@@ -450,7 +450,7 @@ class UserController extends Controller
 
         $before = $this->policy->minimumFor($user);
 
-        $guardRevision = DB::transaction(function () use ($user, $role, $scope): int {
+        $guardRevision = AuthorizationGuard::transaction(function () use ($user, $role, $scope): int {
             $revision = AuthorizationGuard::lockAndBump();
 
             RoleAssignment::query()->updateOrCreate(
@@ -506,7 +506,7 @@ class UserController extends Controller
             ]);
         }
 
-        DB::transaction(function () use ($user, $role, $assignment): void {
+        AuthorizationGuard::transaction(function () use ($user, $role, $assignment): void {
             AuthorizationGuard::lockAndBump();
 
             // Keep at least one active Super Admin so the system cannot be locked out.

@@ -17,6 +17,29 @@ final class AuthorizationGuard
     private const ROW_ID = 1;
 
     /**
+     * One attempt plus two retries for a deadlock or lock wait timeout (TX-02/03).
+     */
+    private const ATTEMPTS = 3;
+
+    /**
+     * Runs a security-bearing write as one transaction and retries the whole transaction on a
+     * deadlock or lock wait timeout. A retry rolls back everything the callback did, so the
+     * callback must not keep state outside the database that would survive a retry.
+     *
+     * Laravel retries only a top-level transaction. Inside an outer transaction the exception
+     * is rethrown, so callers must not nest this call.
+     *
+     * @template T
+     *
+     * @param  \Closure(): T  $callback
+     * @return T
+     */
+    public static function transaction(\Closure $callback): mixed
+    {
+        return DB::transaction($callback, self::ATTEMPTS);
+    }
+
+    /**
      * Locks the guard row, increments its revision, and returns the new revision.
      *
      * @throws RuntimeException when called outside a transaction or when the row is missing

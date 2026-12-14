@@ -133,7 +133,7 @@ class PasswordResetController extends Controller
             'password' => ['required', 'string', 'max:'.PasswordPolicy::MAXIMUM, 'confirmed'],
         ]);
 
-        $user = DB::transaction(function () use ($data): ?User {
+        $user = AuthorizationGuard::transaction(function () use ($data): ?User {
             $record = PasswordResetToken::query()
                 ->where('token_hash', PasswordResetToken::hashToken($data['token']))
                 ->lockForUpdate()

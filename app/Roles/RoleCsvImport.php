@@ -139,7 +139,10 @@ final class RoleCsvImport
         $created = 0;
         $skipped = 0;
 
-        DB::transaction(function () use ($pending, $actor, $audit, &$created, &$skipped): void {
+        AuthorizationGuard::transaction(function () use ($pending, $actor, $audit, &$created, &$skipped): void {
+            // A retry re-runs this closure, so the counters start again from zero for each attempt.
+            $created = 0;
+            $skipped = 0;
             AuthorizationGuard::lockAndBump();
 
             foreach ($pending as $row) {
