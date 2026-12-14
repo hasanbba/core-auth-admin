@@ -30,6 +30,12 @@ These items are listed so the owner sees what CORE-02 would verify rather than r
 - CSRF: Laravel's default web middleware applies; no explicit configuration or test in the repository verifies that a request without a valid token is refused.
 - Reset-token lifetime and throttling thresholds were not checked against ID-04 in this review.
 
+## Validation added (2026-12-15)
+
+- `Core02RequestSecurityTest` (3 tests, psd_test_db): `revokeSessions()` keeps only the given session and does not touch other users' sessions; without a keep identifier it removes all of the user's sessions; a state-changing request without a CSRF token returns 419. The CSRF test switches the environment to `local` for one request, because the framework skips request-forgery checks in unit tests.
+- Scope of the session test: the model method only. The HTTP paths that call it (self password change, administrator reset, password reset) are not yet tested end to end.
+- Full suite: 215 tests passed on psd_test_db.
+
 ## Proposed bounded scope
 
 1. Verify the sign-in negatives: a wrong password, an unknown account and a locked account produce the same generic message, and timing does not reveal account existence.
