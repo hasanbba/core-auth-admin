@@ -122,6 +122,47 @@ class Core03RoleAuthorityTest extends TestCase
         $this->actingAs($viewer)->get('/admin/users')->assertForbidden();
     }
 
+    public function test_a_role_with_active_users_cannot_be_disabled_by_the_single_update(): void
+    {
+        $admin = $this->userWithRole(Role::SUPER_ADMIN);
+        $viewerRole = $this->makeRole('viewer', ['core.user.read']);
+        $this->userWithRole($viewerRole);
+
+        $this->actingAs($admin)
+            ->patch("/admin/roles/{$viewerRole->id}", [
+                'status' => Role::STATUS_DISABLED,
+                'permissions' => $viewerRole->permissions()->pluck('permissions.id')->all(),
+            ])
+            ->assertSessionHasErrors(['status' => 'Remove users from this role before disabling it.']);
+
+        $this->assertSame(Role::STATUS_ACTIVE, $viewerRole->fresh()->status);
+    }
+
+    public function test_a_role_with_active_users_cannot_be_disabled_in_bulk(): void
+    {
+        $admin = $this->userWithRole(Role::SUPER_ADMIN);
+        $viewerRole = $this->makeRole('viewer', ['core.user.read']);
+        $this->userWithRole($viewerRole);
+
+        $this->actingAs($admin)
+            ->post('/admin/roles/bulk-status', ['ids' => [$viewerRole->id], 'action' => 'disable'])
+            ->assertSessionHasErrors(['ids' => 'Remove users from these roles before disabling them.']);
+
+        $this->assertSame(Role::STATUS_ACTIVE, $viewerRole->fresh()->status);
+    }
+
+    public function test_a_role_without_users_can_still_be_disabled(): void
+    {
+        $admin = $this->userWithRole(Role::SUPER_ADMIN);
+        $unused = $this->makeRole('unused', ['core.user.read']);
+
+        $this->actingAs($admin)
+            ->post('/admin/roles/bulk-status', ['ids' => [$unused->id], 'action' => 'disable'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(Role::STATUS_DISABLED, $unused->fresh()->status);
+    }
+
     /**
      * @param  list<string>  $capabilityKeys
      */

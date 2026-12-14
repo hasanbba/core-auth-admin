@@ -358,6 +358,12 @@ class RoleController extends Controller
 
         $this->assertManageCapabilityRemains($role, $data['status'], $selected);
 
+        // OD-006 (owner, 2026-12-15): an active role with active users cannot be disabled.
+        if ($data['status'] === Role::STATUS_DISABLED && $role->status === Role::STATUS_ACTIVE
+            && RoleAssignment::query()->where('role_id', $role->id)->where('status', RoleAssignment::STATUS_ACTIVE)->exists()) {
+            throw ValidationException::withMessages(['status' => 'Remove users from this role before disabling it.']);
+        }
+
         AuthorizationGuard::transaction(function () use ($role, $data, $selected): void {
             AuthorizationGuard::lockAndBump();
 
@@ -406,7 +412,8 @@ class RoleController extends Controller
             return back()->with('status', '0 role(s) updated.');
         }
 
-        if ($action === 'trash') {
+        // OD-006 (owner, 2026-12-15): a role with active users cannot be disabled or trashed.
+        if (in_array($action, ['disable', 'trash'], true)) {
             $assigned = RoleAssignment::query()
                 ->whereIn('role_id', $eligible->pluck('id'))
                 ->where('status', RoleAssignment::STATUS_ACTIVE)
@@ -415,7 +422,9 @@ class RoleController extends Controller
 
             if ($assigned->isNotEmpty()) {
                 throw ValidationException::withMessages([
-                    'ids' => 'Remove users from these roles before moving them to Trash.',
+                    'ids' => $action === 'disable'
+                        ? 'Remove users from these roles before disabling them.'
+                        : 'Remove users from these roles before moving them to Trash.',
                 ]);
             }
         }
