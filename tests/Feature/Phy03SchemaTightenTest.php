@@ -31,6 +31,26 @@ class Phy03SchemaTightenTest extends TestCase
         }
     }
 
+    public function test_roles_deleted_at_uses_microsecond_datetime(): void
+    {
+        $this->assertSame('datetime', DB::selectOne(
+            'SELECT DATA_TYPE AS t FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?',
+            ['roles', 'deleted_at'],
+        )->t);
+        $this->assertSame(6, (int) DB::selectOne(
+            'SELECT DATETIME_PRECISION AS p FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?',
+            ['roles', 'deleted_at'],
+        )->p);
+    }
+
+    public function test_session_activity_uses_a_64_bit_integer(): void
+    {
+        $this->assertSame('bigint', DB::selectOne(
+            'SELECT DATA_TYPE AS t FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?',
+            ['sessions', 'last_activity'],
+        )->t);
+    }
+
     public function test_session_identifier_uses_ascii_binary_collation(): void
     {
         $this->assertSame('ascii_bin', DB::selectOne(
