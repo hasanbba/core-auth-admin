@@ -1,6 +1,6 @@
 # CAP-01 implementation plan: move to the core.* capability catalogue
 
-- **Status:** Plan only. Not authorized for implementation.
+- **Status:** Phases 1 to 3 implemented (DEC-061). Phase 4 (CSV message) and the development-database rollback check (Phase 5) remain open.
 - **Decisions:** DEC-059 (catalogue identifiers accepted), DEC-060 (the three owner decisions below).
 - **Authority:** `docs/architecture/CORE_PROTECTED_CAPABILITIES_AND_DELEGATION_PROPOSAL.md`, section CAP-01.
 - **Audience:** Developers and reviewers of the PSD core.
