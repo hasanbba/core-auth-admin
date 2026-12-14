@@ -21,6 +21,14 @@ class Phy03SchemaTightenTest extends TestCase
         )->n);
     }
 
+    public function test_must_change_is_an_unsigned_tinyint(): void
+    {
+        $this->assertSame('tinyint(3) unsigned', DB::selectOne(
+            'SELECT COLUMN_TYPE AS t FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?',
+            ['account_passwords', 'must_change'],
+        )->t);
+    }
+
     public function test_password_reset_token_timestamps_use_microsecond_precision(): void
     {
         foreach (['expires_at', 'created_at'] as $column) {
