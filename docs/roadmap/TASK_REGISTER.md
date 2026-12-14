@@ -32,7 +32,8 @@ Each section is one independently authorized leaf task. Exact executable file sc
 | DB-01 | Implement reproducible Core migrations | D | Core migrations | Foundation | Implementation | ACCEPTED WITHIN PRIVATE DEVELOPMENT SCOPE |
 | CORE-01 | Implement account identity and lifecycle | D | Identity | Foundation | Implementation | ACCEPTED WITHIN PRIVATE DEVELOPMENT SCOPE (OWNER, 2026-12-15) |
 | CORE-02 | Implement authentication and session security | D | Authentication | Foundation | Implementation | ACCEPTED WITHIN PRIVATE DEVELOPMENT SCOPE (OWNER, 2026-12-15) |
-| CORE-03 | Implement roles, permissions and assignment-bound scopes | D | Authorization | Foundation | Implementation | BLOCKED |
+| CORE-03 | Implement roles, permissions and assignment-bound scopes | D | Authorization | Foundation | Implementation | ACCEPTED WITHIN PRIVATE DEVELOPMENT SCOPE (OWNER, 2026-12-15) |
+
 | CORE-04 | Implement Core Super Admin and client administration | D | Administration authority | Foundation | Implementation | BLOCKED |
 | CORE-05 | Implement redacted audit and Core security boundaries | D | Audit and security | Foundation | Implementation | BLOCKED |
 | V-CORE | Verify Core security and concurrency | D | Core acceptance | Foundation | Validation | BLOCKED |
@@ -724,7 +725,7 @@ The owner formally accepted the DB-01 private Core physical migration implementa
 - **Failure and rollback:** Stop, preserve evidence and hold affected use. Restore only under approved procedure with actual state verified.
 - **Documentation obligations:** Update authorized task/gate references and evidence, keep unresolved policy and skipped checks explicit.
 - **Authorization:** Separate explicit future owner authorization, including exact effect and target. No roadmap approval authorizes execution.
-- **Current status and blockers:** SCOPE APPROVED (owner, 2026-12-15) as scope only: docs/roadmap/CORE_03_SCOPE.md. Hard predecessors CORE-02 (accepted within private development scope, 2026-12-15) and DES-03 (protected catalogue recorded 2026-12-15) are met. Gate G-10 remains open; implementation is not authorized and needs a separate owner authorization. Status remains BLOCKED until G-10 and acceptance.
+- **Current status and blockers:** ACCEPTED WITHIN PRIVATE DEVELOPMENT SCOPE by the owner on 2026-12-15, with qualifications. Verified by tests: over-grant refused for grant and revoke (Core03RoleAuthorityTest, ControlModeTest); no direct permission route; a revoked role is denied on the next request within one test process; full suite 221 of 221 on psd_test_db. Qualifications: no independent review; V-CORE remains unsatisfied; guarded delegation (admin_delegations) is not implemented; the required-absent-provider rule has no provider concept and no test; cross-scope is untested (single default scope); stale revocation is not tested across real browser sessions. Gate G-10 is not recorded as satisfied by this acceptance and remains open for the owner decision. See docs/roadmap/CORE_03_SCOPE.md.
 - **Completion:** Authorized scope fulfilled; evidence and diff reviewable; owner accepts separately.
 
 ## CORE-04 — Implement Core Super Admin and client administration
@@ -753,7 +754,7 @@ The owner formally accepted the DB-01 private Core physical migration implementa
 - **Failure and rollback:** Stop, preserve evidence and hold affected use. Restore only under approved procedure with actual state verified.
 - **Documentation obligations:** Update authorized task/gate references and evidence, keep unresolved policy and skipped checks explicit.
 - **Authorization:** Separate explicit future owner authorization, including exact effect and target. No roadmap approval authorizes execution.
-- **Current status and blockers:** BLOCKED; scope proposed (docs/roadmap/CORE_04_SCOPE.md, owner decisions recorded 2026-12-15). Scope approval is deferred until CORE-03 is accepted.
+- **Current status and blockers:** BLOCKED; scope proposed (docs/roadmap/CORE_04_SCOPE.md, owner decisions recorded 2026-12-15). CORE-03 is now accepted within private development scope, so the owner may approve this scope; approval and implementation are not yet authorized.
 - **Completion:** Authorized scope fulfilled; evidence and diff reviewable; owner accepts separately.
 
 ## CORE-05 — Implement redacted audit and Core security boundaries
@@ -782,7 +783,7 @@ The owner formally accepted the DB-01 private Core physical migration implementa
 - **Failure and rollback:** Stop, preserve evidence and hold affected use. Restore only under approved procedure with actual state verified.
 - **Documentation obligations:** Update authorized task/gate references and evidence, keep unresolved policy and skipped checks explicit.
 - **Authorization:** Separate explicit future owner authorization, including exact effect and target. No roadmap approval authorizes execution.
-- **Current status and blockers:** BLOCKED; scope proposed (docs/roadmap/CORE_05_SCOPE.md, owner decisions recorded 2026-12-15). Scope approval is deferred until CORE-03 and CORE-04 are accepted.
+- **Current status and blockers:** BLOCKED; scope proposed (docs/roadmap/CORE_05_SCOPE.md, owner decisions recorded 2026-12-15). Waits for CORE-04 acceptance; CORE-03 is accepted within private development scope.
 - **Completion:** Authorized scope fulfilled; evidence and diff reviewable; owner accepts separately.
 
 ## V-CORE — Verify Core security and concurrency

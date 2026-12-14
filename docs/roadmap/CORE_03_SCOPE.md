@@ -1,6 +1,6 @@
 # CORE-03 scope proposal: roles, permissions and assignment-bound scopes
 
-Status: scope approved by the owner on 2026-12-15 (scope only). Implementation is not authorized, and no implementation, test or acceptance is recorded by this document. The task remains BLOCKED in the [task register](TASK_REGISTER.md) until gate G-10 and the owner's acceptance.
+Status: scope approved by the owner on 2026-12-15 (scope only). Implementation was authorized and completed on 2026-12-15 (see Implementation evidence). The owner accepted CORE-03 within private development scope on 2026-12-15, with the qualifications recorded in the [task register](TASK_REGISTER.md). Gate G-10 is not recorded as satisfied by this acceptance.
 
 ## Authority and gates
 
