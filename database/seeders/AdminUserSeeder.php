@@ -64,6 +64,7 @@ class AdminUserSeeder extends Seeder
                 'user_id' => $user->id,
                 'password_hash' => Hash::make($password),
                 'changed_at' => now(),
+                'must_change' => false,
             ]);
         });
 
