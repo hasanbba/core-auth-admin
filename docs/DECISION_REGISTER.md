@@ -589,4 +589,14 @@ PRE-01 ACCEPTED AS PARTIAL (DEC-047). PRE-02 ACCEPTED as interim control (DEC-04
   - Minimum length: 15 for every account, as the owner directed after the policy was accepted. The role-based 8/12/15 rule was removed from `app/Auth/PasswordPolicy.php`. Passwords set before this change may be shorter and keep working until changed.
 - **Not decided:** Benchmark results under load. The Argon2id parameters are accepted as proposed.
 
+## DEC-059 — CAP-01 capability catalogue identifiers accepted
+
+- **Status:** Accepted by the Project Owner on 2026-12-14 as the proposal in `docs/architecture/CORE_PROTECTED_CAPABILITIES_AND_DELEGATION_PROPOSAL.md` (section CAP-01, "Exact catalogue"). This record is the decision only; it authorizes no code or database change.
+- **Decision:** The `core.*` identifiers and the P (protected) and D (delegable) classification in that proposal form the authoritative catalogue.
+- **Current state (verified read-only on 2026-12-14):**
+  - The code still uses the eight earlier keys seeded by `database/seeders/RbacSeeder.php`: `users.view`, `users.manage`, `roles.manage`, `audit.view`, `settings.view`, `settings.manage`, `plugins.view`, `plugins.manage`.
+  - About 32 references in app, route and resource files, plus several tests, use those keys.
+- **Not decided:** The mapping from the eight earlier keys to the `core.*` identifiers is not in the proposal. The implementation task must define it and obtain owner approval before any rename, seed change or migration.
+- **Still open:** CAP-02 (R1 control modes) and CAP-03 (protected approval transaction) remain pending owner approval.
+
 PRE-01 ACCEPTED AS PARTIAL (DEC-047). PRE-02 ACCEPTED as interim control (DEC-049; interim deny removed under DEC-053). PSD-012 ACCEPTED within the verified scope (DEC-050). Stale copy moved to backup (DEC-051). KI-010 CLOSED (DEC-052). DES-01 physical design recommendations approved (DEC-054); DES-01 task acceptance pending. Register reconciliation findings recorded (DEC-055). DES-02 rows aligned to the accepted identity policy (DEC-056). DB-01 accepted with a condition on DES-01 (DEC-057). ID-02 password policy ACCEPTED (DEC-058); implementation gap open. PRE-03 ACCEPTED (DEC-040). DES-02 ACCEPTED (DEC-042). DES-03 ACCEPTED (DEC-044); exact capability catalogue still open. PSD-010 ACCEPTED (DEC-046). DEC-014 mandatory and pending. DB-A01–03 proposed.
