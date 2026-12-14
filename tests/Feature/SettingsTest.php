@@ -79,7 +79,7 @@ class SettingsTest extends TestCase
             ->assertInertia(fn ($page) => $page
                 ->component('Admin/Settings/Index')
                 ->where('canManage', true)
-                ->has('settings', 5)
+                ->has('settings', 6)
             );
     }
 

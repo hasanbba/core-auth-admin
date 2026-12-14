@@ -50,6 +50,18 @@ class SettingsSeeder extends Seeder
                     ],
                 ],
             ],
+            // Optional: blank clears the value, and a request that omits the field keeps the current value.
+            'site.contact_email' => [
+                'kind' => SettingDefinition::KIND_STRING,
+                'rules' => [
+                    'label' => 'Contact email',
+                    'help' => 'Where users are directed to reach the administrators. Leave blank if not used.',
+                    'default' => null,
+                    'max' => 190,
+                    'format' => 'email',
+                    'optional' => true,
+                ],
+            ],
             'site.logo' => [
                 'kind' => SettingDefinition::KIND_IMAGE,
                 'rules' => [

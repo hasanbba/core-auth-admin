@@ -42,10 +42,21 @@ class SettingsController extends Controller
         // Validator treats dots as nested paths, so field names use "__" instead of ".".
         $fields = [];
         $rules = [];
+        $kept = [];
 
         foreach ($definitions as $key => $definition) {
+            // An optional setting that the request does not mention keeps its current value.
+            if ($this->isOptional($definition) && ! array_key_exists($key, $input)) {
+                $kept[] = $key;
+
+                continue;
+            }
+
             $field = $this->fieldName($key);
-            $fields[$field] = $input[$key] ?? null;
+            $value = $input[$key] ?? null;
+
+            // Blank text means "no value". Validator does not convert empty strings to null by itself.
+            $fields[$field] = is_string($value) && trim($value) === '' ? null : $value;
             $rules[$field] = $this->ruleFor($definition);
         }
 
@@ -53,6 +64,10 @@ class SettingsController extends Controller
 
         $values = [];
         foreach ($definitions->keys() as $key) {
+            if (in_array($key, $kept, true)) {
+                continue;
+            }
+
             $values[$key] = $validated[$this->fieldName($key)];
         }
 
@@ -85,7 +100,34 @@ class SettingsController extends Controller
         return match ($definition['kind']) {
             'choice' => ['required', 'string', Rule::in(array_column($setting['options'] ?? [], 'value'))],
             'integer' => ['required', 'integer', 'min:'.($setting['min'] ?? 0), 'max:'.($setting['max'] ?? 2147483647)],
-            default => ['required', 'string', 'max:'.($setting['max'] ?? 255)],
+            default => $this->textRules($setting),
         };
+    }
+
+    /**
+     * @param  array<string, mixed>  $setting
+     * @return array<int, mixed>
+     */
+    private function textRules(array $setting): array
+    {
+        $rules = [
+            $this->isOptional(['rules' => $setting]) ? 'nullable' : 'required',
+            'string',
+            'max:'.($setting['max'] ?? 255),
+        ];
+
+        if (($setting['format'] ?? null) === 'email') {
+            $rules[] = 'email';
+        }
+
+        return $rules;
+    }
+
+    /**
+     * @param  array<string, mixed>  $definition
+     */
+    private function isOptional(array $definition): bool
+    {
+        return (bool) ($definition['rules']['optional'] ?? false);
     }
 }
