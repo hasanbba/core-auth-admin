@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Audit\AuditRecorder;
 use App\Auth\PasswordPolicy;
+use App\Authorization\AuthorizationGuard;
 use App\Avatars\AvatarStorage;
 use App\Http\Controllers\Controller;
 use App\Models\AccountIdentifier;
@@ -441,10 +442,16 @@ class UserController extends Controller
 
         $before = $this->policy->minimumFor($user);
 
-        RoleAssignment::query()->updateOrCreate(
-            ['user_id' => $user->id, 'role_id' => $role->id, 'scope_id' => $scope->id],
-            ['status' => RoleAssignment::STATUS_ACTIVE, 'changed_at' => now()],
-        );
+        $guardRevision = DB::transaction(function () use ($user, $role, $scope): int {
+            $revision = AuthorizationGuard::lockAndBump();
+
+            RoleAssignment::query()->updateOrCreate(
+                ['user_id' => $user->id, 'role_id' => $role->id, 'scope_id' => $scope->id],
+                ['status' => RoleAssignment::STATUS_ACTIVE, 'changed_at' => now()],
+            );
+
+            return $revision;
+        });
 
         // A higher password minimum applies now. The current password was set under the old
         // minimum, so the user must choose a new one at next sign-in.
@@ -458,6 +465,7 @@ class UserController extends Controller
             'role_key' => $role->role_key,
             'protected_role' => (bool) $role->protected_flag,
             'password_change_required' => $raisesMinimum,
+            'guard_revision' => $guardRevision,
         ]);
 
         return back()->with('status', "Role '{$role->role_key}' assigned.");
@@ -491,6 +499,8 @@ class UserController extends Controller
         }
 
         DB::transaction(function () use ($user, $role, $assignment): void {
+            AuthorizationGuard::lockAndBump();
+
             // Keep at least one active Super Admin so the system cannot be locked out.
             if ($role->role_key === Role::SUPER_ADMIN) {
                 $this->assertSuperAdminRemains([$user->id], 'role');
