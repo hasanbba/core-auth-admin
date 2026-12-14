@@ -36,7 +36,7 @@ Each section is one independently authorized leaf task. Exact executable file sc
 
 | CORE-04 | Implement Core Super Admin and client administration | D | Administration authority | Foundation | Implementation | ACCEPTED WITHIN PRIVATE DEVELOPMENT SCOPE (OWNER, 2026-12-15) |
 
-| CORE-05 | Implement redacted audit and Core security boundaries | D | Audit and security | Foundation | Implementation | IMPLEMENTED WITHIN PRIVATE DEVELOPMENT SCOPE, NOT ACCEPTED (2026-12-15); owner acceptance pending |
+| CORE-05 | Implement redacted audit and Core security boundaries | D | Audit and security | Foundation | Implementation | ACCEPTED WITHIN PRIVATE DEVELOPMENT SCOPE (OWNER, 2026-12-15) |
 | V-CORE | Verify Core security and concurrency | D | Core acceptance | Foundation | Validation | BLOCKED |
 | UI-01 | Specify shared administration component catalogue | E | UI contracts | Foundation | Design | ACCEPTED |
 | UI-02 | Implement persistent administration shell and navigation | E | Admin shell | Foundation | Implementation | ACCEPTED (BOUNDED UI-02-P01); FULL ACCEPTANCE PENDING V-CORE |
@@ -784,7 +784,7 @@ The owner formally accepted the DB-01 private Core physical migration implementa
 - **Failure and rollback:** Stop, preserve evidence and hold affected use. Restore only under approved procedure with actual state verified.
 - **Documentation obligations:** Update authorized task/gate references and evidence, keep unresolved policy and skipped checks explicit.
 - **Authorization:** Separate explicit future owner authorization, including exact effect and target. No roadmap approval authorizes execution.
-- **Current status and blockers:** IMPLEMENTED WITHIN PRIVATE DEVELOPMENT SCOPE, NOT ACCEPTED (2026-12-15). Scope: docs/roadmap/CORE_05_SCOPE.md (scope approved 2026-12-15; implementation authorized by the owner the same day). Allow-list and redaction (AuditContextPolicy), tests in tests/Feature/Core05AuditAndBoundariesTest.php; full suite 269/269 on MariaDB psd_test_db. Open: the route 403 denial is not recorded in the audit log; attributable-event coverage is a sample; database grants allow UPDATE and DELETE on audit_events for the application user (owner-managed). Owner acceptance is pending. V-CORE remains blocked on CORE-05. CORE-03 is accepted within private development scope.
+- **Current status and blockers:** ACCEPTED WITHIN PRIVATE DEVELOPMENT SCOPE by the owner on 2026-12-15. Scope: docs/roadmap/CORE_05_SCOPE.md. Allow-list and redaction (AuditContextPolicy), tests in tests/Feature/Core05AuditAndBoundariesTest.php; full suite 269/269 on MariaDB psd_test_db. Database grants: on the local psd_db, the application user no longer has UPDATE or DELETE on audit_events (verified read-only); the server grant is still to be applied at upload. Qualifications recorded at acceptance: the route 403 denial is not written to the audit log; attributable-event coverage is a sample, not every security action; retention, export and SIEM stay excluded by owner decision. V-CORE remains blocked and is the next gate. CORE-03 is accepted within private development scope.
 - **Completion:** Authorized scope fulfilled; evidence and diff reviewable; owner accepts separately.
 
 ## V-CORE — Verify Core security and concurrency
