@@ -585,7 +585,7 @@ PRE-01 ACCEPTED AS PARTIAL (DEC-047). PRE-02 ACCEPTED as interim control (DEC-04
 - **Status:** Accepted by the Project Owner on 2026-12-14 as the register proposal. Policy record; it authorizes no code change.
 - **Decision:** Passwords are normalized to NFC and must be 15 to 128 code points. Hashing uses Argon2id with 64 MiB memory, 3 iterations and parallelism 1. A local blocklist and layered account and source limits apply.
 - **Implementation status:**
-  - Hashing: `config/hashing.php` sets Argon2id (64 MiB, time 3, 1 thread). Passwords stored as bcrypt are upgraded to Argon2id on a successful sign-in (`PsdUserProvider::rehashPasswordIfRequired`). Commit `495543f`. Cloud shared-hosting limits are not yet verified.
+  - Hashing: `config/hashing.php` sets Argon2id (64 MiB, time 3, 1 thread). Passwords stored as bcrypt are upgraded to Argon2id on a successful sign-in (`PsdUserProvider::rehashPasswordIfRequired`). Commit `495543f`. Hosting CLI check (PHP 8.4.28): Argon2id supported, median about 277 ms per hash; see `docs/roadmap/ID_02_HASHING_HOSTING_EVIDENCE.md`. Web request limits remain unverified until deployment under an approved task.
   - Minimum length: 15 for every account, as the owner directed after the policy was accepted. The role-based 8/12/15 rule was removed from `app/Auth/PasswordPolicy.php`. Passwords set before this change may be shorter and keep working until changed.
 - **Not decided:** Benchmark results under load. The Argon2id parameters are accepted as proposed.
 
