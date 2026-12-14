@@ -92,6 +92,26 @@ class AdminIdentifierReleaseTest extends TestCase
         );
     }
 
+    public function test_user_page_offers_release_only_to_a_permitted_administrator(): void
+    {
+        $admin = $this->userWithRole('admin_page', Role::SUPER_ADMIN);
+        $plainAdmin = $this->userWithRole('no_status_page', null);
+        $target = $this->userWithUsername('page_target', 'Page_Target');
+        $target->update(['status' => User::STATUS_DEACTIVATED]);
+
+        $this->actingAs($admin)
+            ->get("/admin/users/{$target->id}")
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Admin/Users/Show')
+                ->where('canReleaseIdentifiers', true)
+                ->where('user.status', User::STATUS_DEACTIVATED));
+
+        $this->actingAs($plainAdmin)
+            ->get("/admin/users/{$target->id}")
+            ->assertForbidden();
+    }
+
     private function userWithRole(string $username, ?string $roleKey): User
     {
         /** @var User $user */
