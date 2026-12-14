@@ -1,6 +1,6 @@
 # CORE-02 scope proposal: authentication and session security
 
-Status: proposal for owner review (2026-12-15). This document authorizes no code, migration or database change. CORE-02 stays BLOCKED in the [task register](TASK_REGISTER.md) until the owner authorizes execution and accepts this scope.
+Status: accepted by the owner within private development scope on 2026-12-15, with qualifications recorded in the [task register](TASK_REGISTER.md). The owner-confirmed decisions below apply; the validation results are in the sections that follow.
 
 ## Authority and gates
 

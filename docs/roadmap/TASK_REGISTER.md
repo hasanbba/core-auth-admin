@@ -31,7 +31,7 @@ Each section is one independently authorized leaf task. Exact executable file sc
 | SEC-01 | Refine threat and requirement control evidence | D | Threat specification | Foundation | Correction | BLOCKED |
 | DB-01 | Implement reproducible Core migrations | D | Core migrations | Foundation | Implementation | ACCEPTED WITHIN PRIVATE DEVELOPMENT SCOPE |
 | CORE-01 | Implement account identity and lifecycle | D | Identity | Foundation | Implementation | ACCEPTED WITHIN PRIVATE DEVELOPMENT SCOPE (OWNER, 2026-12-15) |
-| CORE-02 | Implement authentication and session security | D | Authentication | Foundation | Implementation | BLOCKED |
+| CORE-02 | Implement authentication and session security | D | Authentication | Foundation | Implementation | ACCEPTED WITHIN PRIVATE DEVELOPMENT SCOPE (OWNER, 2026-12-15) |
 | CORE-03 | Implement roles, permissions and assignment-bound scopes | D | Authorization | Foundation | Implementation | BLOCKED |
 | CORE-04 | Implement Core Super Admin and client administration | D | Administration authority | Foundation | Implementation | BLOCKED |
 | CORE-05 | Implement redacted audit and Core security boundaries | D | Audit and security | Foundation | Implementation | BLOCKED |
@@ -695,7 +695,7 @@ The owner formally accepted the DB-01 private Core physical migration implementa
 - **Failure and rollback:** Stop, preserve evidence and hold affected use. Restore only under approved procedure with actual state verified.
 - **Documentation obligations:** Update authorized task/gate references and evidence, keep unresolved policy and skipped checks explicit.
 - **Authorization:** Separate explicit future owner authorization, including exact effect and target. No roadmap approval authorizes execution.
-- **Current status and blockers:** BLOCKED; unaccepted predecessors and applicable gates
+- **Current status and blockers:** ACCEPTED WITHIN PRIVATE DEVELOPMENT SCOPE by the owner on 2026-12-15, with qualifications. Verified by tests: sign-in and reset generic responses, login throttling, session regeneration and logout, session revocation on password paths, CSRF refusal (419), and reset-token lifetime of 30 minutes (ID-04). Qualifications: no independent review; V-CORE remains unsatisfied; MFA and WebAuthn are not adopted for this release; session and throttling values are the owner-confirmed ones in docs/roadmap/CORE_02_SCOPE.md. Session revocation epochs and cross-worker revocation remain with PHY-05.
 - **Completion:** Authorized scope fulfilled; evidence and diff reviewable; owner accepts separately.
 
 ## CORE-03 — Implement roles, permissions and assignment-bound scopes
