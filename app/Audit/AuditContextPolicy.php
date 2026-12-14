@@ -23,7 +23,8 @@ final class AuditContextPolicy
     public const EVENTS = [
         'account.avatar_changed' => ['action'],
         'account.name_changed' => ['from', 'to'],
-        'authority.denied' => ['reason', 'role_key'],
+        // route, capability and count are used by route-level denials (AUDIT-DENIAL scope); they carry names only.
+        'authority.denied' => ['reason', 'role_key', 'route', 'capability', 'count'],
         'identifier.released' => ['released'],
         'password.changed' => ['other_sessions_revoked'],
         'password.reset' => ['sessions_revoked', 'all_sessions_revoked'],
