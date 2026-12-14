@@ -608,18 +608,19 @@ PRE-01 ACCEPTED AS PARTIAL (DEC-047). PRE-02 ACCEPTED as interim control (DEC-04
   3. Splitting `users.manage` and `roles.manage` into the new keys must not reduce the effective access of any existing role.
 - **Next:** Implementation phases in the plan each need separate owner authorization before they start.
 
-## DEC-061 — CAP-01 implementation recorded (Phases 1 to 3)
+## DEC-061 — CAP-01 implementation recorded (Phases 1 to 5)
 
-- **Status:** Implemented in code and on the development database. Recorded on 2026-12-14 from the owner's authorizations for Phase 1, Phases 2 and 3, and the development-database migration after backup.
+- **Status:** Implemented in code and on the development database. Recorded on 2026-12-14 from the owner's authorizations for Phase 1, Phases 2 and 3, and the development-database migration after backup. Phase 4 (CSV import refusal of earlier keys with replacements) is committed in `d6a8022` and pushed. Phase 5 (rollback verification) passed on `psd_test_db` on 2026-12-14; no rollback was run on the development database.
 - **Evidence:**
   - Migration `2026_12_14_000003_rename_capability_keys_to_core_catalogue`, committed in `4df6290`. Verified on `psd_test_db` for refusal, upward migration with data, and rollback.
   - Seeder, routes, middleware, controllers, CSV import, Vue comments and tests moved to the `core.*` identifiers, committed in `9539669`.
-  - Full suite on `psd_test_db`: 176 of 176 pass.
+  - Phase 4 evidence: commit `d6a8022`; CSV import tests pass (8 of 8).
+  - Full suite on `psd_test_db`: 177 of 177 pass after Phase 4.
   - Development database `psd_db`: backed up first (`C:\newserver\backups\psd_db-20261214-pre-cap01.sql`), then migrated. Verified read-only: 11 `core.*` keys, no earlier keys, Super Admin holds 13 keys, `core.audit.read` protected and held only by Super Admin.
 - **Protected rule (DEC-060):** Role saves and CSV import refuse protected permissions for general roles.
 - **Open:**
-  - Phase 4: the CSV message for earlier keys still reads "Unknown permission" and does not name the replacement key. The owner decides whether files are converted.
-  - Phase 5: rollback on the development database has not been run. The rollback was verified on `psd_test_db`.
+  - Phase 4 resolved: a CSV row that uses an earlier key is refused and names the replacement key. Nothing is converted silently.
+  - Phase 5 result: rollback verification on `psd_test_db` passed (refusal with `audit.view` held by a general role; upward migration; rollback restores earlier keys and delegations). A corrected scratch script was used; the rollback has not been run on the development database.
   - CAP-02 (R1 control modes) and CAP-03 (protected approval transaction) remain pending owner approval.
 
 PRE-01 ACCEPTED AS PARTIAL (DEC-047). PRE-02 ACCEPTED as interim control (DEC-049; interim deny removed under DEC-053). PSD-012 ACCEPTED within the verified scope (DEC-050). Stale copy moved to backup (DEC-051). KI-010 CLOSED (DEC-052). DES-01 physical design recommendations approved (DEC-054); DES-01 task acceptance pending. Register reconciliation findings recorded (DEC-055). DES-02 rows aligned to the accepted identity policy (DEC-056). DB-01 accepted with a condition on DES-01 (DEC-057). ID-02 password policy ACCEPTED (DEC-058); implementation gap open. PRE-03 ACCEPTED (DEC-040). DES-02 ACCEPTED (DEC-042). DES-03 ACCEPTED (DEC-044); exact capability catalogue still open. PSD-010 ACCEPTED (DEC-046). DEC-014 mandatory and pending. DB-A01–03 proposed.
