@@ -50,7 +50,28 @@ class SettingsSeeder extends Seeder
                     ],
                 ],
             ],
+            // Organization profile (FR-CLIENT-001). Stored as settings, so each installation holds its own profile.
             // Optional: blank clears the value, and a request that omits the field keeps the current value.
+            'org.name' => [
+                'kind' => SettingDefinition::KIND_STRING,
+                'rules' => [
+                    'label' => 'Organization name',
+                    'help' => 'The legal or public name of the organization that runs this installation.',
+                    'default' => null,
+                    'max' => 120,
+                    'optional' => true,
+                ],
+            ],
+            'org.address' => [
+                'kind' => SettingDefinition::KIND_STRING,
+                'rules' => [
+                    'label' => 'Organization address',
+                    'help' => 'Postal address shown on the organization profile.',
+                    'default' => null,
+                    'max' => 255,
+                    'optional' => true,
+                ],
+            ],
             'site.contact_email' => [
                 'kind' => SettingDefinition::KIND_STRING,
                 'rules' => [
