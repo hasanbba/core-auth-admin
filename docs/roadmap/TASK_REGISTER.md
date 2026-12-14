@@ -515,7 +515,7 @@ The owner accepted CORE-DES-01 delivery and the physical subset in principle on 
 - **Failure and rollback:** Stop, preserve evidence and hold affected use. Restore only under approved procedure with actual state verified.
 - **Documentation obligations:** Update authorized task/gate references and evidence, keep unresolved policy and skipped checks explicit.
 - **Authorization:** Separate explicit future owner authorization, including exact effect and target. No roadmap approval authorizes execution.
-- **Current status and blockers:** BLOCKED; unaccepted predecessors and applicable gates
+- **Current status and blockers:** BLOCKED; owner-recorded reason corrected 2026-12-15. The hard predecessor PSD-012 is ACCEPTED (DEC-050, 2026-12-14), so predecessor acceptance no longer blocks DES-01. The status word is unchanged here: DES-01 awaits the owner acceptance decision after review (DEC-062 records it as open). Gate G-07 is not recorded as satisfied.
 - **Completion:** Authorized scope fulfilled; evidence and diff reviewable; owner accepts separately.
 
 ## DES-02 — Resolve identity and authentication policies
@@ -724,7 +724,7 @@ The owner formally accepted the DB-01 private Core physical migration implementa
 - **Failure and rollback:** Stop, preserve evidence and hold affected use. Restore only under approved procedure with actual state verified.
 - **Documentation obligations:** Update authorized task/gate references and evidence, keep unresolved policy and skipped checks explicit.
 - **Authorization:** Separate explicit future owner authorization, including exact effect and target. No roadmap approval authorizes execution.
-- **Current status and blockers:** BLOCKED; unaccepted predecessors and applicable gates
+- **Current status and blockers:** BLOCKED; hard predecessor CORE-02 is BLOCKED (which in turn needs CORE-01). Note recorded 2026-12-15: CAP-01 role-catalogue, CAP-02 slice 1 and the authorization guard work (DEC-059 to DEC-062) exists in code ahead of this predecessor and is not accepted under CORE-03.
 - **Completion:** Authorized scope fulfilled; evidence and diff reviewable; owner accepts separately.
 
 ## CORE-04 — Implement Core Super Admin and client administration
