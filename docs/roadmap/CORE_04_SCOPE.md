@@ -33,15 +33,22 @@ These items are listed so the owner sees what CORE-04 would verify rather than r
 
 ## Proposed bounded scope
 
-1. Read DEC-026 and FR-CLIENT-001 to 003 and record the exact meaning of "client operator" and "client administration" as an owner-confirmed decision. No code is written before this.
+1. Record the owner-confirmed meaning of "client operator" (see Owner decisions below). No code is written before this scope is approved.
 2. Verify the protected Super Admin role: it cannot be deactivated, edited, or stripped of permissions through any role route (update, bulk, purge, CSV import), as checked by reading `RoleController`.
 3. Enumerate every path that can remove an administrator (the review checked status change, bulk status change and role revocation; any others, such as user purge or deletion, must be found first), and verify the last-administrator rule on each, with a test.
-4. Add a concurrency test: two competing removals of the last two Super Admins must leave at least one active administrator. Choose the test method (separate connections, or a documented limit) with the owner.
+4. Add a concurrency test: two competing removals of the last two Super Admins must leave at least one active administrator. Owner decision (2026-12-15): put it in a separate test class that runs against `psd_test_db` only, without the RefreshDatabase transaction, using two database connections. It must refuse to run unless the connection database is `psd_test_db`, and it must clean up its own rows.
 5. Verify that a client operator cannot grant themselves issuer, server or framework permissions (over-grant denial).
 6. Verify cross-installation denial only if the owner defines an installation scope in this release; otherwise record it as not applicable.
 
+## Owner decisions (answered 2026-12-15)
+
+- "Client operator" means the FR-CLIENT client administrator.
+- FR-CLIENT-001 and 002 (organization profile, client-owned settings and configuration) are in this release. FR-CLIENT-003 (client capability delegation) is deferred; its catalogue is still pending.
+- Concurrency test: a separate test class on `psd_test_db` only, without the RefreshDatabase transaction, with two database connections (see scope item 4).
+
 ## Exclusions
 
+- FR-CLIENT-003 client capability delegation (deferred by owner decision above).
 - Dual control and custodian approval (CAP-02 remainder, next release).
 - Plugin lifecycle and plugin write locks (PL-01).
 - Session revocation epochs (PHY-05).
@@ -57,7 +64,7 @@ These items are listed so the owner sees what CORE-04 would verify rather than r
   - FR-CLIENT-003: delegate configurable client capabilities. Its catalogue is still pending (traceability matrices: "catalog pending", status NOT IMPLEMENTED).
   - USE_CASES.md describes a "client operator" only in licensing scenarios (issuing or applying an artifact), not in administration.
   - Owner decision (2026-12-15): in CORE-04, "client operator" means the client administrator of FR-CLIENT-001 to 003 (administrator of one installation). The licensing "client operator" is a separate role and is outside CORE-04.
-- Concurrency test method: two real database connections in the test suite, or a documented limit of the RefreshDatabase transaction (the retry path cannot run under the suite, as recorded for DEC-062).
+- None on the concurrency test method (owner decided; see scope item 4).
 - Whether cross-installation denial is in scope for this release.
 
 ## Validation cases (proposed)

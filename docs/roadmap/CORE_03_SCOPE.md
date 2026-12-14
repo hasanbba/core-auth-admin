@@ -65,7 +65,7 @@ Flat roles, permissions bound to the same assignment and scope, guarded delegati
 ## Open decisions for the owner
 
 - None on the protected catalogue for this scope. The candidates below were not chosen and stay unprotected.
-- Meaning of "required absent provider" (register CORE-03 acceptance).
+- "Required absent provider" (owner answer, 2026-12-15): when a required provider is absent, the action is refused (fails closed). The service does not fall back to a role default.
 - OD-005 and OD-007, as listed in the register, which were not read in this review.
 
 ## Protected catalogue review (draft given to owner; owner answer recorded above)
