@@ -472,7 +472,7 @@ DEC-035 / EX-DEV-INT-04B. Owner-approved exception for the locked Composer insta
 
 - **Status:** Accepted by the Project Owner on 2026-12-14. Governance record; it authorizes no implementation.
 - **Decision:** DES-03 is accepted on the basis of the decisions in DEC-043.
-- **Open item:** The exact protected capability catalogue (for example roles.manage, users.manage and settings.manage) is not yet finalized. It must be confirmed before any protected flag is enabled. Gate G-10 stays open until then.
+- **Open item (resolved 2026-12-15):** The owner confirmed the protected capability catalogue as core.audit.read and core.settings.protected.write only. Gate G-10 is decided; its acceptance is a separate owner review.
 - **Consequences:** No implementation is authorized. The lock and continuity fix is already committed (d723282) as a Core-boundary fix. Setting protected flags on permissions still needs a separate owner authorization.
 
 ## DEC-045 — PSD-010 status corrected after PRE-03 acceptance
