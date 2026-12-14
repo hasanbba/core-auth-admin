@@ -624,3 +624,19 @@ PRE-01 ACCEPTED AS PARTIAL (DEC-047). PRE-02 ACCEPTED as interim control (DEC-04
   - CAP-02 (R1 control modes) and CAP-03 (protected approval transaction) remain pending owner approval.
 
 PRE-01 ACCEPTED AS PARTIAL (DEC-047). PRE-02 ACCEPTED as interim control (DEC-049; interim deny removed under DEC-053). PSD-012 ACCEPTED within the verified scope (DEC-050). Stale copy moved to backup (DEC-051). KI-010 CLOSED (DEC-052). DES-01 physical design recommendations approved (DEC-054); DES-01 task acceptance pending. Register reconciliation findings recorded (DEC-055). DES-02 rows aligned to the accepted identity policy (DEC-056). DB-01 accepted with a condition on DES-01 (DEC-057). ID-02 password policy ACCEPTED (DEC-058); implementation gap open. PRE-03 ACCEPTED (DEC-040). DES-02 ACCEPTED (DEC-042). DES-03 ACCEPTED (DEC-044); exact capability catalogue still open. PSD-010 ACCEPTED (DEC-046). DEC-014 mandatory and pending. DB-A01–03 proposed.
+
+
+## DEC-062 — DES-01 review: out-of-scope schema recorded as deviations
+
+- **Status:** Recorded on 2026-12-14. DES-01 task acceptance is not decided.
+- **Review scope (read-only):** migrations under `database/migrations`; `php artisan migrate:status` on the development database; `docs/database/CORE_PHYSICAL_SCHEMA_PROPOSAL.md` (PHY-01 to PHY-06); DEC-057; `docs/roadmap/CORE_DES_01_DB_01_HANDOFF.md`. No database or code was changed.
+- **Consistent with the approved direction:** native `migrations` ledger (PHY-02); InnoDB and utf8mb4_bin with ASCII keys (PHY-03, in part); `authorization_guard` singleton with `CHECK (id = 1)` and `revision >= 1` (PHY-04, in part).
+- **Deviations found:**
+  - `sessions` (2026_12_11_000002): the handoff defers sessions and PHY-05 defers session persistence.
+  - `password_reset_tokens` (2026_12_13_000001): the handoff defers it.
+  - `plugin_versions` and its follow-up change (2026_12_12_000001 and 000002): PHY-01 excludes it until PL-01.
+  - Columns added after the approval: `plugins.administrative_intent`, `plugins.display_name`, `account_passwords.must_change`, `roles.deleted_at`, `users.avatar_path`. PHY-01 states no business column additions.
+- **Condition conflict:** DEC-057 says no migration beyond accepted scope may proceed until DES-01 is formally accepted. The migrations above ran between 11 and 14 December, after DEC-057.
+- **Not verified in this review:** the PHY-01 counts (15 tables, 71 columns); the `authorization_guard` row-1 insert; lock contention (PHY-04); CHECK and ordered-index enforcement (PHY-03); portability.
+- **Owner decision:** record the deviations as documented; no rollback. DES-01 task acceptance remains open.
+- **Consequences:** DEC-057 stays in force. DES-01 cannot be accepted until the owner decides on these deviations. This review was carried out by the assistant and is not an independent R1 review.
