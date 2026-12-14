@@ -24,6 +24,12 @@ Password verification, approved login and recovery flows, generic error response
 
 These items are listed so the owner sees what CORE-02 would verify rather than rebuild.
 
+## Findings from read-only review (2026-12-15)
+
+- Session revocation exists in code: `User::revokeSessions()` is called by the self password change (keeps the current session), the administrator password reset (all sessions), and the password reset flow (all sessions). No test verifies these effects. No email change path was found in this review, so item 6 below covers only the password paths for now.
+- CSRF: Laravel's default web middleware applies; no explicit configuration or test in the repository verifies that a request without a valid token is refused.
+- Reset-token lifetime and throttling thresholds were not checked against ID-04 in this review.
+
 ## Proposed bounded scope
 
 1. Verify the sign-in negatives: a wrong password, an unknown account and a locked account produce the same generic message, and timing does not reveal account existence.
