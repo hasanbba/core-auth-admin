@@ -37,10 +37,18 @@ These items are not accepted under CORE-01. They are listed so the owner can see
 - Self-registration, invitations and public account flows (not adopted: DEC-041/042).
 - Plugin-owned user data.
 
-## Owner decisions needed before execution
+## Owner decisions (drafts, owner to accept)
 
-- Username length: ID-01 records 3 to 32 characters as undecided in DEC-041. The owner must set the value or confirm that it stays open.
-- Reservation release: confirm that release is administrator-only and state whether a time limit applies. ID-01 records the 90-day two-party release as not adopted.
+- Username length: draft 3 to 32 characters (ID-01 value). DEC-041 leaves the length undecided. Current code accepts 3 to 64 (`UserController`), so adopting 32 requires a validation change.
+- Reservation release: draft administrator-only, with no time limit and an audit record. ID-01 does not adopt the 90-day two-party release.
+
+## Findings from the first execution step (2026-12-15)
+
+- Existing tests cover duplicate username refusal (`AdminFeatureTest`), duplicate claim refusal by the database (`LoginTest`), retired identifiers cannot sign in (`LoginTest`), and email sign-in in any case (`LoginTest`).
+- New tests (`CoreIdentityLifecycleTest`, 2 tests passed on psd_test_db): a deactivated account keeps its active username claim, and another account cannot claim that username.
+- Gap: no administrator release path exists. `STATUS_RELEASED` and `released_at` are defined but no code sets them. `STATUS_RETIRED` is set only by tests.
+- Gap: username length mismatch against the draft above (64 in code, 32 in draft).
+- Not yet verified: projections omit the password hash and tokens, and non-administrators cannot change status or release identifiers.
 
 ## Validation cases (proposed)
 
