@@ -53,12 +53,31 @@ Flat roles, permissions bound to the same assignment and scope, guarded delegati
 - Session revocation epochs (PHY-05).
 - Any schema change or migration without separate owner approval.
 
+## Owner decisions (answered 2026-12-15)
+
+- Scope model: this release keeps one default scope for all role grants. Assignment-bound scopes are not part of this release and need a separate decision and approval if wanted later. No schema change is proposed.
+
+- DES-03 protected capability catalogue (owner answer, 2026-12-15): only the two capabilities already protected in code stay protected, `core.audit.read` and `core.settings.protected.write`. The register's DES-03 status and G-10 are not updated by this note; that needs a separate record.
+
 ## Open decisions for the owner
 
-- DES-03 protected capability catalogue: which capabilities are protected. Needed before any protected flag is enabled.
-- Scope model: one default scope (current behaviour) or assignment-bound scopes chosen per grant.
+- None on the protected catalogue for this scope. The candidates below were not chosen and stay unprotected.
 - Meaning of "required absent provider" (register CORE-03 acceptance).
 - OD-005 and OD-007, as listed in the register, which were not read in this review.
+
+## Protected catalogue review (draft given to owner; owner answer recorded above)
+
+Protected in code today (DEC-060 and `RbacSeeder::PROTECTED`):
+
+- `core.audit.read`: held only by the protected Super Admin role.
+- `core.settings.protected.write`: held only by the protected Super Admin role.
+
+Candidates the owner may want to protect (not in code; no decision recorded):
+
+- `core.role.define` and `core.role.assign`: could change who holds administrator authority, so they relate to last-administrator continuity.
+- `core.user.status.manage`: can deactivate administrators, so it relates to the same continuity rule.
+
+Plugin keys (`plugins.view`, `plugins.manage`) are not protected in the current code (DEC-060 item 1).
 
 ## Validation cases (proposed)
 

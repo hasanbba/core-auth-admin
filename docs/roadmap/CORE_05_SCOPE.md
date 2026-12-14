@@ -49,7 +49,7 @@ Owner-attributable audit records with redaction, safe error responses, administr
 
 ## Open decisions for the owner
 
-- Allow-list approach for context keys: strict rejection (recommended, fails closed) or silent dropping of unknown keys.
+- Owner decision (2026-12-15): if a context key is outside the allow-list, the whole event is rejected and nothing is stored. Silent dropping of keys is not used.
 - Whether an audit export is wanted at all. The register acceptance mentions "unauthorized export", but no export exists yet; if the owner wants one, it is a separate feature.
 - Whether CORE-05 starts only after CORE-04 is accepted (required by the register).
 

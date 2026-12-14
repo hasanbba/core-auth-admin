@@ -50,7 +50,13 @@ These items are listed so the owner sees what CORE-04 would verify rather than r
 
 ## Open decisions for the owner
 
-- Definition of "client operator" and "client administration" (see finding above). This must be answered before implementation.
+- Definition of "client operator" and "client administration" (see finding above). This must be answered before implementation. Findings from the sources (read 2026-12-15):
+  - DEC-026 does not define "client operator". It covers architecture, identity and continuity; it says the exact protected catalogue is still open.
+  - FR-CLIENT-001 (SRS): authorized client administrators manage the organization profile and client-owned settings in their own installation; another installation's profile must not be readable or changeable.
+  - FR-CLIENT-002: validate and authorize client branding, contact and enabled-plugin configuration changes, with audit.
+  - FR-CLIENT-003: delegate configurable client capabilities. Its catalogue is still pending (traceability matrices: "catalog pending", status NOT IMPLEMENTED).
+  - USE_CASES.md describes a "client operator" only in licensing scenarios (issuing or applying an artifact), not in administration.
+  - Owner decision (2026-12-15): in CORE-04, "client operator" means the client administrator of FR-CLIENT-001 to 003 (administrator of one installation). The licensing "client operator" is a separate role and is outside CORE-04.
 - Concurrency test method: two real database connections in the test suite, or a documented limit of the RefreshDatabase transaction (the retry path cannot run under the suite, as recorded for DEC-062).
 - Whether cross-installation denial is in scope for this release.
 
