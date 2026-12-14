@@ -122,3 +122,22 @@ Qualifications (not yet accepted):
 - Fixture note: in the revocation test, a 403 after commit is only a response when exception handling is restored; this was corrected before the final runs.
 
 Status: evidence recorded. Owner acceptance of V-CORE is not given. Changes are uncommitted in the working tree (committed only on the owner's "commit this").
+
+## 11. Entry-point review (scope 4.4, read-only, 2026-12-15)
+
+Method: route list from `artisan route:list --json` (read only; no database writes, no code changes). Scope: every state-changing route and every route without a permission gate.
+
+Result summary:
+- Admin area: 39 routes. All admin GET routes carry a `can:` gate. Every state-changing admin route carries `auth` plus a `can:` capability (core.role.define, core.role.assign, core.user.create, core.user.update, core.user.status.manage, core.settings.write, plugins.manage). Controllers add their own authorization checks as well (see tests in section 3).
+- Self-service account routes (`account/*`, `logout`): `auth` only. They act on `$request->user()` only; no user id is taken from input.
+- Guest routes (`login`, `forgot-password`, `reset-password`): `guest` only, by design.
+- `PUT storage/{path}` and `GET storage/{path}` (framework served-disk routes for the private local disk): the framework checks a valid signed URL before reading or writing. Not a gate bypass; no app code in this path.
+- `GET branding/{filename}`: public by design. It serves only the logo/favicon file currently set in settings (BrandingTest: unknown filenames 404).
+
+Finding requiring owner decision (not changed):
+- `GET /_inertia/devtools/entries` and `/_inertia/devtools/entries/{id}` are registered without `auth`. The Inertia package enables them only when `config('inertia.devtools.enabled')` is null and the app environment is `local` (vendor/inertiajs/inertia-laravel/src/DevTools/DevTools.php). The current dev environment is APP_ENV=local, so these routes exist here. If a server ever runs with APP_ENV=local, or with the setting enabled, request data could be exposed without login. AGENTS.md forbids exposing diagnostic endpoints without approval.
+- Recommended: set `inertia.devtools.enabled` to false explicitly for the production target and verify with `route:list` at upload time. This is a configuration change and needs owner approval; it was not made.
+
+Gaps (unchanged): none new. Route 403 denials from `can:` middleware are still not audited (see CORE-05 qualifications).
+
+Status: review evidence recorded. No owner acceptance of V-CORE is implied.
