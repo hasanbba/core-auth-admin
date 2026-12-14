@@ -26,7 +26,7 @@ class SettingsController extends Controller
         return Inertia::render('Admin/Settings/Index', [
             'title' => 'Settings',
             'settings' => $this->settings->definitions(),
-            'canManage' => request()->user()->can('settings.manage'),
+            'canManage' => request()->user()->can('core.settings.write'),
         ]);
     }
 

@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
  * Serves profile pictures to signed-in users. A picture is visible to its owner
- * and to anyone with users.view. Replaced or removed files are never served.
+ * and to anyone with core.user.read. Replaced or removed files are never served.
  */
 class AvatarController extends Controller
 {
@@ -26,7 +26,7 @@ class AvatarController extends Controller
 
         $viewer = $request->user();
 
-        abort_unless($viewer->id === $owner->id || $viewer->can('users.view'), 403);
+        abort_unless($viewer->id === $owner->id || $viewer->can('core.user.read'), 403);
 
         $path = AvatarStorage::path($filename);
 

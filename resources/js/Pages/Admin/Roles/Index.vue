@@ -4,7 +4,7 @@
  *
  * Search, status filter, sorting and paging go through the server. Bulk actions
  * and row actions post to the server, which enforces every guard (protected roles,
- * assigned roles, roles.manage). The client only hides or disables controls that
+ * assigned roles, core.role.define). The client only hides or disables controls that
  * the server would refuse.
  */
 import { computed, reactive, ref, watch } from 'vue';
@@ -308,7 +308,7 @@ function submitPurge() {
         <h2 class="h6 mb-1">Import roles from CSV</h2>
         <p class="text-body-secondary small mb-3">
             Header row: <code>role_key,status,permissions</code>. Separate permissions with semicolons, for example
-            <code>users.view;roles.manage</code>. Existing keys are skipped, never changed. Up to 100 rows, 512 KB.
+            <code>core.user.read;core.role.define</code>. Existing keys are skipped, never changed. Up to 100 rows, 512 KB.
         </p>
 
         <div class="d-flex flex-wrap gap-2 align-items-center">

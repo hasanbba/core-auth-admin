@@ -58,7 +58,7 @@ class RoleCsvImportTest extends TestCase
         $plain = UserFactory::new()->withCredentials('import-plain', 'correct-horse-1')->create();
 
         $this->actingAs($plain)
-            ->post('/admin/roles/import/preview', ['file' => $this->csvFile("role_key,status,permissions\nfield_clerk,active,users.view\n")])
+            ->post('/admin/roles/import/preview', ['file' => $this->csvFile("role_key,status,permissions\nfield_clerk,active,core.user.read\n")])
             ->assertForbidden();
 
         $this->assertFalse(Role::query()->where('role_key', 'field_clerk')->exists());
@@ -70,11 +70,11 @@ class RoleCsvImportTest extends TestCase
         $before = Role::query()->count();
 
         $csv = "role_key,status,permissions\n"
-            ."field_clerk,active,users.view\n"
-            ."super_admin,active,users.view\n"
-            ."bad key,active,users.view\n"
+            ."field_clerk,active,core.user.read\n"
+            ."super_admin,active,core.user.read\n"
+            ."bad key,active,core.user.read\n"
             ."unknown_perm_role,active,no.such.permission\n"
-            ."field_clerk,active,users.view\n";
+            ."field_clerk,active,core.user.read\n";
 
         $this->actingAs($admin)->post('/admin/roles/import/preview', ['file' => $this->csvFile($csv)])
             ->assertRedirect()
@@ -88,12 +88,28 @@ class RoleCsvImportTest extends TestCase
         $this->assertSame($before, Role::query()->count());
     }
 
+    public function test_a_file_cannot_grant_a_protected_permission(): void
+    {
+        // DEC-060: only the protected Super Admin role may hold core.audit.read.
+        $admin = $this->superAdmin();
+        $before = Role::query()->count();
+
+        $this->actingAs($admin)->post('/admin/roles/import/preview', [
+            'file' => $this->csvFile("role_key,status,permissions\nfield_clerk,active,core.audit.read\n"),
+        ])->assertRedirect();
+
+        $this->actingAs($admin)->post('/admin/roles/import')->assertRedirect('/admin/roles');
+
+        $this->assertSame($before, Role::query()->count());
+        $this->assertFalse(Role::query()->where('role_key', 'field_clerk')->exists());
+    }
+
     public function test_apply_creates_only_the_reviewed_rows_with_their_permissions_and_is_audited(): void
     {
         $admin = $this->superAdmin();
 
         $this->actingAs($admin)->post('/admin/roles/import/preview', [
-            'file' => $this->csvFile("\xEF\xBB\xBFrole_key,status,permissions\nfield_clerk,disabled,users.view;audit.view\n"),
+            'file' => $this->csvFile("\xEF\xBB\xBFrole_key,status,permissions\nfield_clerk,disabled,core.user.read;core.settings.read\n"),
         ])->assertRedirect();
 
         $this->actingAs($admin)->post('/admin/roles/import')->assertRedirect('/admin/roles');
@@ -102,7 +118,7 @@ class RoleCsvImportTest extends TestCase
         $this->assertSame(Role::STATUS_DISABLED, $role->status);
         $this->assertFalse((bool) $role->protected_flag);
         $this->assertEqualsCanonicalizing(
-            ['audit.view', 'users.view'],
+            ['core.settings.read', 'core.user.read'],
             $role->permissions()->pluck('capability_key')->all(),
         );
 
@@ -125,7 +141,7 @@ class RoleCsvImportTest extends TestCase
         $admin = $this->superAdmin();
 
         $this->actingAs($admin)->post('/admin/roles/import/preview', [
-            'file' => $this->csvFile("role_key,status,permissions\nfield_clerk,active,users.view\n"),
+            'file' => $this->csvFile("role_key,status,permissions\nfield_clerk,active,core.user.read\n"),
         ])->assertRedirect();
 
         // A key taken after the preview must be skipped, not overwritten.

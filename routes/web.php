@@ -62,33 +62,33 @@ Route::middleware(['auth', EnforcePasswordChange::class, HandleInertiaRequests::
     Route::post('/account/profile/avatar', [ProfileController::class, 'updateAvatar'])->name('account.profile.avatar.update');
     Route::delete('/account/profile/avatar', [ProfileController::class, 'removeAvatar'])->name('account.profile.avatar.destroy');
 
-    // Signed-in only: the controller checks ownership or users.view before serving a picture.
+    // Signed-in only: the controller checks ownership or core.user.read before serving a picture.
     Route::get('/avatars/{filename}', [AvatarController::class, 'show'])
         ->where('filename', '[A-Za-z0-9._-]+')
         ->name('avatars.show');
 
     Route::get('/admin/audit', [AuditController::class, 'index'])
-        ->middleware('can:audit.view')->name('admin.audit.index');
+        ->middleware('can:core.audit.read')->name('admin.audit.index');
 
     Route::get('/admin/settings', [SettingsController::class, 'index'])
-        ->middleware('can:settings.view')->name('admin.settings.index');
+        ->middleware('can:core.settings.read')->name('admin.settings.index');
 
     // Read-only; see HealthController. Guarded by the same permission as the settings screen.
     Route::get('/admin/health', [HealthController::class, 'index'])
-        ->middleware('can:settings.view')->name('admin.health.index');
+        ->middleware('can:core.settings.read')->name('admin.health.index');
     Route::patch('/admin/settings', [SettingsController::class, 'update'])
-        ->middleware('can:settings.manage')->name('admin.settings.update');
+        ->middleware('can:core.settings.write')->name('admin.settings.update');
 
     Route::post('/admin/settings/branding/{asset}', [BrandingController::class, 'update'])
         ->whereIn('asset', ['logo', 'favicon'])
-        ->middleware('can:settings.manage')->name('admin.settings.branding.update');
+        ->middleware('can:core.settings.write')->name('admin.settings.branding.update');
     Route::delete('/admin/settings/branding/{asset}', [BrandingController::class, 'destroy'])
         ->whereIn('asset', ['logo', 'favicon'])
-        ->middleware('can:settings.manage')->name('admin.settings.branding.destroy');
+        ->middleware('can:core.settings.write')->name('admin.settings.branding.destroy');
 
     Route::get('/admin/plugins', [PluginController::class, 'index'])
         ->middleware('can:plugins.view')->name('admin.plugins.index');
-    Route::middleware('can:roles.manage')->prefix('/admin/roles')->name('admin.roles.')->group(function (): void {
+    Route::middleware('can:core.role.define')->prefix('/admin/roles')->name('admin.roles.')->group(function (): void {
         Route::get('/', [\App\Http\Controllers\Admin\RoleController::class, 'index'])->name('index');
         Route::get('/create', [\App\Http\Controllers\Admin\RoleController::class, 'create'])->name('create');
         Route::post('/', [\App\Http\Controllers\Admin\RoleController::class, 'store'])->name('store');
@@ -142,25 +142,34 @@ Route::middleware(['auth', EnforcePasswordChange::class, HandleInertiaRequests::
 
     Route::prefix('admin/users')->name('admin.users.')->group(function (): void {
         Route::get('/', [UserController::class, 'index'])
-            ->middleware('can:users.view')->name('index');
+            ->middleware('can:core.user.read')->name('index');
 
         // Declared before {user} so "create" is not read as a user id.
-        Route::middleware('can:users.manage')->group(function (): void {
+        Route::middleware('can:core.user.create')->group(function (): void {
             Route::get('/create', [UserController::class, 'create'])->name('create');
             Route::post('/', [UserController::class, 'store'])->name('store');
+        });
+
+        Route::middleware(['can:core.user.update', 'can:core.user.status.manage'])->group(function (): void {
             Route::patch('/{user}', [UserController::class, 'update'])->name('update');
+        });
+
+        Route::middleware('can:core.user.update')->group(function (): void {
             Route::put('/{user}/password', [UserController::class, 'resetPassword'])->name('password.reset');
+        });
+
+        Route::middleware('can:core.user.status.manage')->group(function (): void {
             Route::post('/bulk-status', [UserController::class, 'bulkStatus'])->name('bulk-status');
         });
 
         // Declared before {user} so "export" is not read as a user id.
         Route::get('/export', [UserController::class, 'export'])
-            ->middleware('can:users.view')->name('export');
+            ->middleware('can:core.user.read')->name('export');
 
         Route::get('/{user}', [UserController::class, 'show'])
-            ->middleware('can:users.view')->name('show');
+            ->middleware('can:core.user.read')->name('show');
 
-        Route::middleware('can:roles.manage')->group(function (): void {
+        Route::middleware('can:core.role.assign')->group(function (): void {
             Route::post('/{user}/roles', [UserController::class, 'grantRole'])->name('roles.grant');
             Route::delete('/{user}/roles/{role}', [UserController::class, 'revokeRole'])->name('roles.revoke');
         });
@@ -168,10 +177,10 @@ Route::middleware(['auth', EnforcePasswordChange::class, HandleInertiaRequests::
 });
 
 // Preview pages stay local-only through RequirePrivateFrontendPreview, and additionally
-// need a signed-in, password-compliant administrator with roles.manage. Authorization is
+// need a signed-in, password-compliant administrator with core.role.define. Authorization is
 // server-side here; the navigation filter in HandleInertiaRequests is presentation only.
 Route::prefix('foundation')->name('foundation.')
-    ->middleware([RequirePrivateFrontendPreview::class, 'auth', EnforcePasswordChange::class, 'can:roles.manage', HandleInertiaRequests::class])
+    ->middleware([RequirePrivateFrontendPreview::class, 'auth', EnforcePasswordChange::class, 'can:core.role.define', HandleInertiaRequests::class])
     ->group(function (): void {
         Route::get('/', fn () => Inertia::render('Foundation/Overview', [
             'title' => 'Overview',

@@ -24,7 +24,7 @@ class DashboardController extends Controller
             ->selectRaw('(SELECT COUNT(*) FROM account_passwords WHERE must_change = 1) AS must_change')
             ->first();
 
-        $canViewAudit = $user->can('audit.view');
+        $canViewAudit = $user->can('core.audit.read');
 
         $recent = [];
 
@@ -55,8 +55,8 @@ class DashboardController extends Controller
                 'must_change' => (int) $counts->must_change,
             ],
             'recent' => $recent,
-            'canViewUsers' => $user->can('users.view'),
-            'canManageUsers' => $user->can('users.manage'),
+            'canViewUsers' => $user->can('core.user.read'),
+            'canManageUsers' => $user->can('core.user.create'),
             'canViewAudit' => $canViewAudit,
         ]);
     }

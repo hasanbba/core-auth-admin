@@ -19,11 +19,11 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Lists roles and edits a role's status and permission set. Every action requires
- * roles.manage, which is also the capability this page uses to protect itself.
+ * core.role.define, which is also the capability this page uses to protect itself.
  *
  * Guards: the protected Super Admin role must stay active and keep every permission;
  * protected permissions cannot be removed from any role; and at least one active role
- * must keep roles.manage, so the panel cannot lock itself out.
+ * must keep core.role.define, so the panel cannot lock itself out.
  *
  * Trash: "trash" soft-deletes a role. A trashed role grants nothing and cannot be
  * trashed while users still hold it. Permanent deletion is allowed only from the
@@ -32,7 +32,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class RoleController extends Controller
 {
-    private const MANAGE_CAPABILITY = 'roles.manage';
+    private const MANAGE_CAPABILITY = 'core.role.define';
 
     /** List columns the client may sort by, mapped to database columns. */
     private const SORTABLE = [
@@ -252,6 +252,8 @@ class RoleController extends Controller
 
         $selected = array_map('intval', $data['permissions']);
 
+        $this->assertProtectedPermissionsAllowed(false, $selected);
+
         $role = DB::transaction(function () use ($data, $selected): Role {
             $role = Role::query()->create([
                 'role_key' => $data['role_key'],
@@ -269,6 +271,25 @@ class RoleController extends Controller
         ]);
 
         return redirect('/admin/roles/'.$role->id)->with('status', 'Role created.');
+    }
+
+    /**
+     * A protected permission (DEC-060) can be held only by the protected Super Admin role.
+     * General roles are refused here, so a form cannot grant protected access.
+     *
+     * @param  list<int>  $selected
+     */
+    private function assertProtectedPermissionsAllowed(bool $roleIsProtected, array $selected): void
+    {
+        if ($roleIsProtected || $selected === []) {
+            return;
+        }
+
+        if (Permission::query()->whereIn('id', $selected)->where('protected_flag', true)->exists()) {
+            throw ValidationException::withMessages([
+                'permissions' => 'A protected permission can only be held by the protected Super Admin role.',
+            ]);
+        }
     }
 
     /** @return list<array{id: int, capability_key: string, protected: bool}> */
@@ -325,6 +346,7 @@ class RoleController extends Controller
         $removed = array_values(array_diff($current, $selected));
         $statusBefore = $role->status;
 
+        $this->assertProtectedPermissionsAllowed((bool) $role->protected_flag, $selected);
         $this->assertProtectedRoleRules($role, $data['status'], $selected);
 
         if ($removed !== [] && Permission::query()->whereIn('id', $removed)->where('protected_flag', true)->exists()) {
@@ -351,7 +373,7 @@ class RoleController extends Controller
     /**
      * Disables, enables, trashes or restores several roles at once. Protected roles are
      * never changed here. Trashing is refused while users still hold the role, and every
-     * disable or trash must leave an active role that keeps roles.manage.
+     * disable or trash must leave an active role that keeps core.role.define.
      */
     public function bulkStatus(Request $request): RedirectResponse
     {
@@ -491,14 +513,14 @@ class RoleController extends Controller
 
         if (! $otherRoleKeepsIt && ! $thisRoleKeepsIt) {
             throw ValidationException::withMessages([
-                'permissions' => 'At least one active role must keep the roles.manage permission.',
+                'permissions' => 'At least one active role must keep the core.role.define permission.',
             ]);
         }
     }
 
     /**
      * Bulk variant: checks the whole batch at once, so two roles that are the only
-     * remaining holders cannot be removed together. Only roles that hold roles.manage
+     * remaining holders cannot be removed together. Only roles that hold core.role.define
      * matter here.
      *
      * @param  \Illuminate\Support\Collection<int, Role>  $leaving
@@ -524,7 +546,7 @@ class RoleController extends Controller
 
         if (! $remainingKeepsIt) {
             throw ValidationException::withMessages([
-                'ids' => 'At least one active role must keep the roles.manage permission.',
+                'ids' => 'At least one active role must keep the core.role.define permission.',
             ]);
         }
     }

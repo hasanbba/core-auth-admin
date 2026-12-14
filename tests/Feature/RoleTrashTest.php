@@ -50,11 +50,11 @@ class RoleTrashTest extends TestCase
         );
     }
 
-    /** An unprotected role that grants users.view. */
+    /** An unprotected role that grants core.user.read. */
     private function roleWithUsersView(string $key): Role
     {
         $role = Role::query()->create(['role_key' => $key, 'status' => Role::STATUS_ACTIVE, 'protected_flag' => false]);
-        $role->permissions()->sync([Permission::query()->where('capability_key', 'users.view')->firstOrFail()->id]);
+        $role->permissions()->sync([Permission::query()->where('capability_key', 'core.user.read')->firstOrFail()->id]);
 
         return $role;
     }
@@ -66,11 +66,11 @@ class RoleTrashTest extends TestCase
         $this->grant($holder, $role);
 
         $authorizer = app(Authorizer::class);
-        $this->assertTrue($authorizer->can($holder, 'users.view'));
+        $this->assertTrue($authorizer->can($holder, 'core.user.read'));
 
         $role->delete();
 
-        $this->assertFalse($authorizer->can($holder, 'users.view'));
+        $this->assertFalse($authorizer->can($holder, 'core.user.read'));
     }
 
     public function test_role_with_active_users_cannot_be_trashed(): void

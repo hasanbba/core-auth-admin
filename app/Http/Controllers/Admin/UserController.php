@@ -59,7 +59,7 @@ class UserController extends Controller
                 'to' => $page->lastItem() ?? 0,
             ],
             'filters' => $filters,
-            'canManage' => $request->user()->can('users.manage'),
+            'canManage' => $request->user()->can('core.user.update'),
             'currentUserId' => $request->user()->id,
         ]);
     }
@@ -347,8 +347,8 @@ class UserController extends Controller
                 ->get(['id', 'role_key']),
             'assignments' => $assignments,
             'statuses' => [User::STATUS_ACTIVE, 'disabled'],
-            'canManage' => $request->user()->can('users.manage'),
-            'canManageRoles' => $request->user()->can('roles.manage'),
+            'canManage' => $request->user()->can('core.user.update'),
+            'canManageRoles' => $request->user()->can('core.role.assign'),
             'minimumPassword' => $this->policy->minimumFor($user),
         ]);
     }

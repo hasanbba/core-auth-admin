@@ -26,7 +26,7 @@ class AppServiceProvider extends ServiceProvider
     {
         Auth::provider('psd', fn ($app, array $config) => new PsdUserProvider());
 
-        // Every capability check ("can:users.view", Gate::allows(...)) goes through the Authorizer.
+        // Every capability check ("can:core.user.read", Gate::allows(...)) goes through the Authorizer.
         Gate::before(function (?User $user, string $ability): ?bool {
             if ($user === null) {
                 return null;

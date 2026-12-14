@@ -13,7 +13,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 /**
  * Uploads, removes and serves the logo and favicon.
  *
- * Changes require settings.manage on the server. The public show action only
+ * Changes require core.settings.write on the server. The public show action only
  * answers for the current logo or favicon, so login pages can display them
  * without exposing any other stored file.
  */

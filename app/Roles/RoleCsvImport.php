@@ -12,12 +12,13 @@ use Illuminate\Support\Facades\DB;
  * Parses and applies a roles CSV file.
  *
  * Format: a header row "role_key,status,permissions", then one role per row. Permissions is a
- * semicolon-separated list of capability keys (e.g. "users.view;roles.manage"); it may be empty.
+ * semicolon-separated list of capability keys (e.g. "core.user.read;core.role.define"); it may be empty.
  *
  * Rules, applied in preview and again at import time:
  * - A key that already exists (including trashed roles) is skipped, never updated.
  * - A key listed twice in the file is an error on its second occurrence.
  * - Unknown capability keys are an error; a file can never grant a permission that does not exist.
+ * - Protected capability keys are an error; only the protected Super Admin role may hold them (DEC-060).
  * - Imported roles are never protected. Protection is set only by the system, never by a file.
  * - At most MAX_ROWS rows per file.
  *
@@ -86,6 +87,7 @@ final class RoleCsvImport
 
         $existingKeys = Role::query()->withTrashed()->pluck('role_key')->flip()->all();
         $knownCapabilities = Permission::query()->pluck('capability_key')->flip()->all();
+        $protectedCapabilities = Permission::query()->where('protected_flag', true)->pluck('capability_key')->flip()->all();
 
         $seenInFile = [];
         $rows = [];
@@ -96,7 +98,7 @@ final class RoleCsvImport
                 ? []
                 : array_values(array_filter(array_map('trim', explode(';', $permissionText)), fn ($key) => $key !== ''));
 
-            [$result, $message] = $this->judge($roleKey, $status, $permissions, $existingKeys, $knownCapabilities, $seenInFile);
+            [$result, $message] = $this->judge($roleKey, $status, $permissions, $existingKeys, $knownCapabilities, $protectedCapabilities, $seenInFile);
 
             $rows[] = [
                 'line' => $line,
@@ -160,7 +162,7 @@ final class RoleCsvImport
      * @param  array<string, true>  $seenInFile
      * @return array{0: string, 1: string}
      */
-    private function judge(string $roleKey, string $status, array $permissions, array $existingKeys, array $knownCapabilities, array &$seenInFile): array
+    private function judge(string $roleKey, string $status, array $permissions, array $existingKeys, array $knownCapabilities, array $protectedCapabilities, array &$seenInFile): array
     {
         if (preg_match(self::ROLE_KEY_PATTERN, $roleKey) !== 1) {
             return ['error', 'Invalid role key. Use 3–64 lowercase letters, digits, dashes or underscores, starting with a letter.'];
@@ -173,6 +175,10 @@ final class RoleCsvImport
         foreach ($permissions as $capability) {
             if (! isset($knownCapabilities[$capability])) {
                 return ['error', 'Unknown permission: '.$capability.'.'];
+            }
+
+            if (isset($protectedCapabilities[$capability])) {
+                return ['error', 'Protected permission cannot be granted by file: '.$capability.'.'];
             }
         }
 

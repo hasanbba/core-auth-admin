@@ -55,7 +55,7 @@ class SuperAdminContinuityTest extends TestCase
             'status' => Role::STATUS_ACTIVE,
             'protected_flag' => false,
         ]);
-        $role->permissions()->sync([Permission::query()->where('capability_key', 'users.manage')->value('id')]);
+        $role->permissions()->sync(Permission::query()->whereIn('capability_key', ['core.user.update', 'core.user.status.manage'])->pluck('id')->all());
 
         $this->grant($user, 'continuity-user-manager');
 

@@ -59,7 +59,7 @@ class PasswordPolicyTest extends TestCase
         );
     }
 
-    /** A role that carries only the users.manage capability, so it counts as an administrator. */
+    /** A role that carries only the core.user.create capability, so it counts as an administrator. */
     private function administratorRole(): Role
     {
         $role = Role::query()->create([
@@ -67,7 +67,7 @@ class PasswordPolicyTest extends TestCase
             'status' => Role::STATUS_ACTIVE,
             'protected_flag' => 0,
         ]);
-        $role->permissions()->attach(Permission::query()->where('capability_key', 'users.manage')->firstOrFail()->id);
+        $role->permissions()->attach(Permission::query()->where('capability_key', 'core.user.create')->firstOrFail()->id);
 
         return $role;
     }

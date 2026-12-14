@@ -15,7 +15,7 @@ const form = useForm({
     permissions: [...props.selected],
 });
 
-// Permissions are grouped by their module prefix, for example "users" in "users.view".
+// Permissions are grouped by their module prefix, for example "core" in "core.user.read".
 const groups = computed(() => {
     const map = new Map();
     for (const permission of props.permissions) {

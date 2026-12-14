@@ -31,8 +31,8 @@ class PrivateFrontendFoundationTest extends TestCase
                 'Foundation routes must require authentication.',
             );
             $this->assertTrue(
-                collect($middleware)->contains(fn (string $m): bool => str_contains($m, 'roles.manage')),
-                'Foundation routes must require the roles.manage capability.',
+                collect($middleware)->contains(fn (string $m): bool => str_contains($m, 'core.role.define')),
+                'Foundation routes must require the core.role.define capability.',
             );
             $this->assertLessThan(
                 array_search(StartSession::class, $middleware, true),

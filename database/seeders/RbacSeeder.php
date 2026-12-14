@@ -18,14 +18,25 @@ class RbacSeeder extends Seeder
 {
     /** Core capabilities. Plugins add their own later. */
     public const CAPABILITIES = [
-        'users.view',
-        'users.manage',
-        'roles.manage',
-        'audit.view',
-        'settings.view',
-        'settings.manage',
+        'core.user.read',
+        'core.user.create',
+        'core.user.update',
+        'core.user.status.manage',
+        'core.user.invite',
+        'core.role.define',
+        'core.role.assign',
+        'core.settings.read',
+        'core.settings.write',
+        'core.settings.protected.write',
+        'core.audit.read',
         'plugins.view',
         'plugins.manage',
+    ];
+
+    /** Protected identifiers (DEC-060): held only by the protected Super Admin role. */
+    public const PROTECTED = [
+        'core.audit.read',
+        'core.settings.protected.write',
     ];
 
     public function run(): void
@@ -33,7 +44,7 @@ class RbacSeeder extends Seeder
         $permissions = collect(self::CAPABILITIES)->map(
             fn (string $key) => Permission::query()->firstOrCreate(
                 ['capability_key' => $key],
-                ['plugin_id' => null, 'protected_flag' => 0, 'status' => Permission::STATUS_ACTIVE],
+                ['plugin_id' => null, 'protected_flag' => in_array($key, self::PROTECTED, true) ? 1 : 0, 'status' => Permission::STATUS_ACTIVE],
             ),
         );
 

@@ -14,15 +14,15 @@ class HandleInertiaRequests extends Middleware
         $navigation = [];
 
         // Only list the admin link to users who may open it; the route is still guarded.
-        if ($request->user()?->can('users.view')) {
+        if ($request->user()?->can('core.user.read')) {
             $navigation[] = ['label' => 'Users', 'href' => route('admin.users.index', absolute: false)];
         }
 
-        if ($request->user()?->can('roles.manage')) {
+        if ($request->user()?->can('core.role.define')) {
             $navigation[] = ['label' => 'Roles', 'href' => route('admin.roles.index', absolute: false)];
         }
 
-        if ($request->user()?->can('settings.view')) {
+        if ($request->user()?->can('core.settings.read')) {
             $navigation[] = ['label' => 'Settings', 'href' => route('admin.settings.index', absolute: false)];
             $navigation[] = ['label' => 'System health', 'href' => route('admin.health.index', absolute: false)];
         }
@@ -37,7 +37,7 @@ class HandleInertiaRequests extends Middleware
             }
         }
 
-        if ($request->user()?->can('audit.view')) {
+        if ($request->user()?->can('core.audit.read')) {
             $navigation[] = ['label' => 'Audit log', 'href' => route('admin.audit.index', absolute: false)];
         }
 
