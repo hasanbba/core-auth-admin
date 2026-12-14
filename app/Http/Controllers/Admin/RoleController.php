@@ -181,7 +181,7 @@ class RoleController extends Controller
      * Checks an uploaded roles CSV without writing anything. The rows that would be created are
      * kept in the session, so Import applies exactly what the administrator reviewed.
      */
-    public function importPreview(Request $request, RoleCsvImport $importer): RedirectResponse
+    public function importPreview(Request $request, RoleCsvImport $importer, Authorizer $authorizer): RedirectResponse
     {
         $request->validate([
             'file' => ['required', 'file', 'mimes:csv,txt', 'max:512'],
@@ -198,16 +198,36 @@ class RoleController extends Controller
             return back()->with('role_import', ['error' => $report['error']]);
         }
 
-        $pending = array_values(array_filter($report['rows'], fn (array $row) => $row['result'] === 'create'));
+        // Permission escalation (CORE-03): a row that grants a permission the importer does not hold
+        // is shown as an error in the preview. apply() checks again under the guard lock.
+        $actor = $request->user();
+        $rows = array_map(function (array $row) use ($actor, $authorizer): array {
+            if ($row['result'] !== 'create') {
+                return $row;
+            }
+
+            foreach ($row['permissions'] as $capability) {
+                if (! $authorizer->can($actor, $capability)) {
+                    return array_merge($row, [
+                        'result' => 'error',
+                        'message' => 'You cannot grant the permission '.$capability.' because you do not hold it.',
+                    ]);
+                }
+            }
+
+            return $row;
+        }, $report['rows']);
+
+        $pending = array_values(array_filter($rows, fn (array $row) => $row['result'] === 'create'));
         $request->session()->put('role_import_pending', $pending);
 
         return back()->with('role_import', [
             'error' => null,
-            'rows' => $report['rows'],
+            'rows' => $rows,
             'counts' => [
                 'create' => count($pending),
-                'skip' => count(array_filter($report['rows'], fn (array $row) => $row['result'] === 'skip')),
-                'error' => count(array_filter($report['rows'], fn (array $row) => $row['result'] === 'error')),
+                'skip' => count(array_filter($rows, fn (array $row) => $row['result'] === 'skip')),
+                'error' => count(array_filter($rows, fn (array $row) => $row['result'] === 'error')),
             ],
         ]);
     }
@@ -223,7 +243,7 @@ class RoleController extends Controller
             ]);
         }
 
-        $result = $importer->apply($pending, $request->user(), $this->audit);
+        $result = $importer->apply($pending, $request->user(), $this->audit, $this->authorizer);
 
         return redirect('/admin/roles')->with('status', 'Imported '.$result['created'].' role(s); skipped '.$result['skipped'].' existing.');
     }
@@ -387,13 +407,14 @@ class RoleController extends Controller
             throw ValidationException::withMessages(['permissions' => 'A protected permission cannot be removed from a role.']);
         }
 
-        $this->assertManageCapabilityRemains($role, $data['status'], $selected);
-
         // OD-006 (owner, 2026-12-15) and permission escalation (CORE-03) are checked under the guard
         // lock, with the current state read after the lock, so a concurrent grant or permission edit
         // cannot slip in between the check and the write.
         $denied = AuthorizationGuard::transaction(function () use ($request, $role, $data, $selected, &$added): ?string {
             AuthorizationGuard::lockAndBump();
+
+            // Continuity (core.role.define) is checked after the lock, so a concurrent change is seen.
+            $this->assertManageCapabilityRemains($role, $data['status'], $selected);
 
             $currentStatus = Role::query()->whereKey($role->id)->value('status');
             if ($data['status'] === Role::STATUS_DISABLED && $currentStatus === Role::STATUS_ACTIVE
@@ -465,14 +486,15 @@ class RoleController extends Controller
             return back()->with('status', '0 role(s) updated.');
         }
 
-        if (in_array($action, ['disable', 'trash'], true)) {
-            $this->assertManageCapabilityRemainsWithout($eligible);
-        }
-
         $actor = $request->user();
 
         AuthorizationGuard::transaction(function () use ($eligible, $action, $actor): void {
             AuthorizationGuard::lockAndBump();
+
+            // Continuity (core.role.define) is checked after the lock, with the current state.
+            if (in_array($action, ['disable', 'trash'], true)) {
+                $this->assertManageCapabilityRemainsWithout($eligible);
+            }
 
             // OD-006 (owner, 2026-12-15): a role with active users cannot be disabled or trashed.
             // Checked under the guard lock so a concurrent grant cannot add a user in between.

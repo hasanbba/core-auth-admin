@@ -103,9 +103,9 @@ An independent read-only review by a sub-agent (requested by the owner) found th
 
 - Permission-edit escalation (important), fixed: `RoleController::update` and `store` now refuse adding a permission the actor does not hold (`authority.denied`, reason `permission_escalation`). Test: `Core03RoleAuthorityTest` (3 new tests).
 - Race between the over-grant and OD-006 checks and their writes (important), fixed by design: the checks now run inside the guard transaction after `lockAndBump()`, and audit runs after the transaction. The fix is not proven by a concurrency test; the suite runs in one process.
-- Open: CSV role import (`RoleCsvImport`, lines 158–162) attaches permissions to a new role without an actor check, so the same escalation exists there. It was not changed; owner decision needed.
-- Open: the core.role.define continuity checks (`assertManageCapabilityRemains` and `assertManageCapabilityRemainsWithout` in `RoleController`) run before the transaction, not under the guard lock; not changed here.
-- Minor, open: the direct-grant route test accepts any 404 and does not prove the route is absent.
+- CSV role import escalation (important), fixed on 2026-12-15 by owner decision: preview marks a row that grants an unheld permission as an error, and `RoleCsvImport::apply()` re-checks under the guard lock, writes nothing, and audits `authority.denied` when a row fails. Tests: two CSV tests in `Core03RoleAuthorityTest`.
+- Continuity checks (`assertManageCapabilityRemains` and `assertManageCapabilityRemainsWithout`), fixed on 2026-12-15 by owner decision: now run inside the guard transaction after `lockAndBump()`.
+- Direct-grant route test, strengthened on 2026-12-15 by owner decision: it inspects the route table for any URI containing "permission", instead of accepting a 404.
 - Unverified: whether deactivating a user revokes their sessions.
 
 ## Acceptance

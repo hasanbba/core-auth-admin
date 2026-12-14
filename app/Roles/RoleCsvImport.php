@@ -4,10 +4,12 @@ namespace App\Roles;
 
 use App\Audit\AuditRecorder;
 use App\Authorization\AuthorizationGuard;
+use App\Authorization\Authorizer;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Parses and applies a roles CSV file.
@@ -134,16 +136,29 @@ final class RoleCsvImport
      * @param  list<array{line: int, role_key: string, status: string, permissions: list<string>}>  $pending
      * @return array{created: int, skipped: int}
      */
-    public function apply(array $pending, ?User $actor, AuditRecorder $audit): array
+    public function apply(array $pending, ?User $actor, AuditRecorder $audit, ?Authorizer $authorizer = null): array
     {
+        $authorizer ??= app(Authorizer::class);
         $created = 0;
         $skipped = 0;
+        $denied = false;
 
-        AuthorizationGuard::transaction(function () use ($pending, $actor, $audit, &$created, &$skipped): void {
+        AuthorizationGuard::transaction(function () use ($pending, $actor, $audit, $authorizer, &$created, &$skipped, &$denied): void {
             // A retry re-runs this closure, so the counters start again from zero for each attempt.
             $created = 0;
             $skipped = 0;
+            $denied = false;
             AuthorizationGuard::lockAndBump();
+
+            // Permission escalation (CORE-03), checked under the guard lock: a file cannot grant
+            // a permission the importer does not hold. Nothing is written when any row fails.
+            foreach ($pending as $row) {
+                if ($actor === null || ! $authorizer->holdsAll($actor, $row['permissions'])) {
+                    $denied = true;
+
+                    return;
+                }
+            }
 
             foreach ($pending as $row) {
                 if (Role::query()->withTrashed()->where('role_key', $row['role_key'])->exists()) {
@@ -170,6 +185,16 @@ final class RoleCsvImport
                 'skipped' => $skipped,
             ]);
         });
+
+        if ($denied) {
+            $audit->record($actor, 'authority.denied', 'roles', context: [
+                'reason' => 'permission_escalation',
+            ]);
+
+            throw ValidationException::withMessages([
+                'file' => 'The file grants a permission you do not hold. Nothing was imported.',
+            ]);
+        }
 
         return ['created' => $created, 'skipped' => $skipped];
     }

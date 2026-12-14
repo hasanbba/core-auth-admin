@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Audit\AuditRecorder;
+use App\Authorization\Authorizer;
 use App\Models\AuditEvent;
 use App\Models\Permission;
 use App\Models\ResourceScope;
@@ -9,8 +11,11 @@ use App\Models\Role;
 use App\Models\RoleAssignment;
 use App\Models\User;
 use Database\Factories\UserFactory;
+use App\Roles\RoleCsvImport;
 use Database\Seeders\RbacSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
 /**
@@ -97,14 +102,41 @@ class Core03RoleAuthorityTest extends TestCase
         $this->assertSame('over_revoke', json_decode((string) $denied->context, true)['reason']);
     }
 
-    public function test_there_is_no_route_for_a_direct_permission_grant_to_a_user(): void
+    public function test_a_csv_preview_refuses_a_row_that_grants_a_permission_the_importer_does_not_hold(): void
     {
-        $admin = $this->userWithRole(Role::SUPER_ADMIN);
-        $target = UserFactory::new()->create();
+        $importer = $this->userWithRole($this->makeRole('importer_role', ['core.role.define', 'core.user.read']));
+        $file = UploadedFile::fake()->createWithContent('roles.csv', "role_key,status,permissions\nsneaky_import,active,core.user.update\n");
 
-        $this->actingAs($admin)
-            ->post("/admin/users/{$target->id}/permissions", ['permission_id' => 1])
-            ->assertNotFound();
+        $this->actingAs($importer)
+            ->post('/admin/roles/import/preview', ['file' => $file])
+            ->assertSessionHas('role_import', fn (array $report): bool => $report['counts']['create'] === 0 && $report['counts']['error'] === 1);
+
+        $this->assertFalse(Role::query()->where('role_key', 'sneaky_import')->exists());
+    }
+
+    public function test_csv_apply_refuses_pending_rows_the_importer_cannot_grant(): void
+    {
+        $importer = $this->userWithRole($this->makeRole('importer_role', ['core.role.define', 'core.user.read']));
+        $pending = [['line' => 2, 'role_key' => 'sneaky_apply', 'status' => 'active', 'permissions' => ['core.user.update']]];
+
+        try {
+            app(RoleCsvImport::class)->apply($pending, $importer, app(AuditRecorder::class), app(Authorizer::class));
+            $this->fail('apply() must refuse a permission the importer does not hold.');
+        } catch (ValidationException) {
+            // Expected: nothing is written.
+        }
+
+        $this->assertFalse(Role::query()->where('role_key', 'sneaky_apply')->exists());
+    }
+
+    public function test_no_registered_route_grants_a_permission_directly_to_a_user(): void
+    {
+        // Checks the route table itself, so the absence is proven rather than inferred from a 404.
+        $routes = collect(app('router')->getRoutes()->getRoutes());
+
+        $matching = $routes->filter(fn ($route) => str_contains($route->uri(), 'permission'));
+
+        $this->assertTrue($matching->isEmpty(), 'Unexpected route(s): '.$matching->map(fn ($route) => $route->uri())->implode(', '));
     }
 
     public function test_a_revoked_role_stops_granting_access_on_the_next_request(): void
