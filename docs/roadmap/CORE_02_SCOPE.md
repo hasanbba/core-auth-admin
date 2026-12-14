@@ -33,7 +33,7 @@ These items are listed so the owner sees what CORE-02 would verify rather than r
 ## Validation added (2026-12-15)
 
 - `Core02RequestSecurityTest` (3 tests, psd_test_db): `revokeSessions()` keeps only the given session and does not touch other users' sessions; without a keep identifier it removes all of the user's sessions; a state-changing request without a CSRF token returns 419. The CSRF test switches the environment to `local` for one request, because the framework skips request-forgery checks in unit tests.
-- Scope of the session test: the model method only. The HTTP paths that call it (self password change, administrator reset, password reset) are not yet tested end to end.
+- HTTP paths that call the revocation are already covered by existing tests: self password change (`AdminFeatureTest::test_self_password_change_signs_out_other_sessions`), administrator reset (`AdminFeatureTest`, sessions of the target removed), and password reset (`PasswordResetTest::test_valid_token_sets_a_new_password_and_signs_out_other_sessions`). An earlier note in this document said these were untested; that was incorrect.
 - Full suite: 215 tests passed on psd_test_db.
 
 ## Proposed bounded scope
