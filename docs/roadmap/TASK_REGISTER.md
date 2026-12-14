@@ -37,7 +37,7 @@ Each section is one independently authorized leaf task. Exact executable file sc
 | CORE-04 | Implement Core Super Admin and client administration | D | Administration authority | Foundation | Implementation | ACCEPTED WITHIN PRIVATE DEVELOPMENT SCOPE (OWNER, 2026-12-15) |
 
 | CORE-05 | Implement redacted audit and Core security boundaries | D | Audit and security | Foundation | Implementation | ACCEPTED WITHIN PRIVATE DEVELOPMENT SCOPE (OWNER, 2026-12-15) |
-| V-CORE | Verify Core security and concurrency | D | Core acceptance | Foundation | Validation | BLOCKED |
+| V-CORE | Verify Core security and concurrency | D | Core acceptance | Foundation | Validation | ACCEPTED WITHIN PRIVATE DEVELOPMENT SCOPE (OWNER, 2026-12-15) |
 | UI-01 | Specify shared administration component catalogue | E | UI contracts | Foundation | Design | ACCEPTED |
 | UI-02 | Implement persistent administration shell and navigation | E | Admin shell | Foundation | Implementation | ACCEPTED (BOUNDED UI-02-P01); FULL ACCEPTANCE PENDING V-CORE |
 | UI-03 | Implement dashboard, settings and audit views | E | Admin services | Core and Plugin MVP | Implementation | BLOCKED |
@@ -813,7 +813,7 @@ The owner formally accepted the DB-01 private Core physical migration implementa
 - **Failure and rollback:** Stop, preserve evidence and hold affected use. Restore only under approved procedure with actual state verified.
 - **Documentation obligations:** Update authorized task/gate references and evidence, keep unresolved policy and skipped checks explicit.
 - **Authorization:** Separate explicit future owner authorization, including exact effect and target. No roadmap approval authorizes execution.
-- **Current status and blockers:** BLOCKED; unaccepted predecessors and applicable gates
+- **Current status and blockers:** ACCEPTED WITHIN PRIVATE DEVELOPMENT SCOPE by the owner on 2026-12-15, with the listed qualifications. Scope: docs/roadmap/V_CORE_SCOPE.md (approved 2026-12-15). Verified on psd_test_db: revocation race and claim race in tests/Feature/VCoreRaceTest.php (10 of 10 runs each); last-admin race in tests/Feature/Core04ConcurrencyTest.php (10 of 10 runs); full suite 271 of 271; entry-point review in scope section 11 (flag: Inertia DevTools route; configuration change not made). Qualifications: the revocation test checks one interleaving (uncommitted revoke, then commit), not a blocking race; the claim test checks the database unique key, not the HTTP registration path; two-session browser check not performed; route 403 denials are not audited (CORE-05 qualification). Gate G-11 remains a separate owner review.
 - **Completion:** Authorized scope fulfilled; evidence and diff reviewable; owner accepts separately.
 
 ## UI-01 — Specify shared administration component catalogue

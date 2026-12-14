@@ -1,6 +1,6 @@
 # V-CORE Scope Proposal
 
-Status: SCOPE APPROVED by the owner on 2026-12-15 (scope only; owner acceptance of V-CORE is a separate, later review). Approved changes are limited to section 4. Not accepted. Test results are recorded in section 10.
+Status: SCOPE APPROVED by the owner on 2026-12-15. V-CORE ACCEPTED WITHIN PRIVATE DEVELOPMENT SCOPE by the owner on 2026-12-15, with the qualifications listed in sections 10 and 11. Approved changes are limited to section 4. Gate G-11 remains a separate owner review.
 
 Written for: the project owner, to approve, change or hold the V-CORE scope before any verification work starts.
 
