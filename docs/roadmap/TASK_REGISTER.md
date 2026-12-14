@@ -34,7 +34,7 @@ Each section is one independently authorized leaf task. Exact executable file sc
 | CORE-02 | Implement authentication and session security | D | Authentication | Foundation | Implementation | ACCEPTED WITHIN PRIVATE DEVELOPMENT SCOPE (OWNER, 2026-12-15) |
 | CORE-03 | Implement roles, permissions and assignment-bound scopes | D | Authorization | Foundation | Implementation | ACCEPTED WITHIN PRIVATE DEVELOPMENT SCOPE (OWNER, 2026-12-15) |
 
-| CORE-04 | Implement Core Super Admin and client administration | D | Administration authority | Foundation | Implementation | SCOPE APPROVED (OWNER, 2026-12-15); implementation not authorized |
+| CORE-04 | Implement Core Super Admin and client administration | D | Administration authority | Foundation | Implementation | IMPLEMENTED WITHIN PRIVATE DEVELOPMENT SCOPE, NOT ACCEPTED (2026-12-15); owner acceptance pending |
 
 | CORE-05 | Implement redacted audit and Core security boundaries | D | Audit and security | Foundation | Implementation | BLOCKED |
 | V-CORE | Verify Core security and concurrency | D | Core acceptance | Foundation | Validation | BLOCKED |
@@ -755,7 +755,7 @@ The owner formally accepted the DB-01 private Core physical migration implementa
 - **Failure and rollback:** Stop, preserve evidence and hold affected use. Restore only under approved procedure with actual state verified.
 - **Documentation obligations:** Update authorized task/gate references and evidence, keep unresolved policy and skipped checks explicit.
 - **Authorization:** Separate explicit future owner authorization, including exact effect and target. No roadmap approval authorizes execution.
-- **Current status and blockers:** SCOPE APPROVED (owner, 2026-12-15) as scope only: docs/roadmap/CORE_04_SCOPE.md. Hard predecessor CORE-03 is accepted within private development scope (2026-12-15). Implementation is not authorized and needs a separate owner authorization. Gate G-10 remains open; the task stays BLOCKED for acceptance until G-10 and the owner accept it.
+- **Current status and blockers:** IMPLEMENTED WITHIN PRIVATE DEVELOPMENT SCOPE, NOT ACCEPTED (2026-12-15). Scope: docs/roadmap/CORE_04_SCOPE.md (approved as scope 2026-12-15; implementation authorized by the owner the same day). Evidence: tests/Feature/Core04AdministrationTest.php (8 tests: protected Super Admin role, last-administrator continuity on single update, bulk, revocation, client administrator over-grant) and tests/Feature/Core04ConcurrencyTest.php (concurrent removal of the last two Super Admins; psd_test_db only; committed rows removed in tearDown). Full suite 238/238 on MariaDB psd_test_db. Not verified: FR-CLIENT-001/002 profile and settings work, cross-installation denial, V-CORE and the protected-catalogue gate G-10 (still open). Owner acceptance is required; CORE-05 stays blocked until then.
 - **Completion:** Authorized scope fulfilled; evidence and diff reviewable; owner accepts separately.
 
 ## CORE-05 — Implement redacted audit and Core security boundaries
