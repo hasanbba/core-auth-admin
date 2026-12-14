@@ -478,9 +478,15 @@ class UserController extends Controller
             return back();
         }
 
-        if ($request->user()->is($user) && $role->role_key === Role::SUPER_ADMIN) {
+        // Self-changes to role assignments are refused for every role (CAP-02). Audited as a denial.
+        if ($request->user()->is($user)) {
+            $this->audit->record($request->user(), 'authority.denied', 'user:'.$user->id, context: [
+                'role_key' => $role->role_key,
+                'reason' => 'self_revoke',
+            ]);
+
             throw ValidationException::withMessages([
-                'role' => 'You cannot revoke your own Super Admin role.',
+                'role' => 'You cannot revoke a role from your own account.',
             ]);
         }
 

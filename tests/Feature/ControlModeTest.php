@@ -83,6 +83,29 @@ class ControlModeTest extends TestCase
             ->where('user_id', $admin->id)->where('role_id', $superAdmin->id)->count());
     }
 
+    public function test_an_administrator_cannot_revoke_an_ordinary_role_from_their_own_account(): void
+    {
+        $admin = $this->userWithRole(Role::SUPER_ADMIN);
+        $helpdesk = Role::query()->create(['role_key' => 'helpdesk', 'status' => Role::STATUS_ACTIVE, 'protected_flag' => 0]);
+        RoleAssignment::query()->create([
+            'user_id' => $admin->id,
+            'role_id' => $helpdesk->id,
+            'scope_id' => ResourceScope::query()->firstOrFail()->id,
+            'status' => RoleAssignment::STATUS_ACTIVE,
+            'changed_at' => now(),
+        ]);
+
+        $this->actingAs($admin)
+            ->delete("/admin/users/{$admin->id}/roles/{$helpdesk->id}")
+            ->assertSessionHasErrors(['role' => 'You cannot revoke a role from your own account.']);
+
+        $this->assertTrue(RoleAssignment::query()
+            ->where('user_id', $admin->id)->where('role_id', $helpdesk->id)
+            ->where('status', RoleAssignment::STATUS_ACTIVE)->exists());
+
+        $denied = AuditEvent::query()->where('event_key', 'authority.denied')->latest('id')->firstOrFail();
+        $this->assertSame('self_revoke', json_decode((string) $denied->context, true)['reason']);
+    }
     public function test_granting_a_protected_role_to_another_account_is_audited_as_protected(): void
     {
         $admin = $this->userWithRole(Role::SUPER_ADMIN);
