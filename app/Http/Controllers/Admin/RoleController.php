@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Audit\AuditRecorder;
+use App\Authorization\AuthorizationGuard;
 use App\Http\Controllers\Controller;
 use App\Models\Permission;
 use App\Models\Role;
@@ -255,6 +256,8 @@ class RoleController extends Controller
         $this->assertProtectedPermissionsAllowed(false, $selected);
 
         $role = DB::transaction(function () use ($data, $selected): Role {
+            AuthorizationGuard::lockAndBump();
+
             $role = Role::query()->create([
                 'role_key' => $data['role_key'],
                 'status' => $data['status'],
@@ -356,6 +359,8 @@ class RoleController extends Controller
         $this->assertManageCapabilityRemains($role, $data['status'], $selected);
 
         DB::transaction(function () use ($role, $data, $selected): void {
+            AuthorizationGuard::lockAndBump();
+
             $role->update(['status' => $data['status']]);
             $role->permissions()->sync($selected);
         });
@@ -422,6 +427,8 @@ class RoleController extends Controller
         $actor = $request->user();
 
         DB::transaction(function () use ($eligible, $action, $actor): void {
+            AuthorizationGuard::lockAndBump();
+
             foreach ($eligible as $role) {
                 $before = ['status' => $role->status, 'trashed' => $role->trashed()];
 
@@ -472,6 +479,8 @@ class RoleController extends Controller
         $key = $role->role_key;
 
         DB::transaction(function () use ($role): void {
+            AuthorizationGuard::lockAndBump();
+
             $role->permissions()->detach();
             $role->forceDelete();
         });

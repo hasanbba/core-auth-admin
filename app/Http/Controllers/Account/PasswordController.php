@@ -4,10 +4,12 @@ namespace App\Http\Controllers\Account;
 
 use App\Audit\AuditRecorder;
 use App\Auth\PasswordPolicy;
+use App\Authorization\AuthorizationGuard;
 use App\Http\Controllers\Controller;
 use App\Rules\PasswordStrength;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -56,10 +58,14 @@ class PasswordController extends Controller
             ]);
         }
 
-        $user->setPassword($data['password']);
+        DB::transaction(function () use ($user, $data, $request): void {
+            AuthorizationGuard::lockAndBump();
 
-        // Other devices are signed out; this one stays signed in.
-        $user->revokeSessions($request->session()->getId());
+            $user->setPassword($data['password']);
+
+            // Other devices are signed out; this one stays signed in.
+            $user->revokeSessions($request->session()->getId());
+        });
 
         $this->audit->record($user, 'password.changed', 'user:'.$user->id, context: [
             'other_sessions_revoked' => true,

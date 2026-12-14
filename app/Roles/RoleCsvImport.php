@@ -3,6 +3,7 @@
 namespace App\Roles;
 
 use App\Audit\AuditRecorder;
+use App\Authorization\AuthorizationGuard;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
@@ -139,6 +140,8 @@ final class RoleCsvImport
         $skipped = 0;
 
         DB::transaction(function () use ($pending, $actor, $audit, &$created, &$skipped): void {
+            AuthorizationGuard::lockAndBump();
+
             foreach ($pending as $row) {
                 if (Role::query()->withTrashed()->where('role_key', $row['role_key'])->exists()) {
                     $skipped++;

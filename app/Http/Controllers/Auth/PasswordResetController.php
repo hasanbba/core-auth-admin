@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Audit\AuditRecorder;
 use App\Auth\PasswordPolicy;
+use App\Authorization\AuthorizationGuard;
 use App\Http\Controllers\Controller;
 use App\Mail\PasswordResetLink;
 use App\Models\AccountIdentifier;
@@ -158,6 +159,8 @@ class PasswordResetController extends Controller
             if ($problem !== null) {
                 throw ValidationException::withMessages(['password' => $problem]);
             }
+
+            AuthorizationGuard::lockAndBump();
 
             $user->setPassword($data['password']);
 

@@ -120,6 +120,8 @@ class UserController extends Controller
     private function applyBulkStatus(User $actor, array $ids, bool $deactivating): int
     {
         return DB::transaction(function () use ($actor, $ids, $deactivating): int {
+            AuthorizationGuard::lockAndBump();
+
             $users = User::query()->whereIn('id', $ids)->get();
 
             if ($deactivating) {
@@ -369,6 +371,8 @@ class UserController extends Controller
 
         // Disabling an active Super Admin goes through the same locked continuity check as bulk changes.
         DB::transaction(function () use ($user, $data): void {
+            AuthorizationGuard::lockAndBump();
+
             if ($data['status'] !== User::STATUS_ACTIVE && $this->isActiveSuperAdmin($user)) {
                 $this->assertSuperAdminRemains([$user->id], 'status');
             }
@@ -408,8 +412,12 @@ class UserController extends Controller
 
         // The user must choose their own password at next sign-in, and every
         // existing session for the account is signed out.
-        $user->setPassword($data['password'], mustChange: true);
-        $user->revokeSessions();
+        DB::transaction(function () use ($user, $data): void {
+            AuthorizationGuard::lockAndBump();
+
+            $user->setPassword($data['password'], mustChange: true);
+            $user->revokeSessions();
+        });
 
         $this->audit->record($request->user(), 'password.reset', 'user:'.$user->id, context: [
             'sessions_revoked' => true,

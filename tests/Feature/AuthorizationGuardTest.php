@@ -73,6 +73,18 @@ class AuthorizationGuardTest extends TestCase
         $this->assertSame($after, $context['guard_revision']);
     }
 
+    public function test_changing_a_user_status_advances_the_guard_revision(): void
+    {
+        $admin = $this->superAdmin();
+        $other = UserFactory::new()->create();
+        $before = (int) DB::table('authorization_guard')->where('id', 1)->value('revision');
+
+        $this->actingAs($admin)
+            ->patch("/admin/users/{$other->id}", ['display_name' => 'Other Person', 'status' => 'disabled'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame($before + 1, (int) DB::table('authorization_guard')->where('id', 1)->value('revision'));
+    }
     private function superAdmin(): User
     {
         $user = UserFactory::new()->create();
