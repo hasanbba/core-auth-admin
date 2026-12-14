@@ -1017,3 +1017,20 @@
     background: var(--psd-surface-hover);
     color: var(--psd-accent);
 }
+
+/* Narrow screens: the header actions wrap instead of overflowing the page, and the
+   signed-in user's name is shown in full rather than truncated. */
+@media (max-width: 575.98px) {
+    .shell-header-actions {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        min-inline-size: 0;
+        max-inline-size: 100%;
+    }
+
+    .shell-user__name {
+        max-inline-size: none;
+        overflow-wrap: anywhere;
+        white-space: normal;
+    }
+}
