@@ -67,6 +67,21 @@ Owner-attributable audit records with redaction, safe error responses, administr
 - A production-mode error response contains no stack trace or internal path.
 - An unauthorized user cannot read or export audit records; the denial is recorded without protected content.
 
+## Implementation evidence (2026-12-15)
+
+Implementation was authorized by the owner on 2026-12-15 after the scope approval. Not accepted.
+
+- Allow-list: `App\Audit\AuditContextPolicy` lists every event key and its context keys (inventory from the 45 audit call sites found by search). `AuditRecorder::record()` calls it before writing. An unlisted event, an unlisted context key, or a secret-named key (password, token, hash, secret, credential) rejects the whole event, and nothing is stored (owner decision).
+- Tests: `tests/Feature/Core05AuditAndBoundariesTest.php` covers unlisted event, unlisted key, secret-named keys (data provider), the allowed flag `password_change_required`, attributable fields (actor, subject, outcome, correlation key), unauthorized read denial (403), guest redirect, and production-mode error body (`app.debug` false) with no class name, stack trace or internal path.
+- Full suite: 269 of 269 on MariaDB `psd_test_db` (the same run that includes the earlier tests).
+- Database grants (read-only check, 2026-12-15): the application user has `SELECT, INSERT, UPDATE, DELETE` on `psd_db`. So `audit_events` is not append-only at the database level. No application code updates or deletes audit records. Changing grants is owner-managed and was not changed here.
+- Egress boundaries: the only outbound call found in `app/` is the password-reset mail (`PasswordResetController`). No `Http::`, Guzzle or curl call was found. Plugin package sources were not verified in this pass.
+
+Gaps (not met in this pass):
+- The validation case "the denial is recorded" is not implemented: a 403 from the `can:` route middleware is not written to the audit log.
+- Attributable-event coverage is partial: the tests cover a sample; the other security actions are not each tested.
+- Retention, export and SIEM stay excluded by owner decision.
+
 ## Acceptance
 
 Explicit owner acceptance after review. This scope does not accept any part of CORE-05 and does not unblock CORE-05 or V-CORE.

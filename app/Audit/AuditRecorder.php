@@ -8,12 +8,17 @@ use Illuminate\Support\Str;
 
 /**
  * Writes an immutable record of a security-relevant action.
- * Context is stored as a JSON object and must never contain passwords or hashes.
+ *
+ * Every event and context key must be on the allow-list in AuditContextPolicy. A rejected
+ * call throws before anything is written, so the caller's transaction or request fails
+ * instead of storing an unreviewed or secret value.
  */
 class AuditRecorder
 {
     /**
-     * @param  array<string, scalar|null>  $context
+     * @param  array<string, mixed>  $context
+     *
+     * @throws \InvalidArgumentException when the event or a context key is not allowed
      */
     public function record(
         ?User $actor,
@@ -23,6 +28,8 @@ class AuditRecorder
         array $context = [],
         ?string $correlationKey = null,
     ): void {
+        AuditContextPolicy::assertAllowed($eventKey, $context);
+
         AuditEvent::query()->create([
             'actor_user_id' => $actor?->getKey(),
             'actor_ref' => $actor ? 'user:'.$actor->getKey() : 'system',
