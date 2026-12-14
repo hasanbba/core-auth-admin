@@ -31,6 +31,19 @@ final class RoleCsvImport
     /** @var list<string> */
     public const HEADER = ['role_key', 'status', 'permissions'];
 
+    /**
+     * Earlier capability keys and their replacements (DEC-059, DEC-060). A file that
+     * still uses one is refused with the replacement named; nothing is converted silently.
+     */
+    public const REPLACED_KEYS = [
+        'users.view' => 'core.user.read',
+        'users.manage' => 'core.user.create, core.user.update, core.user.status.manage, core.user.invite',
+        'roles.manage' => 'core.role.define, core.role.assign',
+        'audit.view' => 'core.audit.read (protected; cannot be granted by file)',
+        'settings.view' => 'core.settings.read',
+        'settings.manage' => 'core.settings.write',
+    ];
+
     /** Same key rule as RoleController::store(), so an imported key is always a valid key. */
     private const ROLE_KEY_PATTERN = '/^[a-z][a-z0-9_-]{2,63}$/';
 
@@ -174,6 +187,10 @@ final class RoleCsvImport
 
         foreach ($permissions as $capability) {
             if (! isset($knownCapabilities[$capability])) {
+                if (isset(self::REPLACED_KEYS[$capability])) {
+                    return ['error', 'Permission '.$capability.' has been replaced. Use: '.self::REPLACED_KEYS[$capability].'.'];
+                }
+
                 return ['error', 'Unknown permission: '.$capability.'.'];
             }
 

@@ -104,6 +104,22 @@ class RoleCsvImportTest extends TestCase
         $this->assertFalse(Role::query()->where('role_key', 'field_clerk')->exists());
     }
 
+    public function test_an_earlier_capability_key_is_refused_with_its_replacement_named(): void
+    {
+        $admin = $this->superAdmin();
+        $before = Role::query()->count();
+
+        $this->actingAs($admin)->post('/admin/roles/import/preview', [
+            'file' => $this->csvFile("role_key,status,permissions\nfield_clerk,active,users.view\nmanager_x,active,users.manage\n"),
+        ])
+            ->assertRedirect()
+            ->assertSessionHas('role_import', fn (array $report) => $report['counts'] === ['create' => 0, 'skip' => 0, 'error' => 2]
+                && str_contains($report['rows'][0]['message'], 'has been replaced. Use: core.user.read.')
+                && str_contains($report['rows'][1]['message'], 'core.user.create, core.user.update, core.user.status.manage, core.user.invite'));
+
+        $this->assertSame($before, Role::query()->count());
+    }
+
     public function test_apply_creates_only_the_reviewed_rows_with_their_permissions_and_is_audited(): void
     {
         $admin = $this->superAdmin();
