@@ -16,6 +16,23 @@ use Illuminate\Support\Facades\DB;
  */
 class Authorizer
 {
+    /**
+     * True only when the user holds every listed capability. Used for over-grant denial (CORE-03):
+     * an administrator may assign a role, or add a permission to a role, only when they hold it.
+     *
+     * @param  iterable<string>  $capabilityKeys
+     */
+    public function holdsAll(User $user, iterable $capabilityKeys): bool
+    {
+        foreach ($capabilityKeys as $capability) {
+            if (! $this->can($user, $capability)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     public function can(User $user, string $capability): bool
     {
         return DB::table('role_assignments as ra')

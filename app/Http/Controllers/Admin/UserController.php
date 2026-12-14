@@ -489,14 +489,18 @@ class UserController extends Controller
             ]);
         }
 
-        $this->assertActorHoldsRolePermissions($request, $user, $role, 'over_grant');
-
         $scope = $this->globalScope();
 
         $before = $this->policy->minimumFor($user);
 
-        $guardRevision = AuthorizationGuard::transaction(function () use ($user, $role, $scope): int {
+        // The over-grant check runs under the guard lock, so a concurrent permission edit cannot
+        // slip in between the check and the assignment.
+        $guardRevision = AuthorizationGuard::transaction(function () use ($request, $user, $role, $scope): ?int {
             $revision = AuthorizationGuard::lockAndBump();
+
+            if (! $this->actorHoldsRolePermissions($request->user(), $role)) {
+                return null;
+            }
 
             RoleAssignment::query()->updateOrCreate(
                 ['user_id' => $user->id, 'role_id' => $role->id, 'scope_id' => $scope->id],
@@ -505,6 +509,10 @@ class UserController extends Controller
 
             return $revision;
         });
+
+        if ($guardRevision === null) {
+            $this->refuseOverReach($request, $user, $role, 'over_grant');
+        }
 
         // A higher password minimum applies now. The current password was set under the old
         // minimum, so the user must choose a new one at next sign-in.
@@ -551,10 +559,12 @@ class UserController extends Controller
             ]);
         }
 
-        $this->assertActorHoldsRolePermissions($request, $user, $role, 'over_revoke');
-
-        AuthorizationGuard::transaction(function () use ($user, $role, $assignment): void {
+        $denied = AuthorizationGuard::transaction(function () use ($request, $user, $role, $assignment): bool {
             AuthorizationGuard::lockAndBump();
+
+            if (! $this->actorHoldsRolePermissions($request->user(), $role)) {
+                return true;
+            }
 
             // Keep at least one active Super Admin so the system cannot be locked out.
             if ($role->role_key === Role::SUPER_ADMIN) {
@@ -562,7 +572,13 @@ class UserController extends Controller
             }
 
             $assignment->update(['status' => RoleAssignment::STATUS_REVOKED, 'changed_at' => now()]);
+
+            return false;
         });
+
+        if ($denied) {
+            $this->refuseOverReach($request, $user, $role, 'over_revoke');
+        }
 
         $this->audit->record($request->user(), 'role.revoked', 'user:'.$user->id, context: [
             'role_key' => $role->role_key,
@@ -573,25 +589,24 @@ class UserController extends Controller
 
     /**
      * Over-grant denial (CORE-03): an administrator may grant or revoke a role only when they hold
-     * every permission that role carries. This stops a role holder with core.role.assign from
-     * handing out, or stripping, authority they do not have, such as the protected Super Admin role.
-     * A refused attempt is audited as authority.denied with the reason.
+     * every permission that role carries. Must be called inside the guard transaction after
+     * lockAndBump(), so the permission read is serialized with permission edits.
+     */
+    private function actorHoldsRolePermissions(?User $actor, Role $role): bool
+    {
+        return $actor !== null
+            && $this->authorizer->holdsAll($actor, $role->permissions()->pluck('capability_key'));
+    }
+
+    /**
+     * Records a refused over-grant or over-revoke as authority.denied and stops the request.
+     * Called after the transaction, so the audit row is not rolled back with a failed write.
      *
      * @param  'over_grant'|'over_revoke'  $reason
      */
-    private function assertActorHoldsRolePermissions(Request $request, User $user, Role $role, string $reason): void
+    private function refuseOverReach(Request $request, User $user, Role $role, string $reason): never
     {
-        $actor = $request->user();
-
-        $missing = $role->permissions()
-            ->pluck('capability_key')
-            ->reject(fn (string $key): bool => $this->authorizer->can($actor, $key));
-
-        if ($missing->isEmpty()) {
-            return;
-        }
-
-        $this->audit->record($actor, 'authority.denied', 'user:'.$user->id, context: [
+        $this->audit->record($request->user(), 'authority.denied', 'user:'.$user->id, context: [
             'role_key' => $role->role_key,
             'reason' => $reason,
         ]);

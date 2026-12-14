@@ -97,6 +97,17 @@ Plugin keys (`plugins.view`, `plugins.manage`) are not protected in the current 
 - Full suite on `psd_test_db`: 221 of 221 pass (215 before, plus these 6).
 - Not covered and not implemented: `admin_delegations` has a table (migration 000011) but no model or code uses it, so guarded delegation is not implemented. The "required absent provider" rule has no provider concept in code, so no test exists for it. The cross-scope case is not tested because only one default scope exists. The stale-revocation test runs within one test process and does not use a second real browser session; the per-request check is in `Authorizer`.
 
+## Post-acceptance review and fixes (2026-12-15)
+
+An independent read-only review by a sub-agent (requested by the owner) found these issues after acceptance. Items fixed on 2026-12-15 are marked:
+
+- Permission-edit escalation (important), fixed: `RoleController::update` and `store` now refuse adding a permission the actor does not hold (`authority.denied`, reason `permission_escalation`). Test: `Core03RoleAuthorityTest` (3 new tests).
+- Race between the over-grant and OD-006 checks and their writes (important), fixed by design: the checks now run inside the guard transaction after `lockAndBump()`, and audit runs after the transaction. The fix is not proven by a concurrency test; the suite runs in one process.
+- Open: CSV role import (`RoleCsvImport`, lines 158–162) attaches permissions to a new role without an actor check, so the same escalation exists there. It was not changed; owner decision needed.
+- Open: the core.role.define continuity checks (`assertManageCapabilityRemains` and `assertManageCapabilityRemainsWithout` in `RoleController`) run before the transaction, not under the guard lock; not changed here.
+- Minor, open: the direct-grant route test accepts any 404 and does not prove the route is absent.
+- Unverified: whether deactivating a user revokes their sessions.
+
 ## Acceptance
 
 Explicit owner acceptance after review. This scope does not accept any part of CORE-03 and does not unblock CORE-03, CORE-04, CORE-05 or V-CORE.

@@ -4,10 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Audit\AuditRecorder;
 use App\Authorization\AuthorizationGuard;
+use App\Authorization\Authorizer;
 use App\Http\Controllers\Controller;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\RoleAssignment;
+use App\Models\User;
 use App\Roles\RoleCsvImport;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -46,8 +48,10 @@ class RoleController extends Controller
 
     private const BULK_ACTIONS = ['disable', 'enable', 'trash', 'restore'];
 
-    public function __construct(private readonly AuditRecorder $audit)
-    {
+    public function __construct(
+        private readonly AuditRecorder $audit,
+        private readonly Authorizer $authorizer,
+    ) {
     }
 
     /**
@@ -255,8 +259,14 @@ class RoleController extends Controller
 
         $this->assertProtectedPermissionsAllowed(false, $selected);
 
-        $role = AuthorizationGuard::transaction(function () use ($data, $selected): Role {
+        // Permission escalation (CORE-03): a new role may carry only permissions the creator holds.
+        // Checked under the guard lock; a refusal returns null and is audited after the transaction.
+        $role = AuthorizationGuard::transaction(function () use ($request, $data, $selected): ?Role {
             AuthorizationGuard::lockAndBump();
+
+            if (! $this->actorHoldsAll($request->user(), Permission::query()->whereIn('id', $selected)->pluck('capability_key'))) {
+                return null;
+            }
 
             $role = Role::query()->create([
                 'role_key' => $data['role_key'],
@@ -268,12 +278,33 @@ class RoleController extends Controller
             return $role;
         });
 
+        if ($role === null) {
+            $this->audit->record($request->user(), 'authority.denied', 'role:'.$data['role_key'], context: [
+                'reason' => 'permission_escalation',
+            ]);
+
+            throw ValidationException::withMessages([
+                'permissions' => 'You cannot add a permission you do not hold.',
+            ]);
+        }
+
         $this->audit->record($request->user(), 'role.created', 'role:'.$role->role_key, context: [
             'status' => $data['status'],
             'permissions' => $selected,
         ]);
 
         return redirect('/admin/roles/'.$role->id)->with('status', 'Role created.');
+    }
+
+    /**
+     * True when the actor holds every listed capability. Must be called inside the guard
+     * transaction after lockAndBump() (CORE-03 over-grant denial).
+     *
+     * @param  iterable<string>  $capabilityKeys
+     */
+    private function actorHoldsAll(?User $actor, iterable $capabilityKeys): bool
+    {
+        return $actor !== null && $this->authorizer->holdsAll($actor, $capabilityKeys);
     }
 
     /**
@@ -358,18 +389,40 @@ class RoleController extends Controller
 
         $this->assertManageCapabilityRemains($role, $data['status'], $selected);
 
-        // OD-006 (owner, 2026-12-15): an active role with active users cannot be disabled.
-        if ($data['status'] === Role::STATUS_DISABLED && $role->status === Role::STATUS_ACTIVE
-            && RoleAssignment::query()->where('role_id', $role->id)->where('status', RoleAssignment::STATUS_ACTIVE)->exists()) {
-            throw ValidationException::withMessages(['status' => 'Remove users from this role before disabling it.']);
-        }
-
-        AuthorizationGuard::transaction(function () use ($role, $data, $selected): void {
+        // OD-006 (owner, 2026-12-15) and permission escalation (CORE-03) are checked under the guard
+        // lock, with the current state read after the lock, so a concurrent grant or permission edit
+        // cannot slip in between the check and the write.
+        $denied = AuthorizationGuard::transaction(function () use ($request, $role, $data, $selected, &$added): ?string {
             AuthorizationGuard::lockAndBump();
+
+            $currentStatus = Role::query()->whereKey($role->id)->value('status');
+            if ($data['status'] === Role::STATUS_DISABLED && $currentStatus === Role::STATUS_ACTIVE
+                && RoleAssignment::query()->where('role_id', $role->id)->where('status', RoleAssignment::STATUS_ACTIVE)->exists()) {
+                throw ValidationException::withMessages(['status' => 'Remove users from this role before disabling it.']);
+            }
+
+            $currentIds = $role->permissions()->pluck('permissions.id')->map(fn ($id) => (int) $id)->all();
+            $added = array_values(array_diff($selected, $currentIds));
+
+            if (! $this->actorHoldsAll($request->user(), Permission::query()->whereIn('id', $added)->pluck('capability_key'))) {
+                return 'permission_escalation';
+            }
 
             $role->update(['status' => $data['status']]);
             $role->permissions()->sync($selected);
+
+            return null;
         });
+
+        if ($denied !== null) {
+            $this->audit->record($request->user(), 'authority.denied', 'role:'.$role->role_key, context: [
+                'reason' => $denied,
+            ]);
+
+            throw ValidationException::withMessages([
+                'permissions' => 'You cannot add a permission you do not hold.',
+            ]);
+        }
 
         $this->audit->record($request->user(), 'role.updated', 'role:'.$role->role_key, context: [
             'status_before' => $statusBefore,
@@ -412,23 +465,6 @@ class RoleController extends Controller
             return back()->with('status', '0 role(s) updated.');
         }
 
-        // OD-006 (owner, 2026-12-15): a role with active users cannot be disabled or trashed.
-        if (in_array($action, ['disable', 'trash'], true)) {
-            $assigned = RoleAssignment::query()
-                ->whereIn('role_id', $eligible->pluck('id'))
-                ->where('status', RoleAssignment::STATUS_ACTIVE)
-                ->distinct()
-                ->pluck('role_id');
-
-            if ($assigned->isNotEmpty()) {
-                throw ValidationException::withMessages([
-                    'ids' => $action === 'disable'
-                        ? 'Remove users from these roles before disabling them.'
-                        : 'Remove users from these roles before moving them to Trash.',
-                ]);
-            }
-        }
-
         if (in_array($action, ['disable', 'trash'], true)) {
             $this->assertManageCapabilityRemainsWithout($eligible);
         }
@@ -437,6 +473,24 @@ class RoleController extends Controller
 
         AuthorizationGuard::transaction(function () use ($eligible, $action, $actor): void {
             AuthorizationGuard::lockAndBump();
+
+            // OD-006 (owner, 2026-12-15): a role with active users cannot be disabled or trashed.
+            // Checked under the guard lock so a concurrent grant cannot add a user in between.
+            if (in_array($action, ['disable', 'trash'], true)) {
+                $assigned = RoleAssignment::query()
+                    ->whereIn('role_id', $eligible->pluck('id'))
+                    ->where('status', RoleAssignment::STATUS_ACTIVE)
+                    ->distinct()
+                    ->pluck('role_id');
+
+                if ($assigned->isNotEmpty()) {
+                    throw ValidationException::withMessages([
+                        'ids' => $action === 'disable'
+                            ? 'Remove users from these roles before disabling them.'
+                            : 'Remove users from these roles before moving them to Trash.',
+                    ]);
+                }
+            }
 
             foreach ($eligible as $role) {
                 $before = ['status' => $role->status, 'trashed' => $role->trashed()];

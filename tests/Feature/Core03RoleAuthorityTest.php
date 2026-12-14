@@ -163,6 +163,47 @@ class Core03RoleAuthorityTest extends TestCase
         $this->assertSame(Role::STATUS_DISABLED, $unused->fresh()->status);
     }
 
+    public function test_a_role_editor_cannot_add_a_permission_they_do_not_hold(): void
+    {
+        $editor = $this->userWithRole($this->makeRole('editor_role', ['core.role.define', 'core.user.read']));
+        $target = $this->makeRole('target_role', ['core.user.read']);
+        $permissionIds = Permission::query()->whereIn('capability_key', ['core.user.read', 'core.user.update'])->pluck('id')->all();
+
+        $this->actingAs($editor)
+            ->patch("/admin/roles/{$target->id}", ['status' => Role::STATUS_ACTIVE, 'permissions' => $permissionIds])
+            ->assertSessionHasErrors(['permissions' => 'You cannot add a permission you do not hold.']);
+
+        $this->assertSame(['core.user.read'], $target->fresh()->permissions()->pluck('capability_key')->all());
+
+        $denied = AuditEvent::query()->where('event_key', 'authority.denied')->latest('id')->firstOrFail();
+        $this->assertSame('permission_escalation', json_decode((string) $denied->context, true)['reason']);
+    }
+
+    public function test_a_role_editor_can_add_a_permission_they_hold(): void
+    {
+        $editor = $this->userWithRole($this->makeRole('editor_role', ['core.role.define', 'core.user.read']));
+        $target = $this->makeRole('target_role', []);
+        $permissionIds = Permission::query()->whereIn('capability_key', ['core.user.read'])->pluck('id')->all();
+
+        $this->actingAs($editor)
+            ->patch("/admin/roles/{$target->id}", ['status' => Role::STATUS_ACTIVE, 'permissions' => $permissionIds])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(['core.user.read'], $target->fresh()->permissions()->pluck('capability_key')->all());
+    }
+
+    public function test_a_role_creator_cannot_create_a_role_with_a_permission_they_do_not_hold(): void
+    {
+        $creator = $this->userWithRole($this->makeRole('creator_role', ['core.role.define', 'core.user.read']));
+        $permissionIds = Permission::query()->whereIn('capability_key', ['core.user.update'])->pluck('id')->all();
+
+        $this->actingAs($creator)
+            ->post('/admin/roles', ['role_key' => 'sneaky_role', 'status' => Role::STATUS_ACTIVE, 'permissions' => $permissionIds])
+            ->assertSessionHasErrors(['permissions' => 'You cannot add a permission you do not hold.']);
+
+        $this->assertFalse(Role::query()->where('role_key', 'sneaky_role')->exists());
+    }
+
     /**
      * @param  list<string>  $capabilityKeys
      */
