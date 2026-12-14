@@ -141,3 +141,9 @@ Finding requiring owner decision (not changed):
 Gaps (unchanged): none new. Route 403 denials from `can:` middleware are still not audited (see CORE-05 qualifications).
 
 Status: review evidence recorded. No owner acceptance of V-CORE is implied.
+
+## 12. Follow-up: DevTools disabled (2026-12-15, owner decision)
+
+- config/inertia.php added (copy of the package default) with `devtools.enabled` fixed to false. The environment variable is no longer read for this setting.
+- Verified: `artisan route:list` shows no `_inertia/devtools` routes; full suite on psd_test_db 271 of 271 passed.
+- Not verified on the server: the server's configuration is checked at upload time.
