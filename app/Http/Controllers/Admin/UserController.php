@@ -424,6 +424,19 @@ class UserController extends Controller
         ]);
 
         $role = Role::query()->findOrFail($data['role_id']);
+
+        // Self-grant is refused for every role (CAP-02: no self escalation). The attempt is audited.
+        if ($request->user()->is($user)) {
+            $this->audit->record($request->user(), 'authority.denied', 'user:'.$user->id, context: [
+                'role_key' => $role->role_key,
+                'reason' => 'self_grant',
+            ]);
+
+            throw ValidationException::withMessages([
+                'role' => 'You cannot grant a role to your own account.',
+            ]);
+        }
+
         $scope = $this->globalScope();
 
         $before = $this->policy->minimumFor($user);
@@ -443,6 +456,7 @@ class UserController extends Controller
 
         $this->audit->record($request->user(), 'role.assigned', 'user:'.$user->id, context: [
             'role_key' => $role->role_key,
+            'protected_role' => (bool) $role->protected_flag,
             'password_change_required' => $raisesMinimum,
         ]);
 

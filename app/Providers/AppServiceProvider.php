@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Auth\PsdUserProvider;
 use App\Authorization\Authorizer;
+use App\Authorization\ControlMode;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -24,6 +25,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Fail closed: an unsupported control mode stops the application instead of running with weaker control.
+        ControlMode::assertSupported(ControlMode::configured());
+
         Auth::provider('psd', fn ($app, array $config) => new PsdUserProvider());
 
         // Every capability check ("can:core.user.read", Gate::allows(...)) goes through the Authorizer.
