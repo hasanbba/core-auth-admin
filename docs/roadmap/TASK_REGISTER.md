@@ -25,7 +25,7 @@ Each section is one independently authorized leaf task. Exact executable file sc
 | GH-06 | Review and revoke remote access | C | Optional remote | Foundation | Optional | DEFERRED |
 | PSD-012 | Virtual Host and Database Configuration | C | Runtime boundary | Foundation | Implementation | ACCEPTED (OWNER, 2026-12-14; SCOPED) |
 | PSD-013 | Vue, Inertia and Bootstrap Foundation | C | Frontend foundation | Foundation | Implementation | ACCEPTED WITHIN PRIVATE DEVELOPMENT SCOPE |
-| DES-01 | Approve Core physical database design | D | Physical schema | Foundation | Decision | BLOCKED |
+| DES-01 | Approve Core physical database design | D | Physical schema | Foundation | Decision | ACCEPTED WITH CONDITIONS (OWNER, 2026-12-15) |
 | DES-02 | Resolve identity and authentication policies | D | Identity policy | Foundation | Decision | ACCEPTED (OWNER, 2026-12-14) |
 | DES-03 | Approve protected capability and delegation catalogue | D | Protected authority | Foundation | Decision | ACCEPTED (OWNER, 2026-12-14) |
 | SEC-01 | Refine threat and requirement control evidence | D | Threat specification | Foundation | Correction | ACCEPTED WITH CONDITIONS (OWNER, 2026-12-15) |
@@ -517,7 +517,7 @@ The owner accepted CORE-DES-01 delivery and the physical subset in principle on 
 - **Failure and rollback:** Stop, preserve evidence and hold affected use. Restore only under approved procedure with actual state verified.
 - **Documentation obligations:** Update authorized task/gate references and evidence, keep unresolved policy and skipped checks explicit.
 - **Authorization:** Separate explicit future owner authorization, including exact effect and target. No roadmap approval authorizes execution.
-- **Current status and blockers:** BLOCKED; owner-recorded reason corrected 2026-12-15. The hard predecessor PSD-012 is ACCEPTED (DEC-050, 2026-12-14), so predecessor acceptance no longer blocks DES-01. The status word is unchanged here: DES-01 awaits the owner acceptance decision after review (DEC-062 records it as open). Gate G-07 is not recorded as satisfied.
+- **Current status and blockers:** ACCEPTED WITH CONDITIONS (OWNER, 2026-12-15). Evidence: docs/database/DES_01_ACCEPTED_SCHEMA_RECORD.md (18 tables, 92 columns, read-only listing); docs/roadmap/DES_01_SCOPE.md; docs/roadmap/DES_01_PHY03_FIX_PROPOSAL.md (PHY-03 to PHY-06 evidence). Conditions: (1) PHY-06 plugin tables (plugin_versions and plugins columns) remain approved exceptions pending PL-D03 and PL-01; (2) a real two-connection MariaDB deadlock is not tested, the retry logic is covered by tests/Feature/AuthorizationGuardRetryTest.php (4 tests, 289 of 289 full suite on psd_test_db); (3) migrations dated 11 to 14 December are recorded as the DEC-057 exception list, not rolled back; (4) the independent reviewer verdict of 2026-12-15 was NOT READY before these records were added; no fresh independent verdict is recorded after the update.
 - **Completion:** Authorized scope fulfilled; evidence and diff reviewable; owner accepts separately.
 
 ## DES-02 — Resolve identity and authentication policies

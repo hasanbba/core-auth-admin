@@ -1,6 +1,6 @@
 # DES-01 Scope Proposal: approve Core physical database design
 
-Status: SCOPE PROPOSAL ONLY. Not approved. Not authorized. This proposal does not change any migration, schema, database or code.
+Status: ACCEPTED WITH CONDITIONS (OWNER, 2026-12-15). Conditions and evidence are recorded in docs/roadmap/TASK_REGISTER.md (DES-01 row and section) and docs/database/DES_01_ACCEPTED_SCHEMA_RECORD.md. Originally a scope proposal; it did not change any migration, schema, database or code.
 
 Written for: the project owner, to approve, change or reject this scope before any DES-01 work starts.
 
