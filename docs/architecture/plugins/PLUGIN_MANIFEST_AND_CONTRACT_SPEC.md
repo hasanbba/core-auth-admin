@@ -15,7 +15,7 @@ Written for: the project owner and the independent AI reviewer agent, to check t
 
 ## 2. Manifest v1 field rules
 
-Each row proposes the validation rule for independent review. The required and optional status is taken from PLUGIN_STRUCTURE_AND_MANIFEST.md, unchanged. Counts and bounds apply to top-level metadata categories only (source wording, PLUGIN_STRUCTURE_AND_MANIFEST.md).
+The Required column is taken unchanged from PLUGIN_STRUCTURE_AND_MANIFEST.md. The rule column mixes source restatements (unmarked) with proposed rules (marked "proposed") for independent review. Counts and bounds apply to top-level metadata categories only (source wording, PLUGIN_STRUCTURE_AND_MANIFEST.md).
 
 | Field | Required | Validation rule (proposed) |
 |---|---|---|
@@ -29,7 +29,7 @@ Each row proposes the validation rule for independent review. The required and o
 | licensing_applicability | Yes | Explicit required or not required (value token `not_required` proposed); trusted and verified separately. |
 | integrity_ref | Yes | Relative reference bound to the package inventory and integrity evidence. |
 | required_dependencies | No | Stable plugin IDs with supported version ranges; cycles rejected by the dependency resolver (PC-03, proposed). |
-| optional_dependencies | No | As required, plus a declared behaviour when the dependency is absent. |
+| optional_dependencies | No | As required, plus safe omitted behaviour when the dependency is absent (source wording; the omitted behaviour itself is proposed). |
 | conflicts | No | Stable IDs or capabilities with a reason. |
 | contributions | No | Versioned named categories; bounded declarative references only. |
 | backend_entry | No | Approved internal class reference inside the validated namespace mapping. |
@@ -40,9 +40,11 @@ Each row proposes the validation rule for independent review. The required and o
 | prerequisites | No | Declarative provider capability checks. |
 | description | No | Bounded plain text. |
 
-Global rules for every manifest (proposed wording of the source rules):
-- Reject unknown top-level fields, duplicate keys, unsupported schema versions, and ambiguous security metadata.
+Global rules for every manifest (source rules restated; the wording is proposed where marked):
+- Reject unknown top-level fields, duplicate keys, unsupported schema versions, and ambiguous or conflicting security metadata.
 - Metadata must contain no executable PHP, JavaScript or SQL.
+- Strict validation covers presence, encoding, size, syntax, types, paths, duplicates, version grammar, reserved identifiers, dependencies, references and applicable licensing (source requirement, PLUGIN_STRUCTURE_AND_MANIFEST.md).
+- Any future optional extension area needs its own versioned contract (source requirement).
 - Security facts (publisher, integrity, licensing) are checked against trusted package evidence. The manifest's own claim alone is never sufficient.
 
 ## 3. Contract PC-01: package validation
