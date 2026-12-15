@@ -1,6 +1,6 @@
 # Audit Denial Scope Proposal
 
-Status: SCOPE PROPOSAL ONLY. Not approved. Not authorized. No code, test or database change has been made for this proposal.
+Status: ACCEPTED WITHIN PRIVATE DEVELOPMENT SCOPE (OWNER, 2026-12-15). Implemented in commit 2c469e7; owner accepted the Option A scope and the implementation.
 
 Written for: the project owner, to approve, change or hold the scope before any implementation starts.
 
@@ -89,4 +89,4 @@ Validation on psd_test_db (MariaDB):
 
 Audit write failure: covered by test (7 of 7 passed); the response carries no internal detail.
 
-Status: implemented and tested; owner acceptance pending. Changes are uncommitted until the owner says "commit this".
+Status: implemented, tested, committed in 2c469e7, and accepted by the owner on 2026-12-15 within private development scope.
