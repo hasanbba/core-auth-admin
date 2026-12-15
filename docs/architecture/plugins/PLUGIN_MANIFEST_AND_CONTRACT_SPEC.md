@@ -18,9 +18,9 @@ Source: PL_D01_SCOPE.md status line, which records the owner policy as "Semantic
 
 ## 2. Manifest v1 field rules
 
-The Required column is taken unchanged from PLUGIN_STRUCTURE_AND_MANIFEST.md. The rule column mixes source restatements (unmarked) with proposed rules (marked "proposed") for independent review. Counts and bounds apply to top-level metadata categories only (source wording, PLUGIN_STRUCTURE_AND_MANIFEST.md).
+The Required column is taken unchanged from PLUGIN_STRUCTURE_AND_MANIFEST.md. The rule column mixes source restatements (unmarked) with proposed rules (marked "proposed") for independent review. Counts apply to top-level metadata categories only (source wording, PLUGIN_STRUCTURE_AND_MANIFEST.md).
 
-| Field | Required | Validation rule (proposed) |
+| Field | Required | Validation rule |
 |---|---|---|
 | schema_version | Yes | Supported manifest version, strictly parsed; integer form and rejection of other values are proposed. |
 | plugin_id | Yes | Canonical stable identifier, proposed as lowercase `publisher.product`; reserved Core IDs rejected and case-fold duplicates rejected (proposed). |
@@ -31,23 +31,24 @@ The Required column is taken unchanged from PLUGIN_STRUCTURE_AND_MANIFEST.md. Th
 | runtime_compatibility | Yes | Declared PHP version, extensions, database and capabilities; checked against the target environment (proposed). |
 | licensing_applicability | Yes | Explicit required or not required (value token `not_required` proposed); trusted and verified separately. |
 | integrity_ref | Yes | Relative reference bound to the package inventory and integrity evidence. |
-| required_dependencies | No | Stable plugin IDs with supported version ranges; cycles rejected by the dependency resolver (PC-03, proposed). |
+| required_dependencies | No | Stable plugin IDs with supported constraints (the version range form is proposed; see section 1); cycles rejected by the dependency resolver (PC-03, proposed). |
 | optional_dependencies | No | As required, plus safe omitted behaviour when the dependency is absent (source wording; the omitted behaviour itself is proposed). |
 | conflicts | No | Stable IDs or capabilities with a reason. |
-| contributions | No | Versioned named categories; bounded declarative references only. |
+| contributions | No | Versioned named categories; bounded declarative references. |
 | backend_entry | No | Approved internal class reference inside the validated namespace mapping. |
-| migrations | No | Versioned ordered stable keys, paths and integrity references. |
+| migrations | No | Versioned ordered stable keys, paths and integrity references, with checksum evidence per migration (source wording). |
 | frontend_assets | No | Compiled asset metadata and contract requirements. |
 | entitlement_definitions | No | Stable owner-qualified typed definitions. |
 | scope_definitions | No | Owner-qualified scope kinds and resolver contributions. |
 | prerequisites | No | Declarative provider capability checks. |
 | description | No | Bounded plain text. |
 
-Global rules for every manifest (source rules restated; the wording is proposed where marked):
+Global rules for every manifest (source rules restated; none of these global rules is new):
 - Reject unknown top-level fields, duplicate keys, unsupported schema versions, and ambiguous or conflicting security metadata.
 - Metadata must contain no executable PHP, JavaScript or SQL.
 - Strict validation covers presence, encoding, size, syntax, types, paths, duplicates, version grammar, reserved identifiers, dependencies, references and applicable licensing (source requirement, PLUGIN_STRUCTURE_AND_MANIFEST.md).
 - Any future optional extension area needs its own versioned contract (source requirement).
+- Never derive executable or SQL identifiers directly from untrusted input; preserve exact filesystem case across Windows and Linux; registry rejects cross-publisher impersonation, duplicates and case-fold collisions (source requirements, PLUGIN_STRUCTURE_AND_MANIFEST.md).
 - Security facts (publisher, integrity, licensing) are checked against trusted package evidence. The manifest's own claim alone is never sufficient.
 
 ## 3. Contract PC-01: package validation
