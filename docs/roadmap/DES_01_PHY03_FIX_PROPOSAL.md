@@ -38,7 +38,23 @@ Recommendation: item 1 and item 2 fix; item 3 decided after checking whether the
 - The current actual column types on psd_test_db and psd_db were not read in this step. The table above relies on the DEC-062 review input.
 - Whether MariaDB enforces the CHECK in the installed version has not been run.
 
-## 6. Open items for the owner
+## 6. Owner decisions (2026-12-15)
+
+1. Fix 1 (must_change CHECK): approved as a fix.
+2. Fix 2 (password_reset_tokens DATETIME(6)): approved as a fix.
+3. Fix 3 (roles.deleted_at): recorded as an accepted deviation (Laravel softDeletes default kept).
+
+Fixes 1 and 2 are applied on psd_test_db first and verified. psd_db needs owner-run DDL, because psd_app has no ALTER privilege.
+
+## 6a. Status found on 2026-12-15 (read-only check)
+
+- Fixes 1 and 2 already exist as migrations before this proposal: 2026_12_14_000008 (named CHECK on must_change; DATETIME(6) on password_reset_tokens) and 2026_12_14_000010 (must_change as TINYINT UNSIGNED with the CHECK kept).
+- Fix 3 conflicts with the owner decision. Migration 2026_12_14_000009 already converts roles.deleted_at to DATETIME(6). The owner recorded fix 3 as an accepted deviation (Laravel default kept). The code does not match that decision.
+- `php artisan migrate:status` on psd_test_db (read-only) shows migrations 000005 to 000010 as "Ran".
+- psd_db status for 000008 to 000010 was not checked in this step. psd_db DDL is owner-run.
+- Not verified: the actual column types after the migrations (no information_schema read in this step), and whether the CHECK constraint is enforced in the installed MariaDB version.
+
+## 7. Open items for the owner (superseded by section 6)
 
 1. Approve or decline fix 1, fix 2, and fix 3 (Option A or B each).
 2. Confirm that the password_reset_tokens table has no unexpired rows before fix 2 runs on psd_db.
