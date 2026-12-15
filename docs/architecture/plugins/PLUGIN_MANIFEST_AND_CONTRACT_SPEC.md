@@ -10,8 +10,8 @@ Written for: the project owner and the independent AI reviewer agent, to check t
 
 Source: PL_D01_SCOPE.md status line, which records the owner policy as "Semantic versioning + compatibility range".
 
-- `package_version` follows Semantic Versioning 2.0.0 (MAJOR.MINOR.PATCH, with optional pre-release and build metadata). Build metadata does not affect precedence.
-- `core_compatibility` uses a version range (owner policy: "compatibility range"). The range states the supported Core application version and the supported extension API version; the split is proposed, from the source row "Core application and extension API constraints" (PLUGIN_STRUCTURE_AND_MANIFEST.md).
+- `package_version` follows Semantic Versioning 2.0.0 (MAJOR.MINOR.PATCH, with optional pre-release and build metadata). Build metadata does not affect precedence (as defined by SemVer 2.0.0).
+- `core_compatibility` uses a version range (owner policy: "compatibility range"). The range states the supported Core application version and the supported extension API version; the content of the range (Core and API) is proposed, from the source row "Core application and extension API constraints" (PLUGIN_STRUCTURE_AND_MANIFEST.md).
 - (proposed) `schema_version` is the manifest format version. It is an integer. A Core release accepts only the manifest versions it declares as supported and rejects any other value with a structured error (no partial parse).
 - (proposed) A change to the extension API that breaks an existing contract increments the API MAJOR version. (proposed) A plugin declares the API range it supports; the registry refuses activation when the range does not include the installed Core API.
 
