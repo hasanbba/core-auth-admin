@@ -41,7 +41,7 @@ Each section is one independently authorized leaf task. Exact executable file sc
 | UI-01 | Specify shared administration component catalogue | E | UI contracts | Foundation | Design | ACCEPTED |
 | UI-02 | Implement persistent administration shell and navigation | E | Admin shell | Foundation | Implementation | ACCEPTED (OWNER, 2026-12-15) IN PRIVATE DEVELOPMENT SCOPE, full UI-02 acceptance with qualifications (see UI02_REVIEW_PACKAGE section 6) |
 | UI-03 | Implement dashboard, settings and audit views | E | Admin services | Core and Plugin MVP | Implementation | BLOCKED |
-| PL-D01 | Specify manifest and plugin extension contracts | F | Extension contracts | Core and Plugin MVP | Design | BLOCKED |
+| PL-D01 | Specify manifest and plugin extension contracts | F | Extension contracts | Core and Plugin MVP | Design | ACCEPTED (OWNER, 2026-12-15) |
 | PL-D02 | Approve package trust and revocation policy | F | Publisher trust | Core and Plugin MVP | Decision | BLOCKED |
 | PL-D03 | Review DB-A01–03 proposals | F | Database amendments | Core and Plugin MVP | Decision | BLOCKED |
 | PL-01 | Implement dynamic registry and compatibility graph | F | Registry | Core and Plugin MVP | Implementation | BLOCKED |
@@ -907,6 +907,7 @@ The owner formally accepted the DB-01 private Core physical migration implementa
 
 ## PL-D01 — Specify manifest and plugin extension contracts
 
+- **Acceptance (owner, 2026-12-15):** accepted as the specification only (DEC-064). PL-01 and plugin implementation remain blocked.
 - **Classification and hierarchy:** Design; Phase F Plugin and extension infrastructure; Extension contracts
 - **Proposed release:** Core and Plugin MVP
 - **Objective:** Specify manifest and plugin extension contracts

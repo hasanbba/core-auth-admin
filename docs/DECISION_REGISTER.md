@@ -677,3 +677,10 @@ PRE-01 ACCEPTED AS PARTIAL (DEC-047). PRE-02 ACCEPTED as interim control (DEC-04
 - **Owner decision (2026-12-15):** a repeated rejection of the same package writes one redacted audit row per attempt. The validation result stays the same. Audit rows are not deduplicated.
 - **Owner decision (2026-12-15):** docs/architecture/plugins/PLUGIN_PACKAGE_SECURITY.md line 3 cites OD-024 for archive limits and OD-018 for publisher policy. OD-018 is publisher trust policy (OPEN_REQUIREMENTS_DECISIONS.md); OD-024 covers plugin and archive targets.
 - **Consequences:** the PL-D01 draft is not accepted. Reviewer confirmation of the new codes and owner acceptance of PL-D01 remain open.
+
+## DEC-064 — PL-D01 plugin manifest and contract specification accepted
+
+- **Owner decision (2026-12-15):** PL-D01 is accepted as the specification in docs/architecture/plugins/PLUGIN_MANIFEST_AND_CONTRACT_SPEC.md. The acceptance was given by the owner's words.
+- **Working values (not chosen by the owner):** the 27 PC-02 to PC-28 missing-dependency rows use the proposed shared code REQUIRED_DEPENDENCY_MISSING. The owner has not chosen per-contract codes, so the shared code stands until the owner decides otherwise.
+- **Conditions that remain open:** reviewer confirmation of PC01-T09 (MANIFEST_INVALID), PUBLISHER_REVOKED, PACKAGE_PATH_UNSAFE, RESOURCE_LIMIT_EXCEEDED and REQUIRED_DEPENDENCY_MISSING; the PC-01 matrix requirement for a rejected or missing-dependency outcome (PC01-T14 hands off to PC-03); test identifiers for PC-02 to PC-28, to be written with the first implementation.
+- **Not approved by this decision:** any plugin code, migration, registry table, lifecycle implementation, executable mechanism, or PL-01. PL-01 and later tasks keep their own gates.

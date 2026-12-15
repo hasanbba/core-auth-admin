@@ -1,6 +1,6 @@
 # Plugin Manifest v1 and Contract Specification (PL-D01 working draft)
 
-Status: WORKING DRAFT FOR INDEPENDENT REVIEW. Not accepted. No executable contract, mechanism or plugin code is approved by this document. Exact numeric limits and cryptographic formats remain pending evidence and approval, as stated in PLUGIN_STRUCTURE_AND_MANIFEST.md.
+Status: ACCEPTED BY OWNER (2026-12-15) as the PL-D01 specification. Acceptance approves no executable contract, mechanism, plugin code or implementation. The open items in section 5 remain as conditions. No executable contract, mechanism or plugin code is approved by this document. Exact numeric limits and cryptographic formats remain pending evidence and approval, as stated in PLUGIN_STRUCTURE_AND_MANIFEST.md.
 
 Scope: PL-D01 deliverables 1 (manifest and version specification) and deliverable 2 for all 28 contracts. Section 3 covers PC-01 in detail. Section 4 gives the same attributes for PC-02 to PC-28, with the same status as section 3: source text is quoted from PLUGIN_EXTENSION_CONTRACTS.md, and error, idempotency, transaction and test entries are proposals for independent review.
 
