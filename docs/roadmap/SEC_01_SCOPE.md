@@ -90,7 +90,10 @@ Open issue (resolved by the decision above, recorded for traceability): the 148 
 - Batch 1 (S-001 to S-034): correction layer drafted in docs/security/SEC_01_CORRECTION_BATCH_1.md. 34 rows generated from the threat register and matrix. Citations, residuals and verification text are copied from the register, not newly authored. Independent review is pending. No protected original changed.
 - Batch 2 (S-035 to S-142): correction layer drafted in docs/security/SEC_01_CORRECTION_BATCH_2.md. 108 rows generated from the threat register and matrix. Same status as batch 1: copied content, independent review pending. No protected original changed.
 - Coverage: batch 1 (34) and batch 2 (108) together cover all 142 matrix scenarios.
-- Decision register reconciliation (148 figure and 2 referrals; the 2026-12-08 line): not started.
+- Decision register reconciliation: done in docs/roadmap/CORE_DES_01_DECISION_REGISTER.md (uncommitted). The three "accepted at task level on 2026-12-08" lines are withdrawn; the SEC-REQ row now states 142 scenario rows, and the 148 and two-referral figure is withdrawn pending reconciliation.
+- Owner-fit (S-130, S-136, S-139): open owner decision. S-137 owner kept as copied.
+- Citation substance: all 57 real IDs have a defining entry (title-level check). Full per-scenario substance review not done.
+- Owner acceptance of SEC-01: pending.
 
 ## 11. Recommended first step after approval
 
