@@ -15,20 +15,20 @@ Written for: the project owner and the independent AI reviewer agent, to check t
 
 ## 2. Manifest v1 field rules
 
-Each row proposes the validation rule for independent review. The required and optional status is taken from PLUGIN_STRUCTURE_AND_MANIFEST.md, unchanged.
+Each row proposes the validation rule for independent review. The required and optional status is taken from PLUGIN_STRUCTURE_AND_MANIFEST.md, unchanged. Counts and bounds apply to top-level metadata categories only (source wording, PLUGIN_STRUCTURE_AND_MANIFEST.md).
 
 | Field | Required | Validation rule (proposed) |
 |---|---|---|
-| schema_version | Yes | Supported manifest version, strictly parsed; integer form proposed; otherwise reject. |
-| plugin_id | Yes | Canonical lowercase `publisher.product`; reserved Core IDs rejected; case-fold duplicates rejected. |
-| display_name | Yes | Bounded plain text; no markup. |
+| schema_version | Yes | Supported manifest version, strictly parsed; integer form and rejection of other values are proposed. |
+| plugin_id | Yes | Canonical stable identifier, proposed as lowercase `publisher.product`; reserved Core IDs rejected and case-fold duplicates rejected (proposed). |
+| display_name | Yes | Bounded plain text; no markup (proposed). |
 | publisher_id | Yes | Must match trusted package evidence, not only the manifest. |
 | package_version | Yes | Canonical version with precedence per SemVer 2.0.0 (owner policy, section 1); invalid grammar rejected. |
 | core_compatibility | Yes | Core application and extension API ranges (section 1); empty or unbounded ranges rejected (proposed). |
-| runtime_compatibility | Yes | Declared PHP version, extensions, database and capabilities; checked against the target environment. |
+| runtime_compatibility | Yes | Declared PHP version, extensions, database and capabilities; checked against the target environment (proposed). |
 | licensing_applicability | Yes | Explicit required or not required (value token `not_required` proposed); trusted and verified separately. |
 | integrity_ref | Yes | Relative reference bound to the package inventory and integrity evidence. |
-| required_dependencies | No | Stable plugin IDs with supported version ranges; cycles rejected by the dependency resolver (PC-03). |
+| required_dependencies | No | Stable plugin IDs with supported version ranges; cycles rejected by the dependency resolver (PC-03, proposed). |
 | optional_dependencies | No | As required, plus a declared behaviour when the dependency is absent. |
 | conflicts | No | Stable IDs or capabilities with a reason. |
 | contributions | No | Versioned named categories; bounded declarative references only. |
