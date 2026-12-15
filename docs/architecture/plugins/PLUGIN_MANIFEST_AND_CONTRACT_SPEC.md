@@ -70,7 +70,7 @@ Open for review:
 
 ## 4. Contracts PC-02 to PC-28 (deliverable 2, same attributes as section 3)
 
-Source columns (contract, owner, consumer, obligation, applies, constraint, trace) are copied from PLUGIN_EXTENSION_CONTRACTS.md. The last five columns (error codes, idempotency, transaction, test reference, compatibility) are proposals. STD-PLG trace mapping is not yet done (PL-D01 scope deliverable 3).
+Source columns (contract, owner, consumer, obligation, applies, constraint, trace) are copied from PLUGIN_EXTENSION_CONTRACTS.md. The last five columns (error codes, idempotency, transaction, test reference, compatibility) are proposals. STD-PLG trace mapping is in section 6; the two sources disagree for some rows and need owner decision.
 
 | PC | Contract | Owner | Consumer | Obligation | Applies | Constraint | Trace | Error codes (proposed) | Idempotency (proposed) | Transaction boundary (proposed) | Test reference (proposed) | Compatibility (proposed) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -108,3 +108,42 @@ Source columns (contract, owner, consumer, obligation, applies, constraint, trac
 - Any mechanism approval, including dynamic frontend loading (DEC-014 remains open).
 - Test implementation. Test references are names to be assigned in the execution prompt.
 - Independent review of this draft (AI reviewer agent, next step).
+
+## 6. Deliverable 3: STD-PLG trace mapping
+
+Two sources exist in docs/standards/STANDARDS_TRACEABILITY_MATRIX.md and both are shown. Source A: the FR IDs cited in each PC row, looked up in the FR table (column 9, STD-PLG entries). Source B: the matrix own PC-01..PC-28 table. AGENTS.md requires conflicts to be reported for resolution, not chosen silently, so no value is picked here. Rows marked CONFLICT need an owner decision before PL-D01 can be accepted.
+
+Every cited FR resolves in the matrix. A "none" in Source A means the FR row lists no STD-PLG entry; it does not mean no standard applies. The "other standards" column lists the non-PLG standards from Source B.
+
+| PC | FR trace (source) | Source A: STD-PLG via FR rows | Source B: STD-PLG in PC table | Source B: other standards | Status |
+|---|---|---|---|---|---|
+| PC-01 | FR-PLUGIN-002, FR-PLUGIN-003 | STD-PLG-001, STD-PLG-004, STD-PLG-006 | STD-PLG-001 |  | CONFLICT: owner decision |
+| PC-02 | FR-PLUGIN-011, FR-PLUGIN-013 | STD-PLG-001, STD-PLG-004, STD-PLG-006 | STD-PLG-001 |  | CONFLICT: owner decision |
+| PC-03 | FR-PLUGIN-005 | STD-PLG-001, STD-PLG-004, STD-PLG-006 | STD-PLG-001 |  | CONFLICT: owner decision |
+| PC-04 | FR-PLUGIN-004, FR-PLUGIN-008 | STD-PLG-001, STD-PLG-004, STD-PLG-006 | STD-PLG-001 |  | CONFLICT: owner decision |
+| PC-05 | FR-PLUGIN-006, FR-PLUGIN-007 | STD-PLG-001, STD-PLG-004, STD-PLG-006 | none | STD-DB-001 | CONFLICT: owner decision |
+| PC-06 | FR-API-001, FR-PERM-005 | none | none | STD-LAR-001 | sources agree |
+| PC-07 | FR-PERM-001, FR-PERM-005 | none | none | STD-AUTHZ-001 | sources agree |
+| PC-08 | FR-PERM-005, FR-BRANCH-007 | none | none | STD-AUTHZ-001 | sources agree |
+| PC-09 | FR-MENU-001, FR-MENU-002 | none | none | STD-FSEC-001 | sources agree |
+| PC-10 | FR-SET-001 | none | none | STD-LAR-001 | sources agree |
+| PC-11 | FR-CRUD-001, FR-CRUD-002 | none | none | STD-LAR-001 | sources agree |
+| PC-12 | FR-AUDIT-001 | none | none | STD-LAR-001 | sources agree |
+| PC-13 | FR-PLUGIN-011 | STD-PLG-001, STD-PLG-004, STD-PLG-006 | STD-PLG-001 |  | CONFLICT: owner decision |
+| PC-14 | FR-PLUGIN-005 | STD-PLG-001, STD-PLG-004, STD-PLG-006 | none | STD-PHP-001 | CONFLICT: owner decision |
+| PC-15 | FR-PERM-005 | none | none | STD-AUTHZ-001 | sources agree |
+| PC-16 | NFR-DEPLOY-001 | none | none | STD-LAR-001 | sources agree |
+| PC-17 | FR-SPA-006 | none | none | STD-FSEC-001 | sources agree |
+| PC-18 | FR-LICENSE-002, FR-LICENSE-004 | none | none | STD-LIC-001 | sources agree |
+| PC-19 | FR-ENT-001, FR-ENT-002 | none | none | STD-ENT-001 | sources agree |
+| PC-20 | FR-I18N-001 | none | none | STD-HTML-001 | sources agree |
+| PC-21 | FR-MEDIA-001 | none | none | STD-SEC-001 | sources agree |
+| PC-22 | FR-NOTIFY-001 | none | none | STD-SEC-001 | sources agree |
+| PC-23 | FR-DASH-001 | none | none | STD-VUE-001 | sources agree |
+| PC-24 | FR-THEME-001 | none | none | STD-HTML-001 | sources agree |
+| PC-25 | FR-API-001 | none | none | STD-SEC-001 | sources agree |
+| PC-26 | FR-IO-001 | none | none | STD-DB-001 | sources agree |
+| PC-27 | FR-AUDIT-001, FR-AUDIT-003 | none | none | STD-SEC-001 | sources agree |
+| PC-28 | FR-HEALTH-001, FR-PLUGIN-007 | STD-PLG-001, STD-PLG-004, STD-PLG-006 | none | STD-OPS-001 | CONFLICT: owner decision |
+
+Summary: 20 rows where sources agree; 8 rows in conflict. Owner decision requested: which source governs STD-PLG trace for PC-01..PC-28 (proposed options: adopt Source B and align the FR table, or adopt Source A and correct the PC table).
