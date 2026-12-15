@@ -85,26 +85,26 @@ Column A is the estimated share of the phase's code that exists in the repositor
 
 | No | Phase | A. Code present (estimate) | B. Owner-accepted tasks (per register) |
 |---|---|---|---|
-| 1 | Project Planning & Environment Verification | 85% | ENV-01 (with downstream conditions). PRE-01 is partial, acceptance pending. PRE-02, PRE-03 blocked. |
-| 2 | Laravel Installation & Project Structure | 100% | None for PSD-010 (blocked) or PSD-011 (blocked). PSD-013 accepted, which covers the Vue/Inertia foundation. Owner confirmation of the 100% is needed. |
-| 3 | SPA Admin Panel & Design System | 86% | PSD-013, UI-01, UI-02 (bounded shell). UI-03 blocked. |
-| 4 | Authentication, User Management & RBAC | 55% | DB-01 (migrations) only. CORE-01 to CORE-05 and V-CORE blocked. Self-service forgot password not implemented. |
+| 1 | Project Planning & Environment Verification | 85% | ENV-01 (with downstream conditions); PRE-01 accepted as partial (web verification deferred); PRE-02 accepted (interim option B); PRE-03 accepted. |
+| 2 | Laravel Installation & Project Structure | 100% | PSD-010 accepted; PSD-012 accepted (scoped); PSD-013 accepted within private scope. PSD-011 (Git initialization) blocked. Owner confirmation of the 100% is still needed. |
+| 3 | SPA Admin Panel & Design System | 86% | PSD-013, UI-01, UI-02 (full acceptance, 2026-12-15, with qualifications). UI-03 blocked. |
+| 4 | Authentication, User Management & RBAC | 55% | DB-01, CORE-01 to CORE-05 and V-CORE accepted within private development scope (2026-12-15). Self-service forgot password not implemented (as recorded on 2026-12-12). |
 | 5 | Core System Modules | 30% | None. UI-03 and MOD-01 to MOD-03 blocked. |
 | 6 | Plugin Management Engine | 40% | None. PL-01 to PL-06 and V-PLUGIN blocked. DEC-014 gate open; POC-RUN blocked. |
 | 7 | Advanced CRUD Engine | 5% | None. CRUD-D to V-CRUD blocked. |
 | 8 | Branch Management Plugin | 10% | None. Design and SRS only. BR-01, BR-02, V-BR blocked. |
-| 9 | Security, Testing & Optimization | 25% | None. SEC-01, SEC-REL, V-CORE blocked. Key rotation not implemented. |
+| 9 | Security, Testing & Optimization | 25% | V-CORE accepted within private development scope (2026-12-15). SEC-01 and SEC-REL blocked. Key rotation not implemented. |
 | 10 | Theme Management Engine | 5% | None. PUB-D and PUB-01 blocked. |
 | 11 | Public Frontend Development | 5% | None. Private preview only. PUB-D and PUB-01 blocked. |
 | 12 | Licensing, Updates & Commercial Deployment | 10% | None. LIC-D to ENT-01, HOST-01, REL-01 blocked. |
 
-Basis for Column A: code, routes, tests and the current task register as read on 2026-12-12. The main gaps are listed in Column B and in the table notes above. Column A values are reviewed when the register changes.
+Basis for Column A: code, routes, tests and the current task register as read on 2026-12-12. The main gaps are listed in Column B and in the table notes above. Column A values were last estimated on 2026-12-12 and have not been re-estimated; Column B reflects the task register as of 2026-12-15. Column A values are reviewed when the owner asks for a re-estimate.
 
 ### Current private-development handoff
 
 The authoritative private development workspace is C:\newserver\projects\psd. Run workspace-relative commands from this root. Both original trees remain preserved.
 
-DEV-INT-03 and DEV-INT-04A are closed. DEV-INT-04B-R4 and DEV-INIT-01-RECOVERY-01 are technically accepted. Operational Stage 2 formally closed at 16/16 on 2026-12-08T03:43:07Z. PSD-013 is formally accepted within private development scope on 2026-12-08T05:01:05Z, and PSD-013-CLOSE-01 is the authorized governance reconciliation and local checkpoint task. Stage 3 remains open. UI-01 and the bounded UI-02-P01 scope are accepted (UI-02 owner confirmation 2026-12-14); full UI-02 acceptance remains subject to V-CORE, and UI-03 remains pending under its existing prerequisites and authorization, the plugin frontend loading proof of concept is not completed, and DEC-014 remains mandatory and pending.
+DEV-INT-03 and DEV-INT-04A are closed. DEV-INT-04B-R4 and DEV-INIT-01-RECOVERY-01 are technically accepted. Operational Stage 2 formally closed at 16/16 on 2026-12-08T03:43:07Z. PSD-013 is formally accepted within private development scope on 2026-12-08T05:01:05Z, and PSD-013-CLOSE-01 is the authorized governance reconciliation and local checkpoint task. Stage 3 remains open. UI-01 is accepted; full UI-02 acceptance was recorded by the owner on 2026-12-15 with qualifications; V-CORE, CORE-01 to CORE-05, G-11 and AUDIT-DENIAL were accepted within private development scope on 2026-12-15; UI-03 remains pending under its existing prerequisites and authorization, the plugin frontend loading proof of concept is not completed, and DEC-014 remains mandatory and pending.
 
 ### PSD-013 private Core SPA foundation
 
