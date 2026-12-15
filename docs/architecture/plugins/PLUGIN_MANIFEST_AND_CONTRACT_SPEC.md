@@ -55,18 +55,18 @@ Global rules for every manifest (source rules restated; none of these global rul
 
 | Attribute | Proposed value |
 |---|---|
-| Contract | PC-01 Package validation |
+| Contract (source) | PC-01 Package validation |
 | Owner | Plugin Management (source: PLUGIN_EXTENSION_CONTRACTS.md) |
 | Consumer | Intake and lifecycle (source: PLUGIN_EXTENSION_CONTRACTS.md) |
-| Obligation | Verify immutable inventory and provenance |
-| Applies when | Required for installation |
+| Obligation (source) | Verify immutable inventory and provenance |
+| Applies when (source) | Required for installation |
 | Mechanism constraint | No package code execution; bind approval to digest (source text) |
 | Trace | FR-PLUGIN-002, FR-PLUGIN-003 (source) |
 | Input (proposed) | Package archive and its declared manifest, before any extraction into a live root |
 | Output (proposed) | Accepted validation result bound to a digest, or a structured rejection |
 | Error model (proposed) | Stable error codes: MANIFEST_SCHEMA_UNSUPPORTED, MANIFEST_INVALID, PACKAGE_INTEGRITY_MISMATCH, PUBLISHER_MISMATCH, VERSION_INVALID, COMPATIBILITY_UNSATISFIED, PUBLISHER_REVOKED, PACKAGE_PATH_UNSAFE, RESOURCE_LIMIT_EXCEEDED. Errors carry the field or file name, not raw input values, and no secrets. |
 | Idempotency (proposed) | Validation reads the package and the current trust state. For the same package digest, Core and API versions and trust state, it returns the same result. Repeating validation of an accepted digest makes no database write; a rejection writes only a redacted audit entry. Staging and quarantine files are written only as controlled private staging under STD-PLG-005 and are removed or quarantined per PLUGIN_PACKAGE_SECURITY.md. |
-| Transaction boundary (proposed) | No database write during validation; a rejected package is recorded only through a redacted audit entry. Any record of acceptance is written only by the lifecycle operation that consumes the result, inside its own transaction (PC-04 and PC-05). |
+| Transaction boundary (proposed) | No database write during validation, except the redacted audit record written for a rejected package. Any record of acceptance is written only by the lifecycle operation that consumes the result, inside its own transaction (PC-04 and PC-05). |
 | Compatibility (proposed) | The validator supports manifest schema versions it declares. Adding a new manifest version does not change the result for an existing digest. |
 | Test reference (proposed) | Test case specification PC01-T01 to PC01-T16 below. Specification only; no test code exists yet. |
 
@@ -95,7 +95,7 @@ Each case is specified only. A case passes when the validator returns the stated
 | PC01-T13 | Archive with path traversal, symlink, duplicate or case-colliding entries | Rejected in private staging; live root untouched | PACKAGE_PATH_UNSAFE | STD-PLG-005 |
 | PC01-T14 | Missing required dependency declared in manifest | PC-01 does not resolve dependencies; the case is passed to PC-03 and PC-01 records no acceptance of dependency state | none (PC-03 owns the error) | STD-PLG-003 |
 | PC01-T15 | Malformed dependency declaration (for example a non-canonical plugin ID or an empty version range) | Rejected before any dependency is resolved | MANIFEST_INVALID | STD-PLG-002 |
-| PC01-T16 | Archive or manifest exceeding a bounded size, entry count or nesting depth (limits pending OD-018) | Rejected before extraction completes; partial staging removed | RESOURCE_LIMIT_EXCEEDED | STD-PLG-005 |
+| PC01-T16 | Archive or manifest exceeding a bounded size, entry count or nesting depth (limits pending OD-024) | Rejected before extraction completes; partial staging removed | RESOURCE_LIMIT_EXCEEDED | STD-PLG-005 |
 
 Open for review:
 - Error codes marked "(to confirm)" are not yet assigned to a case by the source; the reviewer must confirm the mapping.
@@ -103,7 +103,7 @@ Open for review:
 - PC01-T13 relies on STD-PLG-005 (private staging). Real archive handling is not implemented, so this case is a requirement, not evidence.
 - Case-level traces (T04 to STD-PLG-002, T11 to STD-PLG-004, T12 to the secrets and logging standard, T13 to STD-PLG-005) differ from the PC-level trace that section 6 sets as STD-PLG-001 (Source B). They are case-level traces for this test set, not a change to the PC-level trace.
 - Matrix requirement for PC-01 ("positive and rejected or missing dependency"): T14 covers the missing-dependency boundary only as a hand-off to PC-03. The rejected or missing-dependency outcome is therefore not tested for PC-01. Owner decided that the missing-dependency outcome belongs to PC-03, so this PC-01 requirement stays unmet (see T14 note above).
-- Error codes for a revoked publisher, unsafe paths and resource-limit breaches are proposed (PUBLISHER_REVOKED, PACKAGE_PATH_UNSAFE, RESOURCE_LIMIT_EXCEEDED; owner decision, 2026-12-15). They need reviewer confirmation. The source describes these outcomes but does not name them, and numeric limits remain open under OD-018.
+- Error codes for a revoked publisher, unsafe paths and resource-limit breaches are proposed (PUBLISHER_REVOKED, PACKAGE_PATH_UNSAFE, RESOURCE_LIMIT_EXCEEDED; chat decision, 2026-12-15, not yet in a written decision record). They need reviewer confirmation. The source describes these outcomes but does not name them, and numeric limits remain open under OD-024 (capacity targets).
 - Fixtures: T01 and T05 name no concrete fixture package or expected error payload. A fixture spec is needed before execution.
 
 ## 4. Contracts PC-02 to PC-28 (deliverable 2, table form of the section 3 attributes)
