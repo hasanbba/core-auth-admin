@@ -98,9 +98,9 @@ Open for review:
 - Error codes gap: no code exists for a revoked or untrusted publisher, path-traversal or link entries, or resource-limit breaches. T11 and T13 use codes marked "(to confirm)" that do not fully describe those cases.
 - Fixtures: T01 and T05 name no concrete fixture package or expected error payload. A fixture spec is needed before execution.
 
-## 4. Contracts PC-02 to PC-28 (deliverable 2, same attributes as section 3)
+## 4. Contracts PC-02 to PC-28 (deliverable 2, table form of the section 3 attributes)
 
-Source columns (contract, owner, consumer, obligation, applies, constraint, trace) are copied from PLUGIN_EXTENSION_CONTRACTS.md. The last five columns (error codes, idempotency, transaction, test reference, compatibility) are proposals. STD-PLG trace mapping is in section 6; the two sources disagree for some rows and need owner decision.
+Source columns (contract, owner, consumer, obligation, applies, constraint, trace) are copied from PLUGIN_EXTENSION_CONTRACTS.md. The last five columns (error codes, idempotency, transaction, test reference, compatibility) are proposals. STD-PLG trace mapping is in section 6; the owner decision there is that Source B governs. The Input and Output rows of section 3 are specified for PC-01 only.
 
 | PC | Contract | Owner | Consumer | Obligation | Applies | Constraint | Trace | Error codes (proposed) | Idempotency (proposed) | Transaction boundary (proposed) | Test reference (proposed) | Compatibility (proposed) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -151,7 +151,7 @@ Open items that are not exclusions, still to be decided or completed before acce
 
 ## 6. Deliverable 3: STD-PLG trace mapping
 
-Two sources exist in docs/standards/STANDARDS_TRACEABILITY_MATRIX.md and both are shown. Source A: the FR IDs cited in each PC row, looked up in the FR table (STD-PLG entries). Source B: the matrix own PC-01..PC-28 table. The threat column comes from Source B. AGENTS.md requires conflicts to be reported for resolution, not chosen silently, so no value is picked here. The 8 conflict rows were decided by the owner (Source B governs, 2026-12-15); the FR-table alignment is a follow-up.
+Two sources exist in docs/standards/STANDARDS_TRACEABILITY_MATRIX.md and both are shown. Source A: the FR IDs cited in each PC row, looked up in the FR table (STD-PLG entries). Source B: the matrix own PC-01..PC-28 table. The threat column comes from Source B. AGENTS.md requires conflicts to be reported for resolution, not chosen silently; the owner resolved them as stated below. The 8 conflict rows were decided by the owner (Source B governs, 2026-12-15); the FR-table alignment is a follow-up.
 
 A "none" in Source A means the FR row lists no STD-PLG entry; it does not mean no standard applies. Non-PLG standards for each PC are listed in the matrix PC table.
 
