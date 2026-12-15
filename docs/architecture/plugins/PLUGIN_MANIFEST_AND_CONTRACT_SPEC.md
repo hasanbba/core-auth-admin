@@ -6,7 +6,7 @@ Scope: PL-D01 deliverables 1 (manifest and version specification) and deliverabl
 
 Written for: the project owner and the independent AI reviewer agent, to check the rules before PL-D01 acceptance.
 
-## 1. Version policy (owner decision, 2026-12-15)
+## 1. Version policy (owner decision, 2026-12-15; source: PL_D01_SCOPE.md status line)
 
 - `package_version` follows Semantic Versioning 2.0.0 (MAJOR.MINOR.PATCH, with optional pre-release and build metadata). Build metadata does not affect precedence.
 - `core_compatibility` and other compatibility declarations use version ranges. A range states the supported Core application version and the supported extension API version.
@@ -15,27 +15,27 @@ Written for: the project owner and the independent AI reviewer agent, to check t
 
 ## 2. Manifest v1 field rules
 
-Each row states the rule a validator must apply. The required and optional status is taken from PLUGIN_STRUCTURE_AND_MANIFEST.md, unchanged.
+Each row proposes the validation rule for independent review. The required and optional status is taken from PLUGIN_STRUCTURE_AND_MANIFEST.md, unchanged.
 
 | Field | Required | Validation rule (proposed) |
 |---|---|---|
-| schema_version | Yes | Integer; must equal a supported manifest version; otherwise reject. |
+| schema_version | Yes | Supported manifest version, strictly parsed; integer form proposed; otherwise reject. |
 | plugin_id | Yes | Canonical lowercase `publisher.product`; reserved Core IDs rejected; case-fold duplicates rejected. |
 | display_name | Yes | Bounded plain text; no markup. |
 | publisher_id | Yes | Must match trusted package evidence, not only the manifest. |
-| package_version | Yes | SemVer 2.0.0 grammar; invalid grammar rejected. |
-| core_compatibility | Yes | Version range; empty or unbounded ranges are rejected. |
+| package_version | Yes | Canonical version with precedence per SemVer 2.0.0 (owner policy, section 1); invalid grammar rejected. |
+| core_compatibility | Yes | Core application and extension API ranges (section 1); empty or unbounded ranges rejected (proposed). |
 | runtime_compatibility | Yes | Declared PHP version, extensions, database and capabilities; checked against the target environment. |
-| licensing_applicability | Yes | Explicit `required` or `not_required`; trusted and verified separately. |
+| licensing_applicability | Yes | Explicit required or not required (value token `not_required` proposed); trusted and verified separately. |
 | integrity_ref | Yes | Relative reference bound to the package inventory and integrity evidence. |
 | required_dependencies | No | Stable plugin IDs with supported version ranges; cycles rejected by the dependency resolver (PC-03). |
 | optional_dependencies | No | As required, plus a declared behaviour when the dependency is absent. |
 | conflicts | No | Stable IDs or capabilities with a reason. |
 | contributions | No | Versioned named categories; bounded declarative references only. |
 | backend_entry | No | Approved internal class reference inside the validated namespace mapping. |
-| migrations | No | Ordered stable keys, relative paths and checksums. |
-| frontend_assets | No | Compiled asset metadata only. |
-| entitlement_definitions | No | Owner-qualified typed definitions. |
+| migrations | No | Versioned ordered stable keys, paths and integrity references. |
+| frontend_assets | No | Compiled asset metadata and contract requirements. |
+| entitlement_definitions | No | Stable owner-qualified typed definitions. |
 | scope_definitions | No | Owner-qualified scope kinds and resolver contributions. |
 | prerequisites | No | Declarative provider capability checks. |
 | description | No | Bounded plain text. |
@@ -51,7 +51,7 @@ Global rules for every manifest (proposed wording of the source rules):
 |---|---|
 | Contract | PC-01 Package validation |
 | Owner | Plugin Management (source: PLUGIN_EXTENSION_CONTRACTS.md) |
-| Lifecycle stage | Intake and lifecycle |
+| Consumer | Intake and lifecycle (source: PLUGIN_EXTENSION_CONTRACTS.md) |
 | Obligation | Verify immutable inventory and provenance |
 | Applies when | Required for installation |
 | Mechanism constraint | No package code execution; bind approval to digest (source text) |
@@ -59,8 +59,8 @@ Global rules for every manifest (proposed wording of the source rules):
 | Input (proposed) | Package archive and its declared manifest, before any extraction into a live root |
 | Output (proposed) | Accepted validation result bound to a digest, or a structured rejection |
 | Error model (proposed) | Stable error codes: MANIFEST_SCHEMA_UNSUPPORTED, MANIFEST_INVALID, PACKAGE_INTEGRITY_MISMATCH, PUBLISHER_MISMATCH, VERSION_INVALID, COMPATIBILITY_UNSATISFIED. Errors carry the field or file name, not raw input values, and no secrets. |
-| Idempotency (proposed) | Validation is a read. The same package digest and the same Core and API versions always return the same result. Repeating validation writes nothing. |
-| Transaction boundary (proposed) | No database write during validation. Any record of acceptance is written only by the lifecycle operation that consumes the result, inside its own transaction (PC-04 and PC-05). |
+| Idempotency (proposed) | Validation reads the package and the current trust state. For the same package digest, Core and API versions and trust state, it returns the same result. Repeating validation makes no database write. Staging and quarantine files are written only as controlled private staging under STD-PLG-005 and are removed or quarantined per PLUGIN_PACKAGE_SECURITY.md. |
+| Transaction boundary (proposed) | No database write during validation; a rejected package is recorded only through a redacted audit entry. Any record of acceptance is written only by the lifecycle operation that consumes the result, inside its own transaction (PC-04 and PC-05). |
 | Compatibility (proposed) | The validator supports manifest schema versions it declares. Adding a new manifest version does not change the result for an existing digest. |
 | Test reference (proposed, not yet written) | A validation test set covering each error code, a digest mismatch, a publisher mismatch, and a repeated-validation idempotency check. Names to be assigned in the execution prompt. |
 
@@ -111,39 +111,41 @@ Source columns (contract, owner, consumer, obligation, applies, constraint, trac
 
 ## 6. Deliverable 3: STD-PLG trace mapping
 
-Two sources exist in docs/standards/STANDARDS_TRACEABILITY_MATRIX.md and both are shown. Source A: the FR IDs cited in each PC row, looked up in the FR table (column 9, STD-PLG entries). Source B: the matrix own PC-01..PC-28 table. AGENTS.md requires conflicts to be reported for resolution, not chosen silently, so no value is picked here. Rows marked CONFLICT need an owner decision before PL-D01 can be accepted.
+Two sources exist in docs/standards/STANDARDS_TRACEABILITY_MATRIX.md and both are shown. Source A: the FR IDs cited in each PC row, looked up in the FR table (STD-PLG entries). Source B: the matrix own PC-01..PC-28 table. The threat column comes from Source B. AGENTS.md requires conflicts to be reported for resolution, not chosen silently, so no value is picked here. Rows marked CONFLICT need an owner decision before PL-D01 can be accepted.
 
-Every cited FR resolves in the matrix. A "none" in Source A means the FR row lists no STD-PLG entry; it does not mean no standard applies. The "other standards" column lists the non-PLG standards from Source B.
+A "none" in Source A means the FR row lists no STD-PLG entry; it does not mean no standard applies. Non-PLG standards for each PC are listed in the matrix PC table.
 
-| PC | FR trace (source) | Source A: STD-PLG via FR rows | Source B: STD-PLG in PC table | Source B: other standards | Status |
+Verification record: a PowerShell cross-check parsed both sources from the matrix and the contracts table. Result: 27 PC rows in section 4 match the source (checked by an independent read-only reviewer); 20 STD-PLG rows agree and 8 conflict, as shown below.
+
+| PC | FR trace (source) | Source A: STD-PLG via FR rows | Source B: STD-PLG in PC table | Threat (matrix PC table) | Status |
 |---|---|---|---|---|---|
-| PC-01 | FR-PLUGIN-002, FR-PLUGIN-003 | STD-PLG-001, STD-PLG-004, STD-PLG-006 | STD-PLG-001 |  | CONFLICT: owner decision |
-| PC-02 | FR-PLUGIN-011, FR-PLUGIN-013 | STD-PLG-001, STD-PLG-004, STD-PLG-006 | STD-PLG-001 |  | CONFLICT: owner decision |
-| PC-03 | FR-PLUGIN-005 | STD-PLG-001, STD-PLG-004, STD-PLG-006 | STD-PLG-001 |  | CONFLICT: owner decision |
-| PC-04 | FR-PLUGIN-004, FR-PLUGIN-008 | STD-PLG-001, STD-PLG-004, STD-PLG-006 | STD-PLG-001 |  | CONFLICT: owner decision |
-| PC-05 | FR-PLUGIN-006, FR-PLUGIN-007 | STD-PLG-001, STD-PLG-004, STD-PLG-006 | none | STD-DB-001 | CONFLICT: owner decision |
-| PC-06 | FR-API-001, FR-PERM-005 | none | none | STD-LAR-001 | sources agree |
-| PC-07 | FR-PERM-001, FR-PERM-005 | none | none | STD-AUTHZ-001 | sources agree |
-| PC-08 | FR-PERM-005, FR-BRANCH-007 | none | none | STD-AUTHZ-001 | sources agree |
-| PC-09 | FR-MENU-001, FR-MENU-002 | none | none | STD-FSEC-001 | sources agree |
-| PC-10 | FR-SET-001 | none | none | STD-LAR-001 | sources agree |
-| PC-11 | FR-CRUD-001, FR-CRUD-002 | none | none | STD-LAR-001 | sources agree |
-| PC-12 | FR-AUDIT-001 | none | none | STD-LAR-001 | sources agree |
-| PC-13 | FR-PLUGIN-011 | STD-PLG-001, STD-PLG-004, STD-PLG-006 | STD-PLG-001 |  | CONFLICT: owner decision |
-| PC-14 | FR-PLUGIN-005 | STD-PLG-001, STD-PLG-004, STD-PLG-006 | none | STD-PHP-001 | CONFLICT: owner decision |
-| PC-15 | FR-PERM-005 | none | none | STD-AUTHZ-001 | sources agree |
-| PC-16 | NFR-DEPLOY-001 | none | none | STD-LAR-001 | sources agree |
-| PC-17 | FR-SPA-006 | none | none | STD-FSEC-001 | sources agree |
-| PC-18 | FR-LICENSE-002, FR-LICENSE-004 | none | none | STD-LIC-001 | sources agree |
-| PC-19 | FR-ENT-001, FR-ENT-002 | none | none | STD-ENT-001 | sources agree |
-| PC-20 | FR-I18N-001 | none | none | STD-HTML-001 | sources agree |
-| PC-21 | FR-MEDIA-001 | none | none | STD-SEC-001 | sources agree |
-| PC-22 | FR-NOTIFY-001 | none | none | STD-SEC-001 | sources agree |
-| PC-23 | FR-DASH-001 | none | none | STD-VUE-001 | sources agree |
-| PC-24 | FR-THEME-001 | none | none | STD-HTML-001 | sources agree |
-| PC-25 | FR-API-001 | none | none | STD-SEC-001 | sources agree |
-| PC-26 | FR-IO-001 | none | none | STD-DB-001 | sources agree |
-| PC-27 | FR-AUDIT-001, FR-AUDIT-003 | none | none | STD-SEC-001 | sources agree |
-| PC-28 | FR-HEALTH-001, FR-PLUGIN-007 | STD-PLG-001, STD-PLG-004, STD-PLG-006 | none | STD-OPS-001 | CONFLICT: owner decision |
+| PC-01 | FR-PLUGIN-002, FR-PLUGIN-003 | STD-PLG-001, STD-PLG-004, STD-PLG-006 | STD-PLG-001 | PT-01 | CONFLICT: owner decision |
+| PC-02 | FR-PLUGIN-011, FR-PLUGIN-013 | STD-PLG-001, STD-PLG-004, STD-PLG-006 | STD-PLG-001 | PT-01 | CONFLICT: owner decision |
+| PC-03 | FR-PLUGIN-005 | STD-PLG-001, STD-PLG-004, STD-PLG-006 | STD-PLG-001 | PT-01 | CONFLICT: owner decision |
+| PC-04 | FR-PLUGIN-004, FR-PLUGIN-008 | STD-PLG-001, STD-PLG-004, STD-PLG-006 | STD-PLG-001 | PT-01 | CONFLICT: owner decision |
+| PC-05 | FR-PLUGIN-006, FR-PLUGIN-007 | STD-PLG-001, STD-PLG-004, STD-PLG-006 | none | TH-DAT-001 | CONFLICT: owner decision |
+| PC-06 | FR-API-001, FR-PERM-005 | none | none | TH-ACZ-001 | sources agree |
+| PC-07 | FR-PERM-001, FR-PERM-005 | none | none | TH-ACZ-001 | sources agree |
+| PC-08 | FR-PERM-005, FR-BRANCH-007 | none | none | TH-ACZ-001 | sources agree |
+| PC-09 | FR-MENU-001, FR-MENU-002 | none | none | TH-FRO-001 | sources agree |
+| PC-10 | FR-SET-001 | none | none | TH-ACZ-001 | sources agree |
+| PC-11 | FR-CRUD-001, FR-CRUD-002 | none | none | TH-ACZ-001 | sources agree |
+| PC-12 | FR-AUDIT-001 | none | none | TH-ACZ-001 | sources agree |
+| PC-13 | FR-PLUGIN-011 | STD-PLG-001, STD-PLG-004, STD-PLG-006 | STD-PLG-001 | PT-01 | CONFLICT: owner decision |
+| PC-14 | FR-PLUGIN-005 | STD-PLG-001, STD-PLG-004, STD-PLG-006 | none | TH-DAT-001 | CONFLICT: owner decision |
+| PC-15 | FR-PERM-005 | none | none | TH-ACZ-001 | sources agree |
+| PC-16 | NFR-DEPLOY-001 | none | none | TH-ACZ-001 | sources agree |
+| PC-17 | FR-SPA-006 | none | none | TH-FRO-001 | sources agree |
+| PC-18 | FR-LICENSE-002, FR-LICENSE-004 | none | none | PT-10 | sources agree |
+| PC-19 | FR-ENT-001, FR-ENT-002 | none | none | PT-10 | sources agree |
+| PC-20 | FR-I18N-001 | none | none | TH-FRO-001 | sources agree |
+| PC-21 | FR-MEDIA-001 | none | none | TH-OPE-001 | sources agree |
+| PC-22 | FR-NOTIFY-001 | none | none | TH-OPE-001 | sources agree |
+| PC-23 | FR-DASH-001 | none | none | TH-FRO-001 | sources agree |
+| PC-24 | FR-THEME-001 | none | none | TH-FRO-001 | sources agree |
+| PC-25 | FR-API-001 | none | none | TH-OPE-001 | sources agree |
+| PC-26 | FR-IO-001 | none | none | TH-DAT-001 | sources agree |
+| PC-27 | FR-AUDIT-001, FR-AUDIT-003 | none | none | TH-OPE-001 | sources agree |
+| PC-28 | FR-HEALTH-001, FR-PLUGIN-007 | STD-PLG-001, STD-PLG-004, STD-PLG-006 | none | TH-OPE-001 | CONFLICT: owner decision |
 
-Summary: 20 rows where sources agree; 8 rows in conflict. Owner decision requested: which source governs STD-PLG trace for PC-01..PC-28 (proposed options: adopt Source B and align the FR table, or adopt Source A and correct the PC table).
+Summary: 20 rows where sources agree; 8 rows in conflict. Owner decision requested: which source governs STD-PLG trace for PC-01..PC-28 (options: adopt Source B and align the FR table, or adopt Source A and correct the PC table).
