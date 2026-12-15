@@ -1,6 +1,6 @@
 # UI-02 Review Package: full acceptance of the administration shell
 
-Status: REVIEW PACKAGE, IN PROGRESS. UI-02 is accepted only for the bounded scope UI-02-P01 (2026-12-08 and 2026-12-14). Full acceptance is not decided. The owner decides.
+Status: ACCEPTED IN FULL WITHIN PRIVATE DEVELOPMENT SCOPE (OWNER, 2026-12-15), with qualifications in section 6. The bounded scope UI-02-P01 was accepted on 2026-12-08 and 2026-12-14.
 
 Written for: the project owner, to decide whether UI-02 is accepted in full, accepted with qualifications, or held.
 
@@ -51,11 +51,17 @@ Status note: no owner acceptance is recorded in this document.
 
 ## 6. Owner decision (2026-12-15)
 
-HOLD. Full UI-02 acceptance waits until gaps 1 to 3 in section 3 are closed. No acceptance is recorded. The browser check (criterion 1) runs after the owner signs in again.
+ACCEPTED IN FULL WITHIN PRIVATE DEVELOPMENT SCOPE (OWNER, 2026-12-15), with the qualifications below. The earlier HOLD is superseded.
+
+Qualifications recorded with this acceptance:
+- The browser check (criterion 1) covered one sidebar link and back navigation, not every page.
+- Core fallback after plugin deactivation (gap 3) is proven by AdminShellGapTest at HTTP and database level; it was not repeated in the browser.
+- Dynamic plugin frontend loading remains unproven and is outside this acceptance.
+- Production deployment is not authorized.
 
 ## 7. Gap evidence (2026-12-15)
 
-Test file: tests/Feature/AdminShellGapTest.php (new, uncommitted). AdminShellGapTest: 5 of 5 passed (65 assertions). Full suite on psd_test_db: 285 of 285 passed (1145 assertions).
+Test file: tests/Feature/AdminShellGapTest.php (committed in 49e91b6). AdminShellGapTest: 5 of 5 passed (65 assertions). Full suite on psd_test_db: 285 of 285 passed (1145 assertions).
 
 - Gap 1 (link visibility, denied links refused on the server): PASSED.
   - A user with only core.user.read sees exactly one link (Users).
