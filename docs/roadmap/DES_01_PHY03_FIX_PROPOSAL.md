@@ -54,6 +54,18 @@ Fixes 1 and 2 are applied on psd_test_db first and verified. psd_db needs owner-
 - psd_db status for 000008 to 000010 was not checked in this step. psd_db DDL is owner-run.
 - Not verified: the actual column types after the migrations (no information_schema read in this step), and whether the CHECK constraint is enforced in the installed MariaDB version.
 
+## 6b. Read-only verification (2026-12-15)
+
+Method: metadata only, through information_schema and the migrations ledger. No write, no migration, no value printed. Scripts in the session scratchpad, not in the repository.
+
+- psd_test_db and psd_db have identical metadata for the checked columns:
+  - account_passwords.must_change: tinyint(3) unsigned, NOT NULL. CHECK ck_account_passwords_must_change: `must_change` in (0,1). Fix 1 present.
+  - password_reset_tokens.expires_at and created_at: datetime(6), NOT NULL. Fix 2 present.
+  - roles.deleted_at: datetime(6), NULL allowed. Fix 3 present (owner-revised).
+  - sessions.id: varchar(255), ascii_bin. sessions.last_activity: bigint. sessions.user_id: bigint unsigned, NULL allowed (guest rows).
+- Migration ledger: psd_db has 2026_12_14_000001 to 000010 (batches 8 to 16). psd_test_db has the same ten (batch 1). Owner-run DDL on psd_db is therefore recorded as applied.
+- Not verified: runtime CHECK enforcement (no test inserted an invalid value); PHY-04 lock behaviour; PHY-05 and PHY-06 items; collation and charset of every table.
+
 ## 7. Open items for the owner (superseded by section 6)
 
 1. Approve or decline fix 1, fix 2, and fix 3 (Option A or B each).
