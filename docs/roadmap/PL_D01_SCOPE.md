@@ -1,6 +1,6 @@
 # PL-D01 Scope Proposal: specify manifest and plugin extension contracts
 
-Status: APPROVED BY OWNER (2026-12-15). Approved with: owner version policy "Semantic versioning + compatibility range"; first step PC-01 and the manifest. Working draft: docs/architecture/plugins/PLUGIN_MANIFEST_AND_CONTRACT_SPEC.md (deliverable 1 manifest; PC-01 in detail; PC-02 to PC-28 as a working draft under deliverable 2, pending independent review and owner acceptance; STD-PLG trace mapping under deliverable 3 not yet done). This approval does not change any code, migration, schema, plugin, configuration or database, and does not accept PL-D01.
+Status: APPROVED BY OWNER (2026-12-15). Approved with: owner version policy "Semantic versioning + compatibility range"; first step PC-01 and the manifest. Working draft: docs/architecture/plugins/PLUGIN_MANIFEST_AND_CONTRACT_SPEC.md (deliverable 1 manifest; PC-01 in detail; PC-02 to PC-28 as a working draft under deliverable 2, pending independent review and owner acceptance; STD-PLG trace mapping under deliverable 3 done in the draft section 6 (Source B governs, owner decision 2026-12-15)). This approval does not change any code, migration, schema, plugin, configuration or database, and does not accept PL-D01.
 
 Written for: the project owner, to approve, change or reject this scope before PL-D01 work starts. Independent review will use a read-only AI reviewer agent, per the owner's standing preference.
 
@@ -53,6 +53,7 @@ Written for: the project owner, to approve, change or reject this scope before P
 ## 7. Open questions for the owner
 
 1. MVP scope: which PC contracts are needed for the first plugin release (PL-01 to PL-03), and which can wait? Recommendation: specify all 28 now but mark later-phase contracts as "later" rather than leaving them out.
+   Owner answer (chat, 2026-12-15): specify all 28 now; later-phase contracts are marked 'later' in the draft section 7. First release: PC-01, PC-03, PC-04.
 2. Manifest version policy: semantic versioning, or a plugin-specific compatibility range? The sources do not yet decide this.
 3. Reviewer: AI reviewer agent (standing preference). Confirm.
 
