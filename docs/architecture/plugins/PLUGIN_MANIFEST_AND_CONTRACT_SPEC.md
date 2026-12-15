@@ -134,18 +134,28 @@ Source columns (contract, owner, consumer, obligation, applies, constraint, trac
 
 ## 5. Not in this draft
 
-- Exact numeric limits (size, depth, count) and cryptographic formats.
-- Any mechanism approval, including dynamic frontend loading (DEC-014 remains open).
-- Test implementation. Test references are names to be assigned in the execution prompt.
-- Independent review of this draft (AI reviewer agent, next step).
+Exclusions carried from PL_D01_SCOPE.md section 3:
+
+- No executable contract or mechanism approval. The roadmap does not approve dynamic loading or any mechanism (DEC-014 stays open; POC-RUN, POC-DEC and SPA-EXT stay blocked).
+- No plugin code, plugin migration, registry table, or lifecycle implementation (PL-01 to PL-06 stay out).
+- No change to protected security documents, and no change to the accepted DES-01 schema record.
+- No acceptance of PL-01 or of any plugin table.
+- No acceptance by the assistant. Acceptance is recorded only from the owner's words.
+
+Open items that are not exclusions, still to be decided or completed before acceptance:
+
+- Exact numeric limits (size, depth, count) and cryptographic formats remain pending evidence and approval.
+- Test implementation is not part of this draft; test references are specifications (section 3), not test code.
+- Independent review of this draft by an AI reviewer agent is a next step, and owner acceptance follows it.
+- PC-17 is specified as a contract shape only. Any asset-revision behaviour stays gated by DEC-014.
 
 ## 6. Deliverable 3: STD-PLG trace mapping
 
-Two sources exist in docs/standards/STANDARDS_TRACEABILITY_MATRIX.md and both are shown. Source A: the FR IDs cited in each PC row, looked up in the FR table (STD-PLG entries). Source B: the matrix own PC-01..PC-28 table. The threat column comes from Source B. AGENTS.md requires conflicts to be reported for resolution, not chosen silently, so no value is picked here. Rows marked CONFLICT need an owner decision before PL-D01 can be accepted.
+Two sources exist in docs/standards/STANDARDS_TRACEABILITY_MATRIX.md and both are shown. Source A: the FR IDs cited in each PC row, looked up in the FR table (STD-PLG entries). Source B: the matrix own PC-01..PC-28 table. The threat column comes from Source B. AGENTS.md requires conflicts to be reported for resolution, not chosen silently, so no value is picked here. The 8 conflict rows were decided by the owner (Source B governs, 2026-12-15); the FR-table alignment is a follow-up.
 
 A "none" in Source A means the FR row lists no STD-PLG entry; it does not mean no standard applies. Non-PLG standards for each PC are listed in the matrix PC table.
 
-Verification record: a PowerShell cross-check parsed both sources from the matrix and the contracts table. Result: 27 PC rows in section 4 match the source (checked by an independent read-only reviewer); 20 STD-PLG rows agree and 8 conflict, as shown below.
+Verification record: a PowerShell cross-check parsed both sources from the matrix and the contracts table. Result: 20 STD-PLG rows agree and 8 conflict, as shown below. The 27 PC rows in section 4 were compared with the source by an independent read-only reviewer on 2026-12-15; that review is a first pass, and the final review record is still pending.
 
 | PC | FR trace (source) | Source A: STD-PLG via FR rows | Source B: STD-PLG in PC table | Threat (matrix PC table) | Status |
 |---|---|---|---|---|---|
@@ -180,9 +190,9 @@ Verification record: a PowerShell cross-check parsed both sources from the matri
 
 Summary: 20 rows where sources agree; 8 rows decided. Owner decision (2026-12-15): Source B, the matrix PC table, governs the STD-PLG trace for PC-01..PC-28. Follow-up (not done here, needs its own approval): align the FR-PLUGIN rows in STANDARDS_TRACEABILITY_MATRIX.md to Source B, because the FR table still lists STD-PLG-004 and 006 for the 8 rows.
 
-## 7. Release phase (owner decision Q1, 2026-12-15)
+## 7. Release phase (owner answer to Q1, given in chat on 2026-12-15)
 
-Owner decision: specify all 28 contracts now. Contracts outside the first release are marked "Later", not removed. The phase targets come from ARCHITECTURE_AND_DECISION_TRACEABILITY.md (PC to PL mapping). First release (PL-01 to PL-03) needs PC-01, PC-03 and PC-04, because those map to PL-02, PL-01 and PL-03.
+Owner answer (chat, 2026-12-15; not yet recorded in PL_D01_SCOPE.md section 7): specify all 28 contracts now. Contracts outside the first release are marked "Later", not removed. The phase targets come from ARCHITECTURE_AND_DECISION_TRACEABILITY.md (PC to PL mapping). First release (PL-01 to PL-03) needs PC-01, PC-03 and PC-04, because those map to PL-02, PL-01 and PL-03.
 
 | PC | Contract | Target phase (roadmap) | Release status |
 |---|---|---|---|
@@ -202,7 +212,7 @@ Owner decision: specify all 28 contracts now. Contracts outside the first releas
 | PC-14 | Service capability | PL-06 | Later |
 | PC-15 | Background job | PL-06 | Later |
 | PC-16 | Schedule contribution | PL-06 | Later |
-| PC-17 | Frontend page and asset | POC-PREP to SPA-EXT | Later |
+| PC-17 | Frontend page and asset | PL-D01 to POC-PREP to POC-RUN to POC-DEC to SPA-EXT (DEC-014 gate) | Later |
 | PC-18 | License verifier | LIC-V | Later |
 | PC-19 | Entitlement definition and gate | ENT-01 | Later |
 | PC-20 | Locale catalog | MOD-02 | Later |
@@ -215,4 +225,4 @@ Owner decision: specify all 28 contracts now. Contracts outside the first releas
 | PC-27 | Audit evidence | PL-06 | Later |
 | PC-28 | Health and recovery evidence | PL-06 | Later |
 
-Note: PC-02 and PC-05 are Later, even though PC-01, PC-03 and PC-04 are in the first release. Release status does not change any contract text in sections 3 and 4.
+Note: PC-02 (PL-06) and PC-05 (PL-04) are Later, even though PC-01, PC-03 and PC-04 are in the first release. Both are still specified now, because the owner answer requires all 28 contracts; they are deferred only for release, not for specification. Release status does not change any contract text in sections 3 and 4.
