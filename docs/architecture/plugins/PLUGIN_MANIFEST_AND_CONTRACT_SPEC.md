@@ -140,7 +140,7 @@ Source columns (contract, owner, consumer, obligation, applies, constraint, trac
 
 ### Missing-dependency cases (proposed, one per contract PC-02 to PC-28)
 
-Each row is a specification only. The matrix requires a rejected or missing-dependency outcome for every PC; these rows supply it. Error codes are to be assigned in review.
+Each row is a specification only. The matrix requires a rejected or missing-dependency outcome for every PC. These rows cover PC-02 to PC-28; PC-01 is covered only by PC01-T14 and PC01-T15, so its matrix requirement stays unmet (see section 3). Error codes are to be assigned in review.
 
 | PC | Contract | Expected outcome when a required dependency is missing | Error code |
 |---|---|---|---|
@@ -186,7 +186,7 @@ Open items that are not exclusions, still to be decided or completed before acce
 
 - Exact numeric limits (size, depth, count) and cryptographic formats remain pending evidence and approval.
 - Test implementation is not part of this draft; test references are specifications (section 3), not test code.
-- Independent review of this draft by an AI reviewer agent is a next step, and owner acceptance follows it.
+- Independent review of this draft by an AI reviewer agent is a next step, and owner acceptance follows it. The whole-draft review (2026-12-15) returned NOT READY; its open findings are listed in this section.
 - PC-17 is specified as a contract shape only. Any asset-revision behaviour stays gated by DEC-014.
 
 ## 6. Deliverable 3: STD-PLG trace mapping
@@ -234,7 +234,7 @@ Exception record (owner decision, 2026-12-15): FR-PLUGIN-005 is shared by PC-03 
 
 ## 7. Release phase (owner answer to Q1, given in chat on 2026-12-15)
 
-Owner answer (chat, 2026-12-15; not yet recorded in PL_D01_SCOPE.md section 7): specify all 28 contracts now. Contracts outside the first release are marked "Later", not removed. The phase targets come from ARCHITECTURE_AND_DECISION_TRACEABILITY.md (PC to PL mapping). First release (PL-01 to PL-03) needs PC-01, PC-03 and PC-04, because those map to PL-02, PL-01 and PL-03.
+Owner answer (recorded in PL_D01_SCOPE.md section 7, 2026-12-15): specify all 28 contracts now. Contracts outside the first release are marked "Later", not removed. The phase targets come from ARCHITECTURE_AND_DECISION_TRACEABILITY.md (PC to PL mapping). First release (PL-01 to PL-03) needs PC-01, PC-03 and PC-04, because those map to PL-02, PL-01 and PL-03.
 
 | PC | Contract | Target phase (roadmap) | Release status |
 |---|---|---|---|
