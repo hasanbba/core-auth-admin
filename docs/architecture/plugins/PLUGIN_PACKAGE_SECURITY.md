@@ -1,6 +1,6 @@
 # Package Security and Publisher Trust
 
-Propose ZIP as portable transport with a root manifest, declared file inventory, protected package digest and publisher evidence. ZIP conveys no trust. Verify distribution and compatibility without executing package code, installing dependencies or invoking package scripts. Exact archive limits, signature formats and publisher policy remain open under OD-018.
+Propose ZIP as portable transport with a root manifest, declared file inventory, protected package digest and publisher evidence. ZIP conveys no trust. Verify distribution and compatibility without executing package code, installing dependencies or invoking package scripts. Exact archive limits, signature formats and publisher policy remain open under OD-024 (archive limits) and OD-018 (publisher policy).
 
 Validate before extraction to live directories. Use controlled private staging. Reject traversal, absolute, drive-qualified and UNC paths, link entries, duplicates, case-insensitive collisions, unexpected executables and writes outside the approved destination. Bound expansion, file count, size and nesting. Verify the declared file inventory against staged content. Bind preview and approval to immutable digest, publisher, version, dependency plan and intended target. Revalidate the same artifact before publication and reject substitution. Quarantine failures privately, capture redacted reasons, and clean staging under approved retention without deleting retained business data.
 

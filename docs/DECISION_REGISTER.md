@@ -670,3 +670,10 @@ PRE-01 ACCEPTED AS PARTIAL (DEC-047). PRE-02 ACCEPTED as interim control (DEC-04
 - **PHY-01 baseline (owner decision, 2026-12-14):** restated as 18 tables and 92 columns, matching the migrations after the deviations above. The original 15 tables and 71 columns stay in the history of DEC-054. DES-01 acceptance is still open.
 - **DES-01 task acceptance (owner decision, 2026-12-14):** kept open until an independent R1 review is completed. The owner's decision on every deviation is recorded above.
 - **Consequences:** DEC-057 stays in force. DES-01 acceptance waits for the independent R1 review. This review was carried out by the assistant and is not an independent R1 review.
+
+## DEC-063 — PL-D01 plugin error codes, audit rows and archive-limit citation
+
+- **Owner decision (2026-12-15):** PL-D01 adds the proposed error codes PUBLISHER_REVOKED, PACKAGE_PATH_UNSAFE and RESOURCE_LIMIT_EXCEEDED to the PC-01 error model. The source does not name these outcomes; reviewer confirmation remains open.
+- **Owner decision (2026-12-15):** a repeated rejection of the same package writes one redacted audit row per attempt. The validation result stays the same. Audit rows are not deduplicated.
+- **Owner decision (2026-12-15):** docs/architecture/plugins/PLUGIN_PACKAGE_SECURITY.md line 3 cites OD-024 for archive limits and OD-018 for publisher policy. OD-018 is publisher trust policy (OPEN_REQUIREMENTS_DECISIONS.md); OD-024 covers plugin and archive targets.
+- **Consequences:** the PL-D01 draft is not accepted. Reviewer confirmation of the new codes and owner acceptance of PL-D01 remain open.
