@@ -119,11 +119,11 @@ Verification record: a PowerShell cross-check parsed both sources from the matri
 
 | PC | FR trace (source) | Source A: STD-PLG via FR rows | Source B: STD-PLG in PC table | Threat (matrix PC table) | Status |
 |---|---|---|---|---|---|
-| PC-01 | FR-PLUGIN-002, FR-PLUGIN-003 | STD-PLG-001, STD-PLG-004, STD-PLG-006 | STD-PLG-001 | PT-01 | CONFLICT: owner decision |
-| PC-02 | FR-PLUGIN-011, FR-PLUGIN-013 | STD-PLG-001, STD-PLG-004, STD-PLG-006 | STD-PLG-001 | PT-01 | CONFLICT: owner decision |
-| PC-03 | FR-PLUGIN-005 | STD-PLG-001, STD-PLG-004, STD-PLG-006 | STD-PLG-001 | PT-01 | CONFLICT: owner decision |
-| PC-04 | FR-PLUGIN-004, FR-PLUGIN-008 | STD-PLG-001, STD-PLG-004, STD-PLG-006 | STD-PLG-001 | PT-01 | CONFLICT: owner decision |
-| PC-05 | FR-PLUGIN-006, FR-PLUGIN-007 | STD-PLG-001, STD-PLG-004, STD-PLG-006 | none | TH-DAT-001 | CONFLICT: owner decision |
+| PC-01 | FR-PLUGIN-002, FR-PLUGIN-003 | STD-PLG-001, STD-PLG-004, STD-PLG-006 | STD-PLG-001 | PT-01 | Owner decision 2026-12-15: Source B governs |
+| PC-02 | FR-PLUGIN-011, FR-PLUGIN-013 | STD-PLG-001, STD-PLG-004, STD-PLG-006 | STD-PLG-001 | PT-01 | Owner decision 2026-12-15: Source B governs |
+| PC-03 | FR-PLUGIN-005 | STD-PLG-001, STD-PLG-004, STD-PLG-006 | STD-PLG-001 | PT-01 | Owner decision 2026-12-15: Source B governs |
+| PC-04 | FR-PLUGIN-004, FR-PLUGIN-008 | STD-PLG-001, STD-PLG-004, STD-PLG-006 | STD-PLG-001 | PT-01 | Owner decision 2026-12-15: Source B governs |
+| PC-05 | FR-PLUGIN-006, FR-PLUGIN-007 | STD-PLG-001, STD-PLG-004, STD-PLG-006 | none | TH-DAT-001 | Owner decision 2026-12-15: Source B governs |
 | PC-06 | FR-API-001, FR-PERM-005 | none | none | TH-ACZ-001 | sources agree |
 | PC-07 | FR-PERM-001, FR-PERM-005 | none | none | TH-ACZ-001 | sources agree |
 | PC-08 | FR-PERM-005, FR-BRANCH-007 | none | none | TH-ACZ-001 | sources agree |
@@ -131,8 +131,8 @@ Verification record: a PowerShell cross-check parsed both sources from the matri
 | PC-10 | FR-SET-001 | none | none | TH-ACZ-001 | sources agree |
 | PC-11 | FR-CRUD-001, FR-CRUD-002 | none | none | TH-ACZ-001 | sources agree |
 | PC-12 | FR-AUDIT-001 | none | none | TH-ACZ-001 | sources agree |
-| PC-13 | FR-PLUGIN-011 | STD-PLG-001, STD-PLG-004, STD-PLG-006 | STD-PLG-001 | PT-01 | CONFLICT: owner decision |
-| PC-14 | FR-PLUGIN-005 | STD-PLG-001, STD-PLG-004, STD-PLG-006 | none | TH-DAT-001 | CONFLICT: owner decision |
+| PC-13 | FR-PLUGIN-011 | STD-PLG-001, STD-PLG-004, STD-PLG-006 | STD-PLG-001 | PT-01 | Owner decision 2026-12-15: Source B governs |
+| PC-14 | FR-PLUGIN-005 | STD-PLG-001, STD-PLG-004, STD-PLG-006 | none | TH-DAT-001 | Owner decision 2026-12-15: Source B governs |
 | PC-15 | FR-PERM-005 | none | none | TH-ACZ-001 | sources agree |
 | PC-16 | NFR-DEPLOY-001 | none | none | TH-ACZ-001 | sources agree |
 | PC-17 | FR-SPA-006 | none | none | TH-FRO-001 | sources agree |
@@ -146,6 +146,6 @@ Verification record: a PowerShell cross-check parsed both sources from the matri
 | PC-25 | FR-API-001 | none | none | TH-OPE-001 | sources agree |
 | PC-26 | FR-IO-001 | none | none | TH-DAT-001 | sources agree |
 | PC-27 | FR-AUDIT-001, FR-AUDIT-003 | none | none | TH-OPE-001 | sources agree |
-| PC-28 | FR-HEALTH-001, FR-PLUGIN-007 | STD-PLG-001, STD-PLG-004, STD-PLG-006 | none | TH-OPE-001 | CONFLICT: owner decision |
+| PC-28 | FR-HEALTH-001, FR-PLUGIN-007 | STD-PLG-001, STD-PLG-004, STD-PLG-006 | none | TH-OPE-001 | Owner decision 2026-12-15: Source B governs |
 
-Summary: 20 rows where sources agree; 8 rows in conflict. Owner decision requested: which source governs STD-PLG trace for PC-01..PC-28 (options: adopt Source B and align the FR table, or adopt Source A and correct the PC table).
+Summary: 20 rows where sources agree; 8 rows decided. Owner decision (2026-12-15): Source B, the matrix PC table, governs the STD-PLG trace for PC-01..PC-28. Follow-up (not done here, needs its own approval): align the FR-PLUGIN rows in STANDARDS_TRACEABILITY_MATRIX.md to Source B, because the FR table still lists STD-PLG-004 and 006 for the 8 rows.
