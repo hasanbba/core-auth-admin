@@ -1,6 +1,6 @@
 # PL-D01 Scope Proposal: specify manifest and plugin extension contracts
 
-Status: APPROVED BY OWNER (2026-12-15). Approved with: owner version policy "Semantic versioning + compatibility range"; first step PC-01 and the manifest. Working draft: docs/architecture/plugins/PLUGIN_MANIFEST_AND_CONTRACT_SPEC.md (deliverable 1 and PC-01 only; PC-02 to PC-28 not started). This approval does not change any code, migration, schema, plugin, configuration or database, and does not accept PL-D01.
+Status: APPROVED BY OWNER (2026-12-15). Approved with: owner version policy "Semantic versioning + compatibility range"; first step PC-01 and the manifest. Working draft: docs/architecture/plugins/PLUGIN_MANIFEST_AND_CONTRACT_SPEC.md (deliverable 1 manifest; PC-01 in detail; PC-02 to PC-28 as a working draft under deliverable 2, pending independent review and owner acceptance; STD-PLG trace mapping under deliverable 3 not yet done). This approval does not change any code, migration, schema, plugin, configuration or database, and does not accept PL-D01.
 
 Written for: the project owner, to approve, change or reject this scope before PL-D01 work starts. Independent review will use a read-only AI reviewer agent, per the owner's standing preference.
 
