@@ -12,7 +12,11 @@ use Illuminate\Support\Facades\DB;
 /**
  * Decides whether a user holds a capability. A user has the capability when an
  * active assignment links them to an active role that grants an active
- * permission within an active scope.
+ * permission within the active global scope.
+ *
+ * Global-only default (G-11, owner decision 2026-12-15): an assignment made in any
+ * other resource scope grants nothing. No scoped capability exists yet, so a
+ * non-global scope fails closed. Scoped capabilities need a reviewed design first.
  */
 class Authorizer
 {
@@ -45,6 +49,9 @@ class Authorizer
             ->where('r.status', Role::STATUS_ACTIVE)
             ->whereNull('r.deleted_at')
             ->where('s.status', ResourceScope::STATUS_ACTIVE)
+            ->where('s.provider_key', ResourceScope::GLOBAL_PROVIDER)
+            ->where('s.scope_type', ResourceScope::GLOBAL_TYPE)
+            ->where('s.target_key', ResourceScope::GLOBAL_TARGET)
             ->where('p.status', Permission::STATUS_ACTIVE)
             ->where('p.capability_key', $capability)
             ->exists();
