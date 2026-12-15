@@ -64,8 +64,8 @@ From the register entry, with the owner's review findings added:
 
 1. Ordinary eligibility without a licence mechanism: while LIC-V is not implemented, should ordinary operations of an active plugin be allowed, or blocked by default? (Recommended: blocked by default, because the register says ordinary licensed operations stay blocked until LIC-V.) Owner answer (2026-12-15): blocked by default.
 2. Migrations at install: should PL-03 run plugin migrations at all? Owner answer (2026-12-15): no. PL-03 installs and activates without running migrations, and a plugin that needs a migration is not activated until PL-04 exists.
-3. Stale route and job denial: which mechanism denies the next stale request or job after deactivation? (Recommended: a validated state check at dispatch, not a cache flush, so the rule is testable.)
-4. Lifecycle diagram: confirm the corrected semantics for F-02 before implementation starts.
+3. Stale route and job denial: which mechanism denies the next stale request or job after deactivation? (Recommended: a validated state check at dispatch, not a cache flush, so the rule is testable.) Recommendation adopted for drafting (not an owner decision): a dispatch-time state check.
+4. Lifecycle diagram: confirm the corrected semantics for F-02 before implementation starts. Recommendation adopted for drafting (not an owner decision): review the diagram once before implementation.
 
 ## 8. Recommended first step after approval
 

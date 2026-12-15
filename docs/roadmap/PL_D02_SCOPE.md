@@ -91,9 +91,11 @@ Archive numeric limits (size, entry count, nesting depth) are tested under PC01-
 
 ## 8. Open questions for the owner
 
-1. New reason codes (UNSIGNED_PACKAGE, UNSUPPORTED_ALGORITHM, KEY_EXPIRED, SIGNATURE_INVALID, STALE_REVOCATION_LIST, REVOCATION_LIST_INVALID, TRUST_STORE_UPDATE_DENIED, UNTRUSTED_PUBLISHER): confirm as new codes, or map to existing PC-01 codes. Recommendation: confirm as new codes, because none of the existing codes covers them clearly.
-2. Who may rotate keys (item 4). Recommendation: a named issuer role only.
-3. Confirm the algorithm identifier format (item 5).
-4. Confirm the revocation list format (item 7).
-5. Time source (item 13). Recommendation: server clock with a stated maximum drift.
-6. Confirm the overlap meaning: both keys verify during the 30 days (item 4).
+Answers below are assistant recommendations adopted for drafting. They are not owner decisions until the owner accepts PL-D02.
+
+1. Reason codes: confirm the eight new codes as new codes, not mapped to PC-01 codes.
+2. Key rotation: only a named issuer role may rotate keys, with an audit record for each rotation.
+3. Algorithm identifier: a versioned identifier in the signed envelope. Version 1 is fixed to Ed25519; a change needs a new trust-policy version.
+4. Revocation list format: issuer-signed, with a monotonic sequence number and publisher and key identifiers. A lower sequence number is rejected.
+5. Time source: the server clock with a stated maximum drift. Revocation ordering uses the sequence number, not time.
+6. Overlap: during the 30 days after rotation both keys verify; then the old key is rejected.
