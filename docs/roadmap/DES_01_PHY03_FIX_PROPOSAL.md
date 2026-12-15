@@ -42,7 +42,7 @@ Recommendation: item 1 and item 2 fix; item 3 decided after checking whether the
 
 1. Fix 1 (must_change CHECK): approved as a fix.
 2. Fix 2 (password_reset_tokens DATETIME(6)): approved as a fix.
-3. Fix 3 (roles.deleted_at): recorded as an accepted deviation (Laravel softDeletes default kept).
+3. Fix 3 (roles.deleted_at): revised on 2026-12-15 after the conflict was raised. Owner keeps DATETIME(6), as migration 2026_12_14_000009 already applies. Not a deviation; treated as fixed.
 
 Fixes 1 and 2 are applied on psd_test_db first and verified. psd_db needs owner-run DDL, because psd_app has no ALTER privilege.
 
