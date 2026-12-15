@@ -1,6 +1,7 @@
 # PL-02 Scope Proposal: trusted package staging and controlled bootstrap
 
-Status: PROPOSED, NOT APPROVED. This proposal does not authorize implementation. Owner approval of this scope is required first, and the task stays BLOCKED in docs/roadmap/TASK_REGISTER.md until its hard predecessors are accepted.
+Status: SCOPE APPROVED BY OWNER (2026-12-15) with Q1-Q4 recommendations adopted. This approves the scope only. It does not authorize implementation and does not unblock PL-02.
+Previous status: PROPOSED, NOT APPROVED. This proposal does not authorize implementation. Owner approval of this scope is required first, and the task stays BLOCKED in docs/roadmap/TASK_REGISTER.md until its hard predecessors are accepted.
 
 Written for: the project owner, to decide whether and how PL-02 starts. Acceptance remains owner-only.
 
