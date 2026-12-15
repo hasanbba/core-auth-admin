@@ -80,6 +80,16 @@ Command: `.\scripts\php.ps1 vendor\bin\phpunit --configuration <scratch config>`
 - Not covered: the deadlock or lock-wait retry in AuthorizationGuard (one attempt plus two retries, code comment TX-02/03). No test was found that forces a 1213 deadlock or 1205 timeout and checks the retry. This remains unverified.
 - Not covered by design: plugin lifecycle writes are not guarded; owner deferred them to PL-01 on 2026-12-14.
 
+## 6d. PHY-05 check (2026-12-15)
+
+Requirement (proposal PHY-05): no session, invitation, reset or MFA tables in DB-01 unless approved. DEC-062 approved sessions and password_reset_tokens (owner, 2026-12-14) and superseded the deferral for those two tables only.
+
+- Table list (read-only, psd_db and psd_test_db): 18 tables on each, identical sets. Identity-support tables matching invitation, MFA, OTP, recovery or two-factor: none.
+- Approved tables present: sessions and password_reset_tokens, on both databases.
+- Session driver: SESSION_DRIVER=database in the dev environment file (value only, no secret). config/session.php default is database.
+- Tests on psd_test_db: LoginTest, PasswordResetTest, PasswordResetTokenForeignKeyTest, SessionForeignKeyTest, DeactivatedSessionTest, PasswordPolicyTest. 43 tests, 170 assertions, all passed, no skip reported.
+- Not verified: MFA and invitation designs do not exist, so their absence is verified only by the table list. The PHY-05 requirement that dedicated identity support design precedes CORE-02 enablement is an owner-process item, not checked here.
+
 ## 7. Open items for the owner (superseded by section 6)
 
 1. Approve or decline fix 1, fix 2, and fix 3 (Option A or B each).
