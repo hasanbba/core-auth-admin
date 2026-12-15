@@ -55,6 +55,7 @@ Written for: the project owner, to approve, change or reject this scope before P
 1. MVP scope: which PC contracts are needed for the first plugin release (PL-01 to PL-03), and which can wait? Recommendation: specify all 28 now but mark later-phase contracts as "later" rather than leaving them out.
    Owner answer (chat, 2026-12-15): specify all 28 now; later-phase contracts are marked 'later' in the draft section 7. First release: PC-01, PC-03, PC-04.
 2. Manifest version policy: semantic versioning, or a plugin-specific compatibility range? The sources do not yet decide this.
+   Owner answer (recorded in the status line, 2026-12-15): Semantic versioning + compatibility range.
 3. Reviewer: AI reviewer agent (standing preference). Confirm.
 
 ## 8. Recommended first step after approval
