@@ -66,6 +66,20 @@ Method: metadata only, through information_schema and the migrations ledger. No 
 - Migration ledger: psd_db has 2026_12_14_000001 to 000010 (batches 8 to 16). psd_test_db has the same ten (batch 1). Owner-run DDL on psd_db is therefore recorded as applied.
 - Not verified: runtime CHECK enforcement (no test inserted an invalid value); PHY-04 lock behaviour; PHY-05 and PHY-06 items; collation and charset of every table.
 
+## 6c. PHY-04 lock check (2026-12-15)
+
+Command: `.\scripts\php.ps1 vendor\bin\phpunit --configuration <scratch config>` on psd_test_db (DB_DATABASE checked as psd_test_db first), files Phy03ConstraintAndGuardContentionTest, AuthorizationGuardTest, VCoreRaceTest, Core04ConcurrencyTest.
+
+- Result: 11 tests, 31 assertions, all passed. No skip reported.
+- Covered by passing tests:
+  - Runtime CHECK: an invalid must_change value is rejected (Phy03ConstraintAndGuardContentionTest).
+  - Guard lock contention: a second connection cannot lock the guard row while a transaction holds it.
+  - Guard row exists with revision 1; a missing guard row refuses the write; a locked bump commits inside a transaction.
+  - Role grant and user status changes advance the guard revision.
+  - Race tests for revocation and claim, and last-administrator concurrency (VCoreRaceTest, Core04ConcurrencyTest).
+- Not covered: the deadlock or lock-wait retry in AuthorizationGuard (one attempt plus two retries, code comment TX-02/03). No test was found that forces a 1213 deadlock or 1205 timeout and checks the retry. This remains unverified.
+- Not covered by design: plugin lifecycle writes are not guarded; owner deferred them to PL-01 on 2026-12-14.
+
 ## 7. Open items for the owner (superseded by section 6)
 
 1. Approve or decline fix 1, fix 2, and fix 3 (Option A or B each).
