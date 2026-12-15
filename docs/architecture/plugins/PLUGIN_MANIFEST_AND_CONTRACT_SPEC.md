@@ -6,10 +6,12 @@ Scope: PL-D01 deliverables 1 (manifest and version specification) and deliverabl
 
 Written for: the project owner and the independent AI reviewer agent, to check the rules before PL-D01 acceptance.
 
-## 1. Version policy (owner decision, 2026-12-15; source: PL_D01_SCOPE.md status line)
+## 1. Version policy (owner decision, 2026-12-15)
+
+Source: PL_D01_SCOPE.md status line, which records the owner policy as "Semantic versioning + compatibility range".
 
 - `package_version` follows Semantic Versioning 2.0.0 (MAJOR.MINOR.PATCH, with optional pre-release and build metadata). Build metadata does not affect precedence.
-- `core_compatibility` and other compatibility declarations use version ranges. A range states the supported Core application version and the supported extension API version.
+- `core_compatibility` uses a version range (owner policy: "compatibility range"). The range states the supported Core application version and the supported extension API version; the split is proposed, from the source row "Core application and extension API constraints" (PLUGIN_STRUCTURE_AND_MANIFEST.md).
 - (proposed) `schema_version` is the manifest format version. It is an integer. A Core release accepts only the manifest versions it declares as supported and rejects any other value with a structured error (no partial parse).
 - (proposed) A change to the extension API that breaks an existing contract increments the API MAJOR version. (proposed) A plugin declares the API range it supports; the registry refuses activation when the range does not include the installed Core API.
 
