@@ -68,6 +68,14 @@ From DEC-062 and its independent review input (2026-12-14):
 4. Independent reviewer: the DEC-062 review was an agent, and the assistant's earlier review is not independent. Who will do the independent review of the final acceptance record?
 5. DEC-057 conflict: accept the migrations that ran after DEC-057 as a recorded exception, or require a separate decision for each?
 
-## 8. Recommended first step after approval
+## 8. Owner decisions (2026-12-15)
+
+1. Baseline: 18 tables and 92 columns, matching the implemented migrations. The proposal is restated to this baseline.
+2. PHY-02: the proposal citation is changed to Laravel 13.46.0, the version pinned in composer.lock.
+3. PHY-03: fix the integrity items before acceptance (must_change CHECK, password_reset_tokens timestamp precision, roles.deleted_at type). Each fix needs its own migration proposal and owner approval before any migration is written.
+4. Independent reviewer: an independent AI reviewer agent, per the owner's standing preference (see memory: reviewer-agent-standing-preference).
+5. DEC-057 conflict: the migrations that ran between 11 and 14 December, before DES-01 acceptance, are recorded as a listed exception, not a rollback. Each is listed by filename in the acceptance record.
+
+## 9. Recommended first step after approval
 
 Start with the baseline decision (open question 1). It determines the wording of every other item, and the register and proposal currently disagree on it.
