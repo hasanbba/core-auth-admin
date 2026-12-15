@@ -64,7 +64,7 @@ From the register entry:
 ## 7. Open questions for the owner
 
 1. PL-D02 first: should the publisher trust and revocation policy be written and accepted before PL-02 starts? Answer: yes. PL-02 cannot enforce a trust rule that is not decided, and the D1 key rotation answer is a start, not a complete policy. This answer is the assistant's recommendation as adopted in this scope; it is not an owner decision, and it unlocks nothing until the owner accepts the scope.
-2. Trust anchor: which key or list is the trust anchor for publisher evidence in the first release? (Recommended: a signed publisher list held by the issuer, with the emergency revocation list from D1, decided inside PL-D02.)
+2. Trust anchor: which key or list is the trust anchor for publisher evidence in the first release? Answer: a signed publisher list issued and held by the issuer, with the emergency revocation list from D1 that clients check. The exact key format, verification path and list update rule are decided inside PL-D02. This answer is the assistant's recommendation as adopted in this scope; it is not an owner decision.
 3. Unsigned packages in the first release: should an unsigned package be rejected, or allowed with an owner warning? (Recommended: rejected, to match the trust rule in PLUGIN_PACKAGE_SECURITY.md.)
 4. Scope of PL-02: include the digest-bound preview in the first release, or only the validation and candidate registration? (Recommended: include the preview, because it is needed for owner review of an install.)
 
