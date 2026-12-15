@@ -1034,3 +1034,39 @@
         white-space: normal;
     }
 }
+/*
+ * Status inside tables is plain text. The status word carries the meaning; colour fills and tints are not
+ * used in table cells, so a long list of rows does not compete for attention.
+ */
+table .psd-pill,
+table .psd-pill--success,
+table .psd-pill--danger,
+table .psd-pill--warning,
+table .psd-pill--muted {
+    padding-inline: 0;
+    background: transparent;
+    color: var(--psd-text);
+}
+
+table .psd-pill::before {
+    background: var(--psd-text-muted);
+}
+
+table .psd-status,
+table .psd-status .psd-status__dot {
+    color: var(--psd-text);
+}
+
+table .psd-status .psd-status__dot {
+    background: var(--psd-text-muted);
+}
+
+/* Bootstrap text-bg-* badges (used by Plugins status and intent) are neutral inside tables too. Bootstrap sets
+   these colours with !important, so the override must match that. */
+table .badge,
+table [class*="text-bg-"] {
+    background-color: transparent !important;
+    color: var(--psd-text) !important;
+    border: var(--psd-border-width) solid var(--psd-border);
+    font-weight: var(--psd-font-weight-medium);
+}

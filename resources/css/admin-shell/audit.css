@@ -33,8 +33,8 @@
     font-size: var(--psd-font-size-xs);
     padding: 0.15rem 0.4rem;
     border-radius: var(--psd-radius-sm);
-    background: color-mix(in srgb, var(--psd-accent) 10%, var(--psd-surface));
-    color: var(--psd-accent);
+    background: var(--psd-surface-sunken);
+    color: var(--psd-text);
 }
 
 .psd-audit-subject {
@@ -63,8 +63,8 @@
 
 .psd-chip__key {
     padding: 0.15rem 0.5rem;
-    background: color-mix(in srgb, var(--psd-accent) 14%, var(--psd-surface));
-    color: var(--psd-accent);
+    background: transparent;
+    color: var(--psd-text-muted);
     font-weight: var(--psd-font-weight-semibold);
 }
 
