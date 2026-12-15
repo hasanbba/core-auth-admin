@@ -684,3 +684,10 @@ PRE-01 ACCEPTED AS PARTIAL (DEC-047). PRE-02 ACCEPTED as interim control (DEC-04
 - **Working values (not chosen by the owner):** the 27 PC-02 to PC-28 missing-dependency rows use the proposed shared code REQUIRED_DEPENDENCY_MISSING. The owner has not chosen per-contract codes, so the shared code stands until the owner decides otherwise.
 - **Conditions that remain open:** reviewer confirmation of PC01-T09 (MANIFEST_INVALID), PUBLISHER_REVOKED, PACKAGE_PATH_UNSAFE, RESOURCE_LIMIT_EXCEEDED and REQUIRED_DEPENDENCY_MISSING; the PC-01 matrix requirement for a rejected or missing-dependency outcome (PC01-T14 hands off to PC-03); test identifiers for PC-02 to PC-28, to be written with the first implementation.
 - **Not approved by this decision:** any plugin code, migration, registry table, lifecycle implementation, executable mechanism, or PL-01. PL-01 and later tasks keep their own gates.
+
+## DEC-065 — PL-D03 disposition and PL-01 and PL-03 sequencing
+
+- **Owner decision (2026-12-15):** DB-A01, DB-A02 and DB-A03 are deferred. Evidence: docs/roadmap/PL_D03_REVIEW.md. No table or column is added by this decision.
+- **Owner decision (2026-12-15):** PL-01 waits for PL-D03 before it starts.
+- **Owner decision (2026-12-15):** PL-03 does not run plugin migrations. A plugin that needs a migration is not activated until PL-04 exists.
+- **Not approved by this decision:** any implementation of PL-01, PL-02 or PL-03.

@@ -43,7 +43,7 @@ Each section is one independently authorized leaf task. Exact executable file sc
 | UI-03 | Implement dashboard, settings and audit views | E | Admin services | Core and Plugin MVP | Implementation | BLOCKED |
 | PL-D01 | Specify manifest and plugin extension contracts | F | Extension contracts | Core and Plugin MVP | Design | ACCEPTED (OWNER, 2026-12-15) |
 | PL-D02 | Approve package trust and revocation policy | F | Publisher trust | Core and Plugin MVP | Decision | BLOCKED |
-| PL-D03 | Review DB-A01–03 proposals | F | Database amendments | Core and Plugin MVP | Decision | BLOCKED |
+| PL-D03 | Review DB-A01–03 proposals | F | Database amendments | Core and Plugin MVP | Decision | DEFER RECORDED (OWNER, 2026-12-15; DB-A01–03 deferred) |
 | PL-01 | Implement dynamic registry and compatibility graph | F | Registry | Core and Plugin MVP | Implementation | BLOCKED |
 | PL-02 | Implement trusted package staging and controlled bootstrap | F | Intake and bootstrap | Core and Plugin MVP | Implementation | BLOCKED |
 | PL-03 | Implement installation, activation and contribution withdrawal | F | Lifecycle baseline | Core and Plugin MVP | Implementation | BLOCKED |

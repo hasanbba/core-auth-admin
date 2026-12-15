@@ -1,6 +1,6 @@
 # PL-D03 Review: DB-A01 to DB-A03 proposals
 
-Status: REVIEW FOR OWNER DECISION. Not accepted. This review does not accept, reject or defer any proposal. Owner decision is recorded only from the owner's words.
+Status: DISPOSITION RECORDED BY OWNER (2026-12-15): DB-A01, DB-A02 and DB-A03 are deferred. The owner recorded the defer; this review is the evidence for it, not a separate acceptance.
 
 Written for: the project owner, to record accept, defer or reject for DB-A01 to DB-A03 under PL-D03.
 

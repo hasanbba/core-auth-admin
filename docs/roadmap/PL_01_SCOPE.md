@@ -62,7 +62,7 @@ Taken from the register entry and the PL-D01 contracts:
 
 ## 7. Open questions for the owner
 
-1. Start: should PL-01 wait for PL-D03 acceptance, which needs an owner decision on DB-A01 to DB-A03 first? (Recommended: yes; the registry tables depend on it.)
+1. Start: should PL-01 wait for PL-D03 acceptance, which needs an owner decision on DB-A01 to DB-A03 first? Owner answer (2026-12-15): yes, PL-01 waits for PL-D03.
 2. Schema: should the registry tables be drafted as a separate physical scope after PL-D03, with migrations written only then? (Recommended: yes.)
 3. Trust: is PL-02 (package trust, PL-D02) needed before PL-01, or is validated-manifest input from PL-D01 enough for PL-01? (Recommended: PL-D01 input is enough for the graph; PL-D02 stays with PL-02.)
 4. Scope of this proposal: include PC-02 discovery in PL-01, or limit PL-01 to PC-03 graph and generations? (Recommended: include PC-02 as the registry reader only, with no file scan.)
