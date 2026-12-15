@@ -868,6 +868,7 @@ Written for: the reviewer and the project owner, to check each scenario row befo
 ### S-130 Vulnerable dependencies
 
 - Threat: TH-OPE-010
+- Owner-fit note: Owner-fit review (2026-12-15): reviewer suggested a dependency or supply-chain owner. No such owner group exists in the threat register. Citation kept as copied; owner change needs an owner decision.
 - Owner and trace (STD-F01 citation): Deployment and approved operations owner. NFR-DEPLOY-001, NFR-RECOV-001, FR-SEC-004; DEC-011, DEC-012, DEC-031; STD-OPS-001.
 - Control: Review lock changes and current security evidence in approved task.
 - Verification (STD-F03): Compare allowed versions and security scan evidence before release.
@@ -922,6 +923,7 @@ Written for: the reviewer and the project owner, to check each scenario row befo
 ### S-136 Sensitive logs
 
 - Threat: PT-14
+- Owner-fit note: Owner-fit review (2026-12-15): reviewer flagged this row. The secret or data disclosure scenario may belong to a Core security or data-protection owner rather than Deployment. No better existing owner group was confirmed. Citation kept as copied; owner decision pending.
 - Owner and trace (STD-F01 citation): Deployment and approved operations owner. NFR-DEPLOY-001, NFR-RECOV-001, FR-SEC-004; DEC-011, DEC-012, DEC-031; STD-SEC-008.
 - Control: Redact payloads and restrict access/retention.
 - Verification (STD-F03): Inspect representative failures and operator privileges for no secret values.
@@ -931,6 +933,7 @@ Written for: the reviewer and the project owner, to check each scenario row befo
 ### S-137 Audit evidence manipulation
 
 - Threat: TH-OPE-016
+- Owner-fit note: Owner-fit review (2026-12-15): reviewer judged the Deployment owner plausible for audit evidence. Citation kept as copied.
 - Owner and trace (STD-F01 citation): Deployment and approved operations owner. NFR-DEPLOY-001, NFR-RECOV-001, FR-SEC-004; DEC-011, DEC-012, DEC-031; STD-SEC-008.
 - Control: Protect audit under separate permissions and approved retention; verify changes.
 - Verification (STD-F03): Attempt unauthorized audit write/delete and preserve evidence.
@@ -949,6 +952,7 @@ Written for: the reviewer and the project owner, to check each scenario row befo
 ### S-139 Unauthorized external integration
 
 - Threat: TH-OPE-018
+- Owner-fit note: Owner-fit review (2026-12-15): reviewer flagged this row. No better existing owner group was identified for unauthorized external integration. Citation kept as copied; owner decision pending.
 - Owner and trace (STD-F01 citation): Deployment and approved operations owner. NFR-DEPLOY-001, NFR-RECOV-001, FR-SEC-004; DEC-011, DEC-012, DEC-031; STD-OPS-001.
 - Control: Require explicit approval and scoped destinations, inputs and credentials.
 - Verification (STD-F03): Deny fixture endpoint outside approved integration list.
