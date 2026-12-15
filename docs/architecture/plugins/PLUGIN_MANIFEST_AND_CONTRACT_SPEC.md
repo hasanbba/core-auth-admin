@@ -161,7 +161,7 @@ Two sources exist in docs/standards/STANDARDS_TRACEABILITY_MATRIX.md and both ar
 
 A "none" in Source A means the FR row lists no STD-PLG entry; it does not mean no standard applies. Non-PLG standards for each PC are listed in the matrix PC table.
 
-Verification record: a PowerShell cross-check parsed both sources from the matrix and the contracts table. Result: 20 STD-PLG rows agree and 8 conflict, as shown below. The 27 PC rows in section 4 were compared with the source by an independent read-only reviewer on 2026-12-15; that review is a first pass, and the final review record is still pending.
+Verification record: a PowerShell cross-check parsed both sources from the matrix and the contracts table. Result: 20 rows agree (no STD-PLG on either side) and 8 conflict, as shown below. The 27 PC rows in section 4 were compared with the source by an independent read-only reviewer on 2026-12-15; that review is a first pass, and the final review record is still pending.
 
 | PC | FR trace (source) | Source A: STD-PLG via FR rows | Source B: STD-PLG in PC table | Threat (matrix PC table) | Status |
 |---|---|---|---|---|---|
@@ -194,7 +194,7 @@ Verification record: a PowerShell cross-check parsed both sources from the matri
 | PC-27 | FR-AUDIT-001, FR-AUDIT-003 | none | none | TH-OPE-001 | sources agree |
 | PC-28 | FR-HEALTH-001, FR-PLUGIN-007 | STD-PLG-001, STD-PLG-004, STD-PLG-006 | none | TH-OPE-001 | Owner decision 2026-12-15: Source B governs |
 
-Summary: 20 rows where sources agree; 8 rows decided. Owner decision (2026-12-15): Source B, the matrix PC table, governs the STD-PLG trace for PC-01..PC-28. Follow-up (not done here, needs its own approval): align the FR-PLUGIN rows in STANDARDS_TRACEABILITY_MATRIX.md to Source B, because the FR table still lists STD-PLG-004 and 006 for the 8 rows.
+Summary: 20 rows where sources agree; 8 rows decided. Owner decision (2026-12-15): Source B, the matrix PC table, governs the STD-PLG trace for PC-01..PC-28. Follow-up (not done here, needs its own approval): align the FR-PLUGIN rows in STANDARDS_TRACEABILITY_MATRIX.md to Source B, except FR-PLUGIN-005, which is excepted as recorded below. The FR table still lists STD-PLG-001, 004 and 006 on the rows that are not excepted.
 
 Exception record (owner decision, 2026-12-15): FR-PLUGIN-005 is shared by PC-03 (Source B STD-PLG-001) and PC-14 (no STD-PLG). The FR table is kept unchanged; these two PC-level values are recorded as exceptions to that FR row.
 
