@@ -8,7 +8,7 @@ Written for: the project owner, to accept or change the publisher trust and revo
 
 - Task: PL-D02, "Approve package trust and revocation policy" (docs/roadmap/TASK_REGISTER.md, PL-D02 section). Scope includes publisher identities, evidence, withdrawal, private staging, safe limits and execution policy.
 - Classification: Decision; Phase F plugin and extension infrastructure; publisher trust. Proposed release: Core and Plugin MVP.
-- Hard dependency: SEC-01. Owner answer (2026-12-15): SEC-01 stays BLOCKED in the task register. Other documents that still say "ACCEPTED WITH CONDITIONS" (reported by review, for example CORE_DES_01_DECISION_REGISTER.md) are a source conflict. This proposal does not correct them; a separate owner-approved task must do so.
+- Hard dependency: SEC-01. Register status: SEC-01 is shown as ACCEPTED WITH CONDITIONS (TASK_REGISTER.md line 31). The owner chose BLOCKED for this conflict on 2026-12-15, but the register has not yet been changed to match. Other documents that still say "ACCEPTED WITH CONDITIONS" (reported by review, for example CORE_DES_01_DECISION_REGISTER.md) are a source conflict. This proposal does not correct them; a separate owner-approved task must do so.
 - Open requirement decision: OD-018, "Plugin publisher trust policy" (docs/OPEN_REQUIREMENTS_DECISIONS.md). OD-024 covers numeric archive and capacity limits only.
 - Blocks: PL-02, PLAN-PV and POC-PREP (docs/roadmap/TASK_DEPENDENCY_MATRIX.md).
 - Owner input already recorded in docs/roadmap/OWNER_DECISION_SHEET.md:

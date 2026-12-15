@@ -194,7 +194,7 @@ Each section is one independently authorized leaf task. Exact executable file sc
 - **Failure and rollback:** Stop, preserve evidence and hold affected use. Restore only under approved procedure with actual state verified.
 - **Documentation obligations:** Update authorized task/gate references and evidence, keep unresolved policy and skipped checks explicit.
 - **Authorization:** Separate explicit future owner authorization, including exact effect and target. No roadmap approval authorizes execution.
-- **Current status and blockers:** BLOCKED; unaccepted predecessors and applicable gates
+- **Current status and blockers:** ACCEPTED (OWNER, 2026-12-14), matching the summary table.
 - **Completion:** Authorized scope fulfilled; evidence and diff reviewable; owner accepts separately.
 
 ## PSD-010 — Laravel Fresh Installation
@@ -932,7 +932,7 @@ The owner formally accepted the DB-01 private Core physical migration implementa
 - **Failure and rollback:** Stop, preserve evidence and hold affected use. Restore only under approved procedure with actual state verified.
 - **Documentation obligations:** Update authorized task/gate references and evidence, keep unresolved policy and skipped checks explicit.
 - **Authorization:** Separate explicit future owner authorization, including exact effect and target. No roadmap approval authorizes execution.
-- **Current status and blockers:** BLOCKED; unaccepted predecessors and applicable gates
+- **Current status and blockers:** ACCEPTED (OWNER, 2026-12-15), specification only (DEC-064); implementation remains outside this status.
 - **Completion:** Authorized scope fulfilled; evidence and diff reviewable; owner accepts separately.
 
 ## PL-D02 — Approve package trust and revocation policy
@@ -990,7 +990,7 @@ The owner formally accepted the DB-01 private Core physical migration implementa
 - **Failure and rollback:** Stop, preserve evidence and hold affected use. Restore only under approved procedure with actual state verified.
 - **Documentation obligations:** Update authorized task/gate references and evidence, keep unresolved policy and skipped checks explicit.
 - **Authorization:** Separate explicit future owner authorization, including exact effect and target. No roadmap approval authorizes execution.
-- **Current status and blockers:** BLOCKED; unaccepted predecessors and applicable gates
+- **Current status and blockers:** DEFER RECORDED (OWNER, 2026-12-15); DB-A01–03 deferred, matching the summary table.
 - **Completion:** Authorized scope fulfilled; evidence and diff reviewable; owner accepts separately.
 
 ## PL-01 — Implement dynamic registry and compatibility graph
@@ -2096,4 +2096,4 @@ DEV-INT-04B-R4 is technically accepted: 110 locked distribution packages (77 run
 
 INIT-LIVE-F05: historical exit 11 retained; recovery passed. F06: bare dotenv null resolved to PHP null, corrected by nested quoting. F07: partial state and key reused. F08: allowlisted assertion diagnostics verified. The earlier malformed artifact digest was superseded by the approved 64-character script digest. The supplied closure evidence does not assign individual original dispositions to F01–F04; those historical records are not reconstructed. INIT-IR-F01–F03 and REC-IR-F01 retain their owner-accepted limitations.
 
-PRE-01 remains PARTIAL. PRE-02 and PRE-03 remain BLOCKED. PSD-010 remains BLOCKED and unauthorized. DEC-014 remains mandatory and pending. DB-A01–03 remain proposed.
+PRE-01 remains PARTIAL. PRE-02 and PRE-03 are ACCEPTED (OWNER, 2026-12-14). PSD-010 is ACCEPTED (OWNER, 2026-12-14). DEC-014 remains mandatory and pending. DB-A01–03 remain proposed.
