@@ -90,6 +90,18 @@ Requirement (proposal PHY-05): no session, invitation, reset or MFA tables in DB
 - Tests on psd_test_db: LoginTest, PasswordResetTest, PasswordResetTokenForeignKeyTest, SessionForeignKeyTest, DeactivatedSessionTest, PasswordPolicyTest. 43 tests, 170 assertions, all passed, no skip reported.
 - Not verified: MFA and invitation designs do not exist, so their absence is verified only by the table list. The PHY-05 requirement that dedicated identity support design precedes CORE-02 enablement is an owner-process item, not checked here.
 
+## 6e. PHY-06 check (2026-12-15)
+
+Requirement (proposal PHY-06): zero changes to deferred additions, late-bound taxonomy, plugin, branch and licensing owner tables, and cross-owner contract. PL-D03 reviews future registry migrations and separate DB-A proposals.
+
+- Migration files create 17 tables (users, account_identifiers, account_passwords, roles, plugins, permissions, role_permissions, resource_scopes, role_assignments, authorization_guard, admin_delegations, setting_definitions, setting_values, audit_events, sessions, plugin_versions, password_reset_tokens). The database table list adds `migrations`, giving 18 on each database.
+- Branch, licensing and CRUD tables: none present, none created by any migration. Pass.
+- plugin_versions: a plugin owner table not in the approved baseline. DEC-062 (owner, 2026-12-14) approved it as required by implemented plugin code and states that this does not accept PL-01. Recorded as an approved exception, not a pass against PHY-06.
+- Plugins columns administrative_intent and display_name: added after the approval; DEC-062 approved them as an exception for implemented plugin code.
+- Not verified: PL-D03 review of future registry migrations has not been done (PL-D03 is BLOCKED in the register). The cross-owner contract and late-bound taxonomy were not checked beyond the table list.
+
+Result: PARTIAL. Pass for branch, licensing and CRUD. Plugin tables are an owner-approved exception awaiting PL-D03 and PL-01.
+
 ## 7. Open items for the owner (superseded by section 6)
 
 1. Approve or decline fix 1, fix 2, and fix 3 (Option A or B each).
