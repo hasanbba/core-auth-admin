@@ -77,7 +77,8 @@ Command: `.\scripts\php.ps1 vendor\bin\phpunit --configuration <scratch config>`
   - Guard row exists with revision 1; a missing guard row refuses the write; a locked bump commits inside a transaction.
   - Role grant and user status changes advance the guard revision.
   - Race tests for revocation and claim, and last-administrator concurrency (VCoreRaceTest, Core04ConcurrencyTest).
-- Not covered: the deadlock or lock-wait retry in AuthorizationGuard (one attempt plus two retries, code comment TX-02/03). No test was found that forces a 1213 deadlock or 1205 timeout and checks the retry. This remains unverified.
+- Retry (added 2026-12-15): tests/Feature/AuthorizationGuardRetryTest.php, 4 tests, 8 assertions, all passed on psd_test_db. A simulated deadlock or lock-wait error is retried and the second attempt's result is returned; a lock-wait timeout is retried; three attempts are made, then the error is rethrown; an ordinary error is not retried. Full suite on psd_test_db: 289 of 289 passed.
+- Still not covered: a real MariaDB deadlock or lock-wait between two connections. The retry tests use the error message that Laravel recognises, so they prove the retry logic, not the database's behaviour under a real deadlock. The test does not use RefreshDatabase, because Laravel retries only a top-level transaction.
 - Not covered by design: plugin lifecycle writes are not guarded; owner deferred them to PL-01 on 2026-12-14.
 
 ## 6d. PHY-05 check (2026-12-15)
