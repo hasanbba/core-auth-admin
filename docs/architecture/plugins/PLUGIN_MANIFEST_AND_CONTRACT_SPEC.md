@@ -59,7 +59,7 @@ Global rules for every manifest (proposed wording of the source rules):
 | Input (proposed) | Package archive and its declared manifest, before any extraction into a live root |
 | Output (proposed) | Accepted validation result bound to a digest, or a structured rejection |
 | Error model (proposed) | Stable error codes: MANIFEST_SCHEMA_UNSUPPORTED, MANIFEST_INVALID, PACKAGE_INTEGRITY_MISMATCH, PUBLISHER_MISMATCH, VERSION_INVALID, COMPATIBILITY_UNSATISFIED. Errors carry the field or file name, not raw input values, and no secrets. |
-| Idempotency (proposed) | Validation reads the package and the current trust state. For the same package digest, Core and API versions and trust state, it returns the same result. Repeating validation makes no database write. Staging and quarantine files are written only as controlled private staging under STD-PLG-005 and are removed or quarantined per PLUGIN_PACKAGE_SECURITY.md. |
+| Idempotency (proposed) | Validation reads the package and the current trust state. For the same package digest, Core and API versions and trust state, it returns the same result. Repeating validation of an accepted digest makes no database write; a rejection writes only a redacted audit entry. Staging and quarantine files are written only as controlled private staging under STD-PLG-005 and are removed or quarantined per PLUGIN_PACKAGE_SECURITY.md. |
 | Transaction boundary (proposed) | No database write during validation; a rejected package is recorded only through a redacted audit entry. Any record of acceptance is written only by the lifecycle operation that consumes the result, inside its own transaction (PC-04 and PC-05). |
 | Compatibility (proposed) | The validator supports manifest schema versions it declares. Adding a new manifest version does not change the result for an existing digest. |
 | Test reference (proposed) | Test case specification PC01-T01 to PC01-T14 below. Specification only; no test code exists yet. |
@@ -77,22 +77,26 @@ Each case is specified only. A case passes when the validator returns the stated
 | PC01-T01 | Valid package, digest matches inventory, publisher trusted, manifest valid, compatible Core and API | Accepted result bound to the package digest | none | FR-PLUGIN-002, FR-PLUGIN-003 |
 | PC01-T02 | Manifest schema_version not in the supported list | Rejected | MANIFEST_SCHEMA_UNSUPPORTED | FR-PLUGIN-002 |
 | PC01-T03 | Manifest with unknown top-level field, duplicate key, or malformed JSON | Rejected, no partial parse | MANIFEST_INVALID | FR-PLUGIN-002 |
-| PC01-T04 | Manifest contains executable PHP, JavaScript or SQL in metadata | Rejected; no code runs | MANIFEST_INVALID | STD-PLG-006 |
+| PC01-T04 | Manifest contains executable PHP, JavaScript or SQL in metadata | Rejected; no code runs | MANIFEST_INVALID | STD-PLG-002 |
 | PC01-T05 | Archive file content differs from the inventory digest | Rejected | PACKAGE_INTEGRITY_MISMATCH | FR-PLUGIN-003 |
 | PC01-T06 | Manifest publisher_id does not match trusted package evidence | Rejected even if manifest claims are valid | PUBLISHER_MISMATCH | FR-PLUGIN-003 |
 | PC01-T07 | package_version is not valid SemVer 2.0.0 | Rejected | VERSION_INVALID | FR-PLUGIN-002 |
 | PC01-T08 | core_compatibility range excludes the installed Core or API version | Rejected | COMPATIBILITY_UNSATISFIED | FR-PLUGIN-002 |
 | PC01-T09 | core_compatibility is empty or unbounded (proposed rule) | Rejected | MANIFEST_INVALID (to confirm) | FR-PLUGIN-002 |
-| PC01-T10 | Same digest validated twice with unchanged Core, API and trust state | Identical result; no database row change | none | FR-PLUGIN-003 |
+| PC01-T10 | Accepted package digest validated twice with unchanged Core, API and trust state | Identical accepted result; no database row change | none | FR-PLUGIN-003 |
 | PC01-T11 | Same digest validated after the publisher is revoked in the trust store | Rejected; result changes, as trust state is an input | PUBLISHER_MISMATCH (to confirm) | STD-PLG-004 |
-| PC01-T12 | Error payload for each case above | Contains field or file name only; no raw input values, secrets or stack traces | all codes | STD-PLG-005 |
+| PC01-T12 | Error payload for each case above | Contains field or file name only; no raw input values, secrets or stack traces | all codes | docs/standards/SECRETS_LOGGING_AND_AUDIT_STANDARDS.md |
 | PC01-T13 | Archive with path traversal, symlink, duplicate or case-colliding entries | Rejected in private staging; live root untouched | PACKAGE_INTEGRITY_MISMATCH (to confirm) | STD-PLG-005 |
-| PC01-T14 | Missing required dependency declared in manifest | PC-01 does not resolve dependencies; the case is passed to PC-03 and PC-01 records no acceptance of dependency state | none (PC-03 owns the error) | STD-PLG-001 |
+| PC01-T14 | Missing required dependency declared in manifest | PC-01 does not resolve dependencies; the case is passed to PC-03 and PC-01 records no acceptance of dependency state | none (PC-03 owns the error) | STD-PLG-003 |
 
 Open for review:
 - Error codes marked "(to confirm)" are not yet assigned to a case by the source; the reviewer must confirm the mapping.
 - PC01-T14 is a boundary case. The matrix asks for a missing-dependency test on each PC, but dependency resolution belongs to PC-03. The owner must confirm whether PC01-T14 stays here or moves to PC-03.
 - PC01-T13 relies on STD-PLG-005 (private staging). Real archive handling is not implemented, so this case is a requirement, not evidence.
+- Case-level traces (T04 to STD-PLG-002, T11 to STD-PLG-004, T12 to the secrets and logging standard, T13 to STD-PLG-005) differ from the PC-level trace that section 6 sets as STD-PLG-001 (Source B). They are case-level traces for this test set, not a change to the PC-level trace.
+- Matrix requirement for PC-01 ("positive and rejected or missing dependency"): T14 covers the missing-dependency boundary only as a hand-off to PC-03. The rejected or missing-dependency outcome is therefore not tested for PC-01. Owner decision needed (see T14 note above).
+- Error codes gap: no code exists for a revoked or untrusted publisher, path-traversal or link entries, or resource-limit breaches. T11 and T13 use codes marked "(to confirm)" that do not fully describe those cases.
+- Fixtures: T01 and T05 name no concrete fixture package or expected error payload. A fixture spec is needed before execution.
 
 ## 4. Contracts PC-02 to PC-28 (deliverable 2, same attributes as section 3)
 
