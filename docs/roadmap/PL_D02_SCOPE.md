@@ -1,91 +1,99 @@
 # PL-D02 Scope Proposal: package trust and revocation policy
 
-Status: PROPOSED, NOT APPROVED. This proposal does not decide the policy, does not accept PL-D02, and does not authorize key creation, signing, trust-store changes, or any implementation. The owner must accept the policy explicitly. Until then PL-D02 stays BLOCKED in docs/roadmap/TASK_REGISTER.md.
+Status: PROPOSED, NOT APPROVED. This proposal records owner answers to the decisions in section 3 and reviewer findings, but it does not accept PL-D02 and does not authorize key creation, signing, trust-store changes, or any implementation. Explicit owner acceptance of this proposal is still required. Until then PL-D02 stays BLOCKED in docs/roadmap/TASK_REGISTER.md.
 
-Written for: the project owner, to decide the publisher trust and revocation policy that PL-02 must enforce.
+Written for: the project owner, to accept or change the publisher trust and revocation policy that PL-02 must enforce.
 
 ## 1. Task identity and current position
 
-- Task: PL-D02, "Approve package trust and revocation policy" (docs/roadmap/TASK_REGISTER.md, PL-D02 section).
+- Task: PL-D02, "Approve package trust and revocation policy" (docs/roadmap/TASK_REGISTER.md, PL-D02 section). Scope includes publisher identities, evidence, withdrawal, private staging, safe limits and execution policy.
 - Classification: Decision; Phase F plugin and extension infrastructure; publisher trust. Proposed release: Core and Plugin MVP.
-- Hard dependency: SEC-01 (ACCEPTED WITH CONDITIONS, 2026-12-15).
-- Open requirement decision: OD-018, "Plugin publisher trust policy" (docs/OPEN_REQUIREMENTS_DECISIONS.md). OD-024 covers archive and capacity limits and is not part of this decision.
-- Blocks: PL-02 (trusted package staging) and PLAN-PV, POC-PREP (docs/roadmap/TASK_DEPENDENCY_MATRIX.md). PL-02 scope was approved on 2026-12-15 with the recommendation that PL-D02 is accepted first.
-- Owner input already recorded: docs/roadmap/OWNER_DECISION_SHEET.md, D1 (owner answer 2026-12-12). Rotation once a year; 30-day overlap after rotation; the issuer holds the private key, not the client; a compromised key is revoked through an emergency revocation list that clients check; plugin publisher keys and license signing keys are separate.
-- Current sources: docs/architecture/plugins/PLUGIN_PACKAGE_SECURITY.md and docs/standards/PLUGIN_PACKAGE_AND_LIFECYCLE_SECURITY.md (STD-PLG-004). Both state that the exact trust policy is pending. Neither chooses an algorithm, a list format or a revocation update rule.
+- Hard dependency: SEC-01. Owner answer (2026-12-15): SEC-01 stays BLOCKED in the task register. Other documents that still say "ACCEPTED WITH CONDITIONS" (reported by review, for example CORE_DES_01_DECISION_REGISTER.md) are a source conflict. This proposal does not correct them; a separate owner-approved task must do so.
+- Open requirement decision: OD-018, "Plugin publisher trust policy" (docs/OPEN_REQUIREMENTS_DECISIONS.md). OD-024 covers numeric archive and capacity limits only.
+- Blocks: PL-02, PLAN-PV and POC-PREP (docs/roadmap/TASK_DEPENDENCY_MATRIX.md).
+- Owner input already recorded in docs/roadmap/OWNER_DECISION_SHEET.md:
+  - D1 (owner answer 2026-12-12): "Rotate once a year, with a 30-day overlap after rotation. The issuer holds the private key, not the client. A compromised key is revoked through an emergency revocation list that clients check. Plugin publisher keys and license signing keys are separate."
+  - D3 (owner answer 2026-12-12): "Use an explicit allowlist of trusted publishers. Each publisher holds its own private key. Withdrawal disables the publisher, deactivates its installed plugins, and writes an audit record. Keep Ed25519."
+- Current sources: docs/architecture/plugins/PLUGIN_PACKAGE_SECURITY.md and docs/standards/PLUGIN_PACKAGE_AND_LIFECYCLE_SECURITY.md (STD-PLG-004).
 
 ## 2. Problem statement
 
-FR-PLUGIN-002 (docs/SRS.md) requires that invalid integrity, unsupported compatibility, missing dependency and policy-untrusted publisher each block installation with an audit-safe reason. STD-PLG-004 requires publisher trust and artifact identity to be verified before activation, and requires tests for rejected unknown, changed and revoked publisher evidence. A digest alone does not establish who published a package. A valid signature does not establish that the code is harmless. PL-02 cannot enforce a trust rule that has not been decided.
+FR-PLUGIN-002 (docs/SRS.md) requires that invalid integrity, unsupported compatibility, missing dependency and policy-untrusted publisher each block the operation (installation or update) with an audit-safe reason. STD-PLG-004 requires publisher trust and artifact identity to be verified before activation, and requires tests for rejected unknown, changed and revoked publisher evidence. A digest alone does not establish who published a package. A valid signature does not establish that the code is harmless.
 
-## 3. Proposed policy (for owner decision)
+## 3. Decisions
 
-Each item lists the recommendation first. Items marked "Decision needed" have no owner answer yet.
+Each item shows the source first. Items marked "Owner answer" are recorded from the owner's chat decision on 2026-12-15 and take effect when this proposal is accepted.
 
-1. Trust model. Recommendation: a signed publisher list issued and held by the issuer. The client trusts only publishers on that list, and only for the issuer's signed statements. This matches the OD-018 recommendation (install only from an explicitly trusted allowlist with integrity validation) and the PL-02 Q2 recommendation.
-2. Key ownership. Owner answer (D1, 2026-12-12): the issuer holds the private key. Clients hold only public verification material. Private keys are never stored in client installations or databases.
-3. Key separation. Owner answer (D1): plugin publisher keys and license signing keys are separate. This proposal does not define license verification; that belongs to LIC-D and STD-LIC-004.
-4. Rotation. Owner answer (D1): rotation once a year, with a 30-day overlap after rotation, during which both old and new keys verify. Decision needed: who may perform rotation (recommendation: a named issuer role only, recorded in an audit record).
-5. Signature algorithm and key format. Decision needed. The sources do not choose an algorithm. Recommendation: an asymmetric signature scheme with a fixed, versioned algorithm identifier in the signed envelope, so that an algorithm can be changed only by a new trust-policy version. The exact algorithm is not chosen in this proposal.
-6. Signed content. Recommendation: the signature covers the publisher identity, key identifier, package identifier, version, the package digest and the declared file inventory. Unsigned packages are rejected (PL-02 Q3 recommendation; STD-PLG-004).
-7. Emergency revocation list. Owner answer (D1): a list of revoked keys and publishers that clients check. Decision needed: the list format (recommendation: signed by the issuer and carrying a monotonically increasing sequence number), and the update rule.
-8. Freshness and offline behaviour. Decision needed. Clients that cannot obtain a current revocation list must choose: fail closed for installation and update (recommendation), or allow a bounded grace period. The choice must be stated, because an offline client cannot verify revocation in real time.
-9. Effect of revocation on installed plugins. Recommendation: a plugin from a revoked publisher or key is blocked from new installation and update. An installed plugin is deactivated through the PL-03 lifecycle, and its data is retained (AGENTS.md: retain data on disable and ordinary uninstall). Permanent purge needs separate explicit confirmation. Decision needed to confirm this default.
-10. Effect of revocation on the next request. Recommendation: a revoked publisher is denied at the next validation check, not by a cache flush, so the rule is testable (same pattern as PL-03 Q3).
-11. Trust-store scope. Recommendation: the trust store is a read-only input at runtime. It changes only through an approved, audited update, and never through a package or a request.
-12. Unknown publisher. Recommendation: reject with a stable reason code and no fallback to trust-on-first-use.
+1. Trust model. Owner answer (D3): an explicit allowlist of trusted publishers. Issuer signing of the allowlist, the publisher-to-key binding and the revocation list is the owner's chosen two-tier model in item 2 (2026-12-15).
+2. Key ownership (two tiers). Owner answer (2026-12-15): publishers sign packages with their own keys (D3). The issuer signs the publisher allowlist, the publisher-key bindings and the revocation list (D1). This reconciles the two D1 and D3 answers, which both describe a key held by a different party. Clients hold only public verification material. Private keys are never stored in client installations or databases.
+3. Key separation. Owner answer (D1): plugin publisher keys and license signing keys are separate. License verification is outside PL-D02 (LIC-D, STD-LIC-004).
+4. Rotation. Owner answer (D1): rotate once a year, with a 30-day overlap after rotation. Recommendation for the overlap meaning: during the overlap, both the old key and the new key verify. Decision needed: who may rotate (recommendation: a named issuer role only, with an audit record).
+5. Signature algorithm. Owner answer (D3): keep Ed25519. Recommendation: the signed envelope carries a versioned algorithm identifier, so a change of algorithm requires a new trust-policy version. Decision needed: confirm the identifier format.
+6. Signed content. Recommendation: the publisher signature covers the publisher identifier, key identifier, package identifier, version, package digest and declared file inventory. Unsigned packages are rejected (PL-02 Q3 recommendation; STD-PLG-004). A tampered digest or inventory makes signature verification fail; it does not produce a valid signature over changed content.
+7. Revocation list. Owner answer (D1): an emergency revocation list that clients check, covering revoked keys. Recommendation: issuer-signed, with a monotonically increasing sequence number. Clients reject a list whose sequence number is lower than the stored one. Decision needed: confirm this format.
+8. Stale or missing revocation list. Owner answer (2026-12-15): fail closed. Installation and update are blocked until a current list is available. This is a stated behaviour, not a grace period.
+9. Publisher withdrawal. Owner answer (D3): withdrawal disables the publisher, deactivates its installed plugins, and writes an audit record. Recommendation: installed plugins keep their data, as required by AGENTS.md (retain data on disable). Permanent purge needs separate explicit confirmation.
+10. Key revoked after installation. Recommendation: the installed plugin is deactivated at the next validation check, which is a dispatch-time state check, not a cache flush (same pattern as PL-03 Q3). Its data is retained.
+11. Trust-store scope. Recommendation: the trust store is a read-only runtime input. It changes only through an approved, audited update, never through a package or a request.
+12. Unknown publisher. Recommendation: reject with a stable reason code. No trust-on-first-use fallback.
+13. Time source. Decision needed: the source of time for the 30-day overlap and the revocation list sequence. Recommendation: the server clock, with a stated maximum drift, recorded as an open item until owner acceptance.
 
 ## 4. What this policy does not decide
 
-- Archive limits, file-count and size bounds: OD-024, not PL-D02.
-- Execution of plugin code: same-process PHP plugins are not a security sandbox (AGENTS.md). PL-D02 does not approve sandboxing or dynamic frontend loading.
+- Numeric archive and capacity limits (file count, size, nesting depth): OD-024. The archive-class negative cases are in PL-D02 (owner answer, 2026-12-15), but the numbers are not.
+- Execution of plugin code. Same-process PHP plugins are not a security sandbox (AGENTS.md). PL-D02 does not approve sandboxing or dynamic frontend loading.
 - License verification, license key distribution and licence eligibility (LIC-D).
-- Key generation ceremony, key storage hardware and any real key creation. These need separate owner approval.
-- Publisher onboarding procedure and review process beyond what is needed to state the trust rule.
+- Key generation, key storage hardware and any real key creation. These need separate owner approval.
+- Publisher onboarding procedure beyond what the trust rule needs.
 
-## 5. Proposed validation cases (specification only, no test code)
+## 5. Validation cases (specification only, no test code)
 
-Each case lists the expected outcome. Identifiers are provisional until the policy is accepted.
+Identifiers are provisional. Reason codes marked "new" are not in the PC-01 error model and need owner confirmation (section 7, item 1).
 
-| ID | Case | Expected outcome |
-|---|---|---|
-| PD02-T01 | Package signed by a key not on the trusted list | Rejected; reason UNTRUSTED_PUBLISHER |
-| PD02-T02 | Package signed by a key issued for another publisher (wrong issuer) | Rejected; reason UNTRUSTED_PUBLISHER |
-| PD02-T03 | Valid signature, but package digest changed after signing (substitution) | Rejected; reason DIGEST_MISMATCH |
-| PD02-T04 | Valid signature, but declared file inventory changed | Rejected; reason DIGEST_MISMATCH |
-| PD02-T05 | Unsigned package | Rejected; reason UNSIGNED_PACKAGE |
-| PD02-T06 | Signature with an algorithm identifier not in the policy | Rejected; reason UNSUPPORTED_ALGORITHM |
-| PD02-T07 | Key listed in the emergency revocation list | Rejected; reason PUBLISHER_REVOKED |
-| PD02-T08 | Key revoked after installation | Installed plugin is deactivated at the next validation check; data retained |
-| PD02-T09 | Old key inside its 30-day overlap after rotation | Accepted |
-| PD02-T10 | Old key after the 30-day overlap | Rejected; reason KEY_EXPIRED |
-| PD02-T11 | Revocation list older than the freshness limit (decision in section 3, item 8) | Installation and update blocked, per the owner's chosen behaviour |
-| PD02-T12 | Revocation list with a sequence number lower than the stored one (rollback) | Rejected; trust store unchanged |
-| PD02-T13 | Revocation list with an invalid issuer signature | Rejected; trust store unchanged |
-| PD02-T14 | Trust-store update attempted from a package or a request | Rejected; trust store unchanged; audit record written |
-| PD02-T15 | Negative cases above run with unrelated Core and plugin state | Unrelated state unchanged (regression) |
+| ID | Case | Expected outcome | Code | Mapping |
+|---|---|---|---|---|
+| PD02-T01 | Publisher not on the signed allowlist | Rejected | UNTRUSTED_PUBLISHER (new) | FR-PLUGIN-002; STD-PLG-004 |
+| PD02-T02 | Package signed with a key bound to a different publisher | Rejected | UNTRUSTED_PUBLISHER (new) | STD-PLG-004 |
+| PD02-T03 | Package content changed after signing | Rejected | PACKAGE_INTEGRITY_MISMATCH | PC01-T05; FR-PLUGIN-003 |
+| PD02-T04 | Declared file inventory changed after signing | Rejected | PACKAGE_INTEGRITY_MISMATCH | PC01-T05, PC01-T17 |
+| PD02-T05 | Unsigned package | Rejected | UNSIGNED_PACKAGE (new) | STD-PLG-004 |
+| PD02-T06 | Signed envelope altered after signing | Signature verification fails; rejected | SIGNATURE_INVALID (new) | STD-PLG-004 |
+| PD02-T07 | Algorithm identifier not in the policy (not Ed25519 for this version) | Rejected | UNSUPPORTED_ALGORITHM (new) | Owner answer D3 |
+| PD02-T08 | Publisher key listed in the revocation list | Rejected | PUBLISHER_REVOKED | PC01-T11; STD-PLG-004 |
+| PD02-T09 | Key revoked after installation | Installed plugin deactivated at the next dispatch check; data retained | PUBLISHER_REVOKED | Recommendation item 10 |
+| PD02-T10 | Publisher withdrawn | Publisher disabled; installed plugins deactivated; data retained; audit record written | PUBLISHER_REVOKED | Owner answer D3 |
+| PD02-T11 | Old key within the 30-day overlap after rotation | Accepted | none | Owner answer D1 |
+| PD02-T12 | Old key after the 30-day overlap | Rejected | KEY_EXPIRED (new) | Owner answer D1 |
+| PD02-T13 | Revocation list older than the current list is required (stale) | Installation and update blocked | STALE_REVOCATION_LIST (new) | Owner answer, item 8 |
+| PD02-T14 | Revocation list with a lower sequence number (rollback) | Rejected; trust store unchanged | REVOCATION_LIST_INVALID (new) | Recommendation item 7 |
+| PD02-T15 | Revocation list with an invalid issuer signature | Rejected; trust store unchanged | REVOCATION_LIST_INVALID (new) | Owner answer D1 |
+| PD02-T16 | Trust-store update attempted from a package or a request | Rejected; trust store unchanged; audit record written | TRUST_STORE_UPDATE_DENIED (new) | Recommendation item 11 |
+| PD02-T17 | Archive with path traversal, absolute, drive or UNC path, link entry, duplicate or case-colliding entry | Rejected in private staging; live root untouched | PACKAGE_PATH_UNSAFE | PC01-T13; STD-PLG-005 |
+| PD02-T18 | Archive with an undeclared or unexpected executable file | Rejected in private staging | PACKAGE_INTEGRITY_MISMATCH (to confirm) | PC01-T17 |
+| PD02-T19 | Any rejection above | Audit record contains the reason code and field or file name only; no secret material | all codes | PC01-T12; SRS FR-PLUGIN-009; STD secrets and audit standard |
+| PD02-T20 | Each negative case with unrelated Core and plugin state present | Unrelated state unchanged | all codes | Regression, TASK_REGISTER PL-D02 |
 
-Reason codes are working names. The error model must reuse the PC-01 error model where a code exists (docs/architecture/plugins/PLUGIN_MANIFEST_AND_CONTRACT_SPEC.md), and any new code needs an owner decision.
+Archive numeric limits (size, entry count, nesting depth) are tested under PC01-T16 and OD-024, not here.
 
-## 6. Deliverables if the owner accepts this scope
+## 6. Deliverables if the owner accepts this proposal
 
-1. A decision record in docs/DECISION_REGISTER.md with the owner's answers to section 3.
-2. A trust policy document in docs/architecture/plugins/ that replaces the "remain open" wording in PLUGIN_PACKAGE_SECURITY.md line 3 only after the owner accepts the policy.
-3. The validation cases in section 5, mapped to STD-PLG-004 and FR-PLUGIN-002.
-4. A review package: exact decisions, open items, and what is not verified. No runtime test is run by this task.
+1. A decision record in docs/DECISION_REGISTER.md with the owner answers in section 3.
+2. A trust policy document in docs/architecture/plugins/. Then update the "remain open" wording in docs/architecture/plugins/PLUGIN_PACKAGE_SECURITY.md (line 3 and line 7), and the STD-PLG-004 required-evidence wording, after the owner accepts the policy.
+3. The validation cases in section 5, mapped to STD-PLG-004, STD-PLG-005, FR-PLUGIN-002 and FR-PLUGIN-003.
+4. A review package: exact decisions, open items, and what is not verified. This task runs no test.
 
 ## 7. Acceptance criteria (proposed)
 
-1. Every decision needed in section 3 has an owner answer or an explicit owner deferral.
-2. Each PD02 case in section 5 has a stated expected outcome and a mapped requirement.
-3. No algorithm, key or revocation list is created by this task.
-4. An independent read-only review by an AI reviewer agent records a verdict. The owner accepts PL-D02 explicitly; until then PL-02 stays BLOCKED.
+1. Every item in section 3 is either an owner answer or an explicit owner deferral.
+2. Each case in section 5 has an expected outcome, a reason code (existing or confirmed new), and a mapped requirement.
+3. No algorithm, key, signed list or trust-store entry is created by this task.
+4. An independent read-only review by an AI reviewer agent records a verdict. The owner accepts PL-D02 explicitly. Until then PL-02 stays BLOCKED.
 
 ## 8. Open questions for the owner
 
-1. Accept the trust model in section 3, item 1 (signed publisher list held by the issuer)? Recommendation: yes.
-2. Signature algorithm: choose the algorithm now, or defer the choice to PL-D02 acceptance review? Recommendation: decide now, with a versioned identifier in the signed envelope.
-3. Revocation list format and update rule (section 3, item 7). Recommendation: issuer-signed, with a monotonically increasing sequence number.
-4. Offline and stale-list behaviour (section 3, item 8). Recommendation: fail closed for installation and update.
-5. Revoked publisher with an installed plugin (section 3, item 9). Recommendation: deactivate through PL-03, retain data, purge only with explicit confirmation.
-6. Who may rotate keys (section 3, item 4). Recommendation: a named issuer role only.
+1. New reason codes (UNSIGNED_PACKAGE, UNSUPPORTED_ALGORITHM, KEY_EXPIRED, SIGNATURE_INVALID, STALE_REVOCATION_LIST, REVOCATION_LIST_INVALID, TRUST_STORE_UPDATE_DENIED, UNTRUSTED_PUBLISHER): confirm as new codes, or map to existing PC-01 codes. Recommendation: confirm as new codes, because none of the existing codes covers them clearly.
+2. Who may rotate keys (item 4). Recommendation: a named issuer role only.
+3. Confirm the algorithm identifier format (item 5).
+4. Confirm the revocation list format (item 7).
+5. Time source (item 13). Recommendation: server clock with a stated maximum drift.
+6. Confirm the overlap meaning: both keys verify during the 30 days (item 4).
