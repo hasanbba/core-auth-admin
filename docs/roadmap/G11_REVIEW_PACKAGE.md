@@ -76,3 +76,13 @@ Still open for G-11:
 - G-11 acceptance is a separate owner review. UI-02 full acceptance still depends on it.
 
 Changes are uncommitted until the owner says "commit this".
+
+## 8. Owner decision (2026-12-15)
+
+G-11 ACCEPTED WITHIN PRIVATE DEVELOPMENT SCOPE by the owner, with guarded delegation deferred.
+
+Qualifications carried into the gate register:
+- Capability checks are global-only; no scoped capability exists yet. A future scoped capability needs its own reviewed design.
+- Guarded delegation (admin_delegations) is not implemented and is deferred. It is not part of the accepted G-11 scope.
+
+UI-02 full acceptance is the next owner review; it depended on G-11 and V-CORE, both now accepted.
