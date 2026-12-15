@@ -61,3 +61,5 @@ Written for: the project owner, to approve, change or reject this scope before P
 ## 8. Recommended first step after approval
 
 Start with PC-01 (package validation) and the manifest schema. PC-01 has the most dependent contracts: PC-02, PC-03, PC-04 and PC-05 all rely on the manifest and version rules.
+
+Note (owner decision, 2026-12-15): PC-02 and PC-05 are kept as Later in the draft. Although they depend on the manifest rules, they are specified now and released later (PL-06 and PL-04).

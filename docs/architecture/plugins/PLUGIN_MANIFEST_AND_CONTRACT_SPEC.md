@@ -20,28 +20,28 @@ Source: PL_D01_SCOPE.md status line, which records the owner policy as "Semantic
 
 The Required column is taken unchanged from PLUGIN_STRUCTURE_AND_MANIFEST.md. The rule column mixes source restatements (unmarked) with proposed rules (marked "proposed") for independent review. Counts apply to top-level metadata categories only (source wording, PLUGIN_STRUCTURE_AND_MANIFEST.md).
 
-| Field | Required | Validation rule |
-|---|---|---|
-| schema_version | Yes | Supported manifest version, strictly parsed; integer form and rejection of other values are proposed. |
-| plugin_id | Yes | Canonical stable identifier, proposed as lowercase `publisher.product`; reserved Core IDs rejected and case-fold duplicates rejected (proposed). |
-| display_name | Yes | Bounded plain text; no markup (proposed). |
-| publisher_id | Yes | Must match trusted package evidence, not only the manifest. |
-| package_version | Yes | Canonical version with precedence per SemVer 2.0.0 (owner policy, section 1); invalid grammar rejected. |
-| core_compatibility | Yes | Core application and extension API ranges (section 1); empty or unbounded ranges rejected (proposed). |
-| runtime_compatibility | Yes | Declared PHP version, extensions, database and capabilities; checked against the target environment (proposed). |
-| licensing_applicability | Yes | Explicit required or not required (value token `not_required` proposed); trusted and verified separately. |
-| integrity_ref | Yes | Relative reference bound to the package inventory and integrity evidence. |
-| required_dependencies | No | Stable plugin IDs with supported constraints (the version range form is proposed; see section 1); cycles rejected by the dependency resolver (PC-03, proposed). |
-| optional_dependencies | No | As required, plus safe omitted behaviour when the dependency is absent (source wording; the omitted behaviour itself is proposed). |
-| conflicts | No | Stable IDs or capabilities with a reason. |
-| contributions | No | Versioned named categories; bounded declarative references. |
-| backend_entry | No | Approved internal class reference inside the validated namespace mapping. |
-| migrations | No | Versioned ordered stable keys, paths and integrity references, with checksum evidence per migration (source wording). |
-| frontend_assets | No | Compiled asset metadata and contract requirements. |
-| entitlement_definitions | No | Stable owner-qualified typed definitions. |
-| scope_definitions | No | Owner-qualified scope kinds and resolver contributions. |
-| prerequisites | No | Declarative provider capability checks. |
-| description | No | Bounded plain text. |
+| Field | Required | Validation rule | Status |
+|---|---|---|---|
+| schema_version | Yes | Supported manifest version, strictly parsed; integer form and rejection of other values are proposed. | Source required status; proposed rule |
+| plugin_id | Yes | Canonical stable identifier, proposed as lowercase `publisher.product`; reserved Core IDs rejected and case-fold duplicates rejected (proposed). | Source required status; proposed rule |
+| display_name | Yes | Bounded plain text; no markup (proposed). | Source required status; proposed rule |
+| publisher_id | Yes | Must match trusted package evidence, not only the manifest. | Source |
+| package_version | Yes | Canonical version with precedence per SemVer 2.0.0 (owner policy, section 1); invalid grammar rejected. | Source |
+| core_compatibility | Yes | Core application and extension API ranges (section 1); empty or unbounded ranges rejected (proposed). | Source required status; proposed rule |
+| runtime_compatibility | Yes | Declared PHP version, extensions, database and capabilities; checked against the target environment (proposed). | Source required status; proposed rule |
+| licensing_applicability | Yes | Explicit required or not required (value token `not_required` proposed); trusted and verified separately. | Source required status; proposed rule |
+| integrity_ref | Yes | Relative reference bound to the package inventory and integrity evidence. | Source |
+| required_dependencies | No | Stable plugin IDs with supported constraints (the version range form is proposed; see section 1); cycles rejected by the dependency resolver (PC-03, proposed). | Source required status; proposed rule |
+| optional_dependencies | No | As required, plus safe omitted behaviour when the dependency is absent (source wording; the omitted behaviour itself is proposed). | Source required status; proposed rule |
+| conflicts | No | Stable IDs or capabilities with a reason. | Source |
+| contributions | No | Versioned named categories; bounded declarative references. | Source |
+| backend_entry | No | Approved internal class reference inside the validated namespace mapping. | Source |
+| migrations | No | Versioned ordered stable keys, paths and integrity references, with checksum evidence per migration (source wording). | Source |
+| frontend_assets | No | Compiled asset metadata and contract requirements. | Source |
+| entitlement_definitions | No | Stable owner-qualified typed definitions. | Source |
+| scope_definitions | No | Owner-qualified scope kinds and resolver contributions. | Source |
+| prerequisites | No | Declarative provider capability checks. | Source |
+| description | No | Bounded plain text. | Source |
 
 Global rules for every manifest (source rules restated; none of these global rules is new):
 - Reject unknown top-level fields, duplicate keys, unsupported schema versions, and ambiguous or conflicting security metadata.
@@ -194,6 +194,12 @@ Open items that are not exclusions, still to be decided or completed before acce
 - Test implementation is not part of this draft; test references are specifications (section 3), not test code.
 - Independent review of this draft by an AI reviewer agent is a next step, and owner acceptance follows it. The whole-draft review (2026-12-15) returned NOT READY; its open findings are listed in this section.
 - PC-17 is specified as a contract shape only. Any asset-revision behaviour stays gated by DEC-014.
+- PC01-T09 keeps MANIFEST_INVALID marked "(to confirm)" until a reviewer confirms it.
+- Missing-dependency error codes for PC-02 to PC-28 are "to assign" (section 4).
+- Reviewer confirmation is needed for PUBLISHER_REVOKED, PACKAGE_PATH_UNSAFE and RESOURCE_LIMIT_EXCEEDED (recorded as DEC-063).
+- PC-02 and PC-05 stay Later (owner decision, 2026-12-15); the sequencing note is in PL_D01_SCOPE.md.
+- Test references for PC-02 to PC-28 are descriptions. Identifiers (PC01-T01 style) are to be written with the first implementation (owner decision, 2026-12-15).
+- Manifest field status: the section 2 table has a Status column (owner decision, 2026-12-15).
 
 ## 6. Deliverable 3: STD-PLG trace mapping
 
