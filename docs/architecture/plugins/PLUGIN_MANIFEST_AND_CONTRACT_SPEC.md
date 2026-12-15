@@ -138,6 +138,40 @@ Source columns (contract, owner, consumer, obligation, applies, constraint, trac
 | PC-27 | Audit evidence | Audit Logs | Lifecycle, licensing and business owners | Record redacted decisions and outcomes | Required for privileged lifecycle | No secrets or unauthorized reads | FR-AUDIT-001, FR-AUDIT-003 | AUDIT_CONTEXT_REJECTED, AUDIT_SECRET_KEY | Recording the same correlation key twice keeps one record | Audit write in the same transaction as the decision it records; fail closed if it cannot be written | Allow-list and secret-rejection tests (AuditContextPolicy) | Audit record schema is versioned; older records stay readable. |
 | PC-28 | Health and recovery evidence | Health and Update Management | Lifecycle administrator | Report restricted readiness and recovery evidence | Required for applicable lifecycle gates | Redact diagnostics and verify approved restore path | FR-HEALTH-001, FR-PLUGIN-007 | HEALTH_EVIDENCE_REDACTED, RESTORE_PATH_UNVERIFIED | Health read is idempotent | Read only; restore verification is a separate approved operation | Redaction and restore-path-verification tests | Health evidence schema is versioned; restore-path versions must match the backup version. |
 
+### Missing-dependency cases (proposed, one per contract PC-02 to PC-28)
+
+Each row is a specification only. The matrix requires a rejected or missing-dependency outcome for every PC; these rows supply it. Error codes are to be assigned in review.
+
+| PC | Contract | Expected outcome when a required dependency is missing | Error code |
+|---|---|---|---|
+| PC-02 | Registry discovery | Required dependency missing: operation rejected with a structured error, no partial state written | to assign (proposed) |
+| PC-03 | Dependency resolver | Required dependency missing: operation rejected with a structured error, no partial state written | to assign (proposed) |
+| PC-04 | Lifecycle authority | Required dependency missing: operation rejected with a structured error, no partial state written | to assign (proposed) |
+| PC-05 | Migration coordinator | Required dependency missing: operation rejected with a structured error, no partial state written | to assign (proposed) |
+| PC-06 | Route contribution | Required dependency missing: operation rejected with a structured error, no partial state written | to assign (proposed) |
+| PC-07 | Permission contribution | Required dependency missing: operation rejected with a structured error, no partial state written | to assign (proposed) |
+| PC-08 | Scope provider | Required dependency missing: operation rejected with a structured error, no partial state written | to assign (proposed) |
+| PC-09 | Menu contribution | Required dependency missing: operation rejected with a structured error, no partial state written | to assign (proposed) |
+| PC-10 | Setting definition | Required dependency missing: operation rejected with a structured error, no partial state written | to assign (proposed) |
+| PC-11 | CRUD resource/action | Required dependency missing: operation rejected with a structured error, no partial state written | to assign (proposed) |
+| PC-12 | Domain event | Required dependency missing: operation rejected with a structured error, no partial state written | to assign (proposed) |
+| PC-13 | Extension hook | Required dependency missing: operation rejected with a structured error, no partial state written | to assign (proposed) |
+| PC-14 | Service capability | Required dependency missing: operation rejected with a structured error, no partial state written | to assign (proposed) |
+| PC-15 | Background job | Required dependency missing: operation rejected with a structured error, no partial state written | to assign (proposed) |
+| PC-16 | Schedule contribution | Required dependency missing: operation rejected with a structured error, no partial state written | to assign (proposed) |
+| PC-17 | Frontend page and asset | Required dependency missing: operation rejected with a structured error, no partial state written | to assign (proposed) |
+| PC-18 | License verifier | Required dependency missing: operation rejected with a structured error, no partial state written | to assign (proposed) |
+| PC-19 | Entitlement definition and gate | Required dependency missing: operation rejected with a structured error, no partial state written | to assign (proposed) |
+| PC-20 | Locale catalog | Required dependency missing: operation rejected with a structured error, no partial state written | to assign (proposed) |
+| PC-21 | Media reference | Required dependency missing: operation rejected with a structured error, no partial state written | to assign (proposed) |
+| PC-22 | Notification contribution | Required dependency missing: operation rejected with a structured error, no partial state written | to assign (proposed) |
+| PC-23 | Dashboard widget | Required dependency missing: operation rejected with a structured error, no partial state written | to assign (proposed) |
+| PC-24 | Theme contribution | Required dependency missing: operation rejected with a structured error, no partial state written | to assign (proposed) |
+| PC-25 | API contribution | Required dependency missing: operation rejected with a structured error, no partial state written | to assign (proposed) |
+| PC-26 | Transfer profile | Required dependency missing: operation rejected with a structured error, no partial state written | to assign (proposed) |
+| PC-27 | Audit evidence | Required dependency missing: operation rejected with a structured error, no partial state written | to assign (proposed) |
+| PC-28 | Health and recovery evidence | Required dependency missing: operation rejected with a structured error, no partial state written | to assign (proposed) |
+
 ## 5. Not in this draft
 
 Exclusions carried from PL_D01_SCOPE.md section 3:
