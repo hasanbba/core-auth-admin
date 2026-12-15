@@ -149,3 +149,40 @@ Verification record: a PowerShell cross-check parsed both sources from the matri
 | PC-28 | FR-HEALTH-001, FR-PLUGIN-007 | STD-PLG-001, STD-PLG-004, STD-PLG-006 | none | TH-OPE-001 | Owner decision 2026-12-15: Source B governs |
 
 Summary: 20 rows where sources agree; 8 rows decided. Owner decision (2026-12-15): Source B, the matrix PC table, governs the STD-PLG trace for PC-01..PC-28. Follow-up (not done here, needs its own approval): align the FR-PLUGIN rows in STANDARDS_TRACEABILITY_MATRIX.md to Source B, because the FR table still lists STD-PLG-004 and 006 for the 8 rows.
+
+## 7. Release phase (owner decision Q1, 2026-12-15)
+
+Owner decision: specify all 28 contracts now. Contracts outside the first release are marked "Later", not removed. The phase targets come from ARCHITECTURE_AND_DECISION_TRACEABILITY.md (PC to PL mapping). First release (PL-01 to PL-03) needs PC-01, PC-03 and PC-04, because those map to PL-02, PL-01 and PL-03.
+
+| PC | Contract | Target phase (roadmap) | Release status |
+|---|---|---|---|
+| PC-01 | Package validation | PL-02 | First release (PL-01 to PL-03) |
+| PC-02 | Registry discovery | PL-06 | Later |
+| PC-03 | Dependency resolver | PL-01 | First release (PL-01 to PL-03) |
+| PC-04 | Lifecycle authority | PL-03 | First release (PL-01 to PL-03) |
+| PC-05 | Migration coordinator | PL-04 | Later |
+| PC-06 | Route contribution | PL-06 | Later |
+| PC-07 | Permission contribution | PL-06 | Later |
+| PC-08 | Scope provider | PL-06 | Later |
+| PC-09 | Menu contribution | PL-06 | Later |
+| PC-10 | Setting definition | PL-06 | Later |
+| PC-11 | CRUD resource/action | CRUD-B | Later |
+| PC-12 | Domain event | PL-06 | Later |
+| PC-13 | Extension hook | PL-06 | Later |
+| PC-14 | Service capability | PL-06 | Later |
+| PC-15 | Background job | PL-06 | Later |
+| PC-16 | Schedule contribution | PL-06 | Later |
+| PC-17 | Frontend page and asset | POC-PREP to SPA-EXT | Later |
+| PC-18 | License verifier | LIC-V | Later |
+| PC-19 | Entitlement definition and gate | ENT-01 | Later |
+| PC-20 | Locale catalog | MOD-02 | Later |
+| PC-21 | Media reference | MOD-01 | Later |
+| PC-22 | Notification contribution | MOD-01 | Later |
+| PC-23 | Dashboard widget | PL-06 | Later |
+| PC-24 | Theme contribution | PL-06 | Later |
+| PC-25 | API contribution | API-01 | Later |
+| PC-26 | Transfer profile | MOD-02 | Later |
+| PC-27 | Audit evidence | PL-06 | Later |
+| PC-28 | Health and recovery evidence | PL-06 | Later |
+
+Note: PC-02 and PC-05 are Later, even though PC-01, PC-03 and PC-04 are in the first release. Release status does not change any contract text in sections 3 and 4.
