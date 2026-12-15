@@ -38,7 +38,7 @@
 }
 
 .psd-audit-subject {
-    font-family: var(--psd-font-family-monospace);
+    font-family: var(--psd-font-family-sans);
     font-size: var(--psd-font-size-xs);
     color: var(--psd-text-muted);
     overflow-wrap: anywhere;

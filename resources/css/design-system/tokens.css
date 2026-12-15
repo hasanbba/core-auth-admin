@@ -11,9 +11,20 @@
  */
 :root {
     /* Typography */
-    --psd-font-family-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-    --psd-font-family-monospace: ui-monospace, SFMono-Regular, 'Cascadia Code', Consolas, monospace;
-    --psd-font-size-xs: 0.75rem;
+    /* Font families. The site uses one family for English text and one for Bengali text. The Bengali
+       family is listed second, so the browser uses it only for glyphs the English family lacks.
+       Keep these stacks identical to resources/views/home.blade.php (that page is self-contained).
+       No third family: code, identifiers and technical values use the same two families. */
+    --psd-font-family-en: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    --psd-font-family-bn: 'Nirmala UI', 'Noto Sans Bengali', 'Vrinda', sans-serif;
+    --psd-font-family-sans: var(--psd-font-family-en), var(--psd-font-family-bn);
+    --psd-font-family-monospace: var(--psd-font-family-sans);
+    /* Bootstrap reads these variables for body text and code. This file loads after Bootstrap, so the
+       overrides apply site-wide. */
+    --bs-body-font-family: var(--psd-font-family-sans);
+    --bs-font-monospace: var(--psd-font-family-sans);
+    /* Minimum readable size is 14px (0.875rem). No text token is smaller. */
+    --psd-font-size-xs: 0.875rem;
     --psd-font-size-sm: 0.875rem;
     --psd-font-size-md: 1rem;
     --psd-font-size-lg: 1.125rem;
@@ -136,4 +147,15 @@
     --psd-accent-hover: #93c5fd;
     --psd-accent-contrast: #0b1220;
     --psd-accent-subtle: #1e3a5f;
+}
+
+/*
+ * Bootstrap sets its own font variables on [data-bs-theme] regions, which override the :root values above.
+ * These regions must use the same two font families as the rest of the site.
+ */
+:root,
+[data-bs-theme='light'],
+[data-bs-theme='dark'] {
+    --bs-body-font-family: var(--psd-font-family-sans);
+    --bs-font-monospace: var(--psd-font-family-sans);
 }

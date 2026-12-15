@@ -462,8 +462,8 @@ function submitPurge() {
                         </td>
                         <td class="text-center fw-bold">{{ slOffset + index + 1 }}</td>
                         <td>
-                            <Link v-if="!role.trashed" :href="`/admin/roles/${role.id}`"><code>{{ role.role_key }}</code></Link>
-                            <code v-else>{{ role.role_key }}</code>
+                            <Link v-if="!role.trashed" :href="`/admin/roles/${role.id}`"><code class="psd-role-key">{{ role.role_key }}</code></Link>
+                            <code v-else class="psd-role-key">{{ role.role_key }}</code>
                             <span v-if="role.protected" class="psd-pill psd-pill--muted ms-2">protected</span>
                             <span v-if="role.trashed" class="psd-pill psd-pill--danger ms-2">trashed</span>
                         </td>

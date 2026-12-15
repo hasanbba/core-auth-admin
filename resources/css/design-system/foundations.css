@@ -6,6 +6,18 @@
  * health endpoint or unrelated application views.
  */
 
+/* Minimum 14px for small text. Bootstrap shrinks small, code, badges and helper text below their parent
+   size; this keeps them at 14px or at the parent size when that is larger. */
+small,
+.small,
+kbd,
+samp,
+code,
+.badge,
+.form-text {
+    font-size: max(var(--psd-font-size-sm), 1em);
+}
+
 .psd-ds {
     color: var(--psd-text);
     font-family: var(--psd-font-family-sans);

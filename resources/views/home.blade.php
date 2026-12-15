@@ -22,7 +22,7 @@
             .home-name {
                 margin: 0;
                 padding: 0 1rem;
-                font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+                font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Nirmala UI", "Noto Sans Bengali", "Vrinda", sans-serif;
                 font-size: clamp(2.5rem, 9vw, 7rem);
                 font-weight: 800;
                 letter-spacing: 0.02em;

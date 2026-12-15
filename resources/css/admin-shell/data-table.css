@@ -65,7 +65,7 @@
 
 /* ID column: monospaced, muted, so it reads as a reference. */
 .psd-table--colour tbody td.text-end.text-body-secondary {
-    font-family: var(--psd-font-family-monospace);
+    font-family: var(--psd-font-family-sans);
     font-size: var(--psd-font-size-xs);
     letter-spacing: 0.02em;
 }

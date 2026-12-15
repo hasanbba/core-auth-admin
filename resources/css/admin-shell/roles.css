@@ -6,7 +6,9 @@
  * light and dark appearance both resolve from tokens.css.
  */
 
+/* Role keys are identifiers shown in monospace at the table's own size (Bootstrap shrinks <code> to 0.875em). */
 .psd-role-key {
+    font-size: 1em;
     font-weight: var(--psd-font-weight-semibold);
 }
 

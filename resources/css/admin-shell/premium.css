@@ -745,7 +745,7 @@
 }
 
 .psd-sort__mark {
-    font-size: 0.7rem;
+    font-size: var(--psd-font-size-sm);
     color: var(--psd-text-muted);
 }
 
